@@ -9,6 +9,9 @@ A stranger can visit a public AquaCompute URL, understand the simulated environm
 - Single public website deployed using one low-resource Render Docker web service.
 - Python simulation with seeded workload generation, eight illustrative US-based facilities, strict capacity/latency/deadline constraints.
 - Baseline locality-first vs water-aware (operational direct + indirect) scheduling using **the same workload**.
+- Stage 03 user-authorized extension: also implement a normalized water/carbon/
+  cost/latency greedy policy in the backend library, using the same inputs and
+  fairness safeguards. Equal normalized weights are illustrative, not optimal.
 - Honest accounting for IT energy, PUE-based facility energy, site WUE water, indirect grid-water consumption, carbon, optional estimated energy cost, throughput and latency.
 - React/TypeScript UI with scenario presets, sliders, facility list/map-style schematic, chart comparisons, job-level explanations, synthetic labeling, downloads and readable methodology.
 - Responsive, accessible, clean dark dashboard with useful loading/error/empty states.
@@ -17,7 +20,7 @@ A stranger can visit a public AquaCompute URL, understand the simulated environm
 ## Non-goals before first public launch
 
 - Authentic facility-specific parameters, external weather APIs, proof of actual resource savings, real jobs, real hardware, live telemetry.
-- Multi-objective/Pareto frontier, sophisticated queuing, liquid cooling digital twins, machine learning prediction, multi-user accounts, production persistence, background workers.
+- Pareto frontier/research optimization, sophisticated queuing, liquid cooling digital twins, machine learning prediction, multi-user accounts, production persistence, background workers. The earlier deferral of all multi-objective work is superseded only by the explicit Stage 03 backend extension above.
 - Seven complex product pages. Prefer one excellent dashboard with compact methodology and detail views.
 
 ## Success conditions

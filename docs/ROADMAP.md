@@ -13,7 +13,7 @@ Two schedulers, 8 fictional region facilities, deterministic workloads, capacity
 
 ## v1.2: Optimization depth
 
-- Multi-objective score with unit-normalized water, carbon, electricity cost and latency, clear weights and Pareto trade-offs.
+- Extend the user-authorized Stage 03 normalized greedy water/carbon/cost/latency policy with sensitivity research and Pareto evaluation; the initial backend score is now implemented, but a Pareto frontier is not.
 - Optional queueing/retries and more realistic service-level constraints, validated capacity model.
 - Robust benchmark with controlled seeds, measurable algorithm runtime and increased workload sizes.
 

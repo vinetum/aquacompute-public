@@ -73,11 +73,11 @@ For accepted jobs, reserve slots until predicted completion (the explicit simpli
 
 ### `local_first` baseline
 
-For each arriving job, evaluate **the same feasible candidates** and choose the site with lowest modeled network latency; tie-break by `facility_id`. It is not random and does not consider water in the objective.
+For each arriving job, apply the same feasibility rules over that policy's independent capacity state and choose the site with lowest modeled network latency; tie-break by `facility_id`. It is not random and does not consider water in the objective. Actual candidate sets may diverge after earlier policy assignments.
 
 ### `water_aware` optimization
 
-For the exact same feasible candidate set, minimize **predicted total operational water for that specific job**:
+Under those same feasibility rules and its own capacity state, minimize **predicted total operational water for that specific job**:
 
 ```text
 score_L(j,i) = E_IT,j * WUE_i + (E_IT,j * PUE_i * GWI_i)
@@ -123,6 +123,8 @@ DOE describes PUE = total facility energy / IT equipment energy; WUE = site wate
 
 `backend/app/simulation/` implements input generation, geometry, capacity and
 accounting primitives. It does not select a site or compare scheduling policies.
+Stage 03 adds separate policies/comparison modules described in section 10;
+the Stage 02 primitives and synthetic input version remain unchanged.
 These invented distributions provide heterogeneous durations, parallelism and
 energy consistent with runtime; they are not calibrated real AI workload traces.
 
@@ -211,3 +213,115 @@ and grid 0.1 giving 2.3 total L. These are arithmetic fixtures, not measurements
 Numerical comparisons use explicit tolerances (typically 1e-12 in the relevant
 kWh/L/kg/USD unit; geometry tolerances are stated in km); engine admission uses
 actual <= bounds without a hidden capacity or deadline tolerance.
+
+## 10. Stage 03 policies and fair comparison (`online-greedy-v1`)
+
+The user explicitly requested normalized multi-objective scheduling in Stage 03,
+superseding its original post-launch deferral. All three implemented policies are
+deterministic **online greedy heuristics**, with no future-job knowledge, queue,
+global-optimality proof or guaranteed environmental benefit. Stage 04/05 HTTP/UI
+functionality is not included.
+
+`compare_scenario(snapshot, weights)` runs all three on the **same frozen Scenario**,
+creating a fresh CapacityEngine for each. `run_comparison(seed,count,scenario,weights)`
+generates exactly one snapshot and delegates. Job arrival/IDs, eligibility,
+capacity limits, geometry, deadlines and resource equations are identical across
+runs; occupied capacity and thus feasible candidate sets can differ over time.
+
+| Policy | Current-job objective | Exact tie order |
+| --- | --- | --- |
+| local_first | minimum feasible synthetic network latency in ms | facility ID |
+| water_aware | minimum feasible direct + indirect modeled liters, via existing accounting | latency, facility ID |
+| multi_objective | minimum feasible weighted normalized water/carbon/cost/latency score | latency, facility ID |
+
+### Multi-objective definition
+
+For each arriving job and each **currently feasible** site, compute the raw vector
+`(total_water_L, carbon_kg_CO2e, electricity_cost_USD, latency_ms)`. For each
+dimension k let lo/hi be its min/max over those feasible candidates only:
+
+```text
+n_k = (x_k - lo_k) / (hi_k - lo_k), if hi_k > lo_k; otherwise 0
+score = sum_k normalized_weight_k * n_k
+```
+
+Weights are nonnegative finite numbers, never booleans/strings, with at least one
+positive weight. Divide by the largest weight before normalizing their sum to
+avoid overflow for large finite inputs. Default raw weights `(1,1,1,1)` yield
+`(.25,.25,.25,.25)` in water/carbon/cost/latency order. A single feasible site or
+constant dimension has normalized value zero. Infeasible sites never influence
+ranges or ranking and have no objective score or predicted resource record.
+Zero weight omits an objective from the weighted sum, not from accounting.
+
+This score is dimensionless, **not liters or a water-stress measure**. IT and
+facility energy are reported but are not extra score dimensions. Per-arrival
+min/max scaling avoids mixing physical units; it depends on the candidate set,
+can exhibit rank reversal when alternatives change, and does not make scores
+comparable across jobs/runs. Weights express subjective preferences, are not
+learned, and equal weights do not establish any scientific optimal trade-off.
+No sum of scores is marketed as an environmental benefit or Pareto frontier.
+
+Ranks use full-precision floats and exact tie keys without epsilon-based score
+clamping. Explanations may round a displayed score; full candidate records retain
+actual values. Policy version and normalized weights are recorded; an experiment
+hash combines these with the input scenario hash. Changing weights changes
+experiment identity while preserving scientific input identity.
+
+### Run reports and comparison safeguards
+
+Each frozen PolicyRun contains one outcome and one decision trace per generated
+job, complete per-site/overall energy/water/carbon/cost/latency totals, actual
+completed counts after engine.finish(), and deadline-compliant/missed counts.
+Deadline compliance rate is conditional on completed jobs (None if none);
+deadline service rate divides compliant completions by **all generated jobs**,
+so rejection losses cannot be hidden behind 100% conditional compliance.
+Admitted jobs must finish within deadline; zero missed deadlines is a checked
+consequence of hard admission rules, not a guarantee of full throughput.
+
+Decision traces contain each site's feasibility reasons, available slots,
+latency/completion prediction, feasible hypothetical resources, objective score
+and (for multi-objective) normalized components. Predicted resources of unchosen
+sites are hypothetical, never added to booked totals. The chosen-site explanation
+states the rule and deterministic ties. Internal traces are complete at this
+stage; Stage 04 must cap web previews/payloads and cannot expose this internal
+report wholesale without its resource-budget work.
+
+Each non-baseline run is compared separately against local_first. Strict parity
+requires equality of exact completed-job ID sets, not counts. For nonparity,
+`water_difference_l` and `headline_total_water_change_pct` are None, alongside
+throughput counts and explicit warnings. Matched resources are sums for the
+sorted exact intersection under each policy's actual assignment; matched changes
+are labeled **shared completed jobs only** and are conditional subset statistics,
+not unbiased full-service counterfactuals. Empty intersections have zero matched
+resources but None matched change values. Both all-rejected sets are equal but
+emit no-completed-work warnings and no percent headline.
+
+With strict parity, difference = baseline - candidate, percentage = difference /
+baseline * 100 when the baseline is positive. Negative and zero changes are
+retained. Zero denominators or percentages outside finite numeric range produce
+None with a specific warning, not infinity, a favorable zero, or clamped values.
+The report retains the exact frozen Scenario (seed/name, job/site parameters,
+assumptions and provenance) so results can be reproduced beyond an opaque hash.
+Canonical report JSON includes units in field names, total-water values and
+deadline/throughput rates; it serializes undefined values as null, never NaN/Inf.
+All quantities are synthetic operational estimates, not measured water savings.
+
+### Independent hand counterexamples verified by tests
+
+1. For a 2 IT-kWh job, a nearby site with PUE 1.5, WUE .1 and GWI 2 yields
+   `.2 + 6 = 6.2 L`; a farther site with WUE 1 and GWI .1 yields `2 + .3 = 2.3 L`.
+   Locality chooses nearby; water-aware chooses farther, despite higher direct WUE.
+2. Two capacity-one sites A/B have WUE 1/2 and zero grid water/PUE 1. A small
+   1-kWh job near B arrives first and lasts ten minutes; a 100-kWh job near A
+   arrives at minute one. Locality uses B then A: `2 + 100 = 102 L`. Greedy water
+   uses A then B: `1 + 200 = 201 L`. Both jobs complete under both policies, so
+   the valid difference is **-99 L**, approximately **-97.06%** under these invented
+   inputs. This is a counterexample, not a production benchmark.
+3. Restrict the second job above to A: locality completes two jobs, water-aware
+   one. Lower aggregate liters cannot be reported as an equal-work improvement;
+   only the shared first job has a conditional 2 vs 1 L comparison. Adding a
+   third B-only job yields equal counts with different completed IDs, still no parity.
+4. Three candidate normalized vectors are A=(0,.5,1/3,1), B=(1,0,1,0),
+   C=(.5,1,0,1/3). Weights (1,2,3,4) normalize to (.1,.2,.3,.4): scores are
+   .6, .4, and 23/60. The greedy compromise is C; it is not the water or carbon
+   minimum. These are hand-derived checks, not a claim that this weighting is best.

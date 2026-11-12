@@ -1,11 +1,12 @@
 # AquaCompute implementation status
 
-**Overall state:** MODEL_CORE_VERIFIED_LOCALLY — scheduling policies/comparison service NOT_IMPLEMENTED
-**Current phase:** 02 complete; 03 next, not invoked
-**Last actual verification:** 2026-11-12, 141 backend tests, core lint, and frontend TS/build regression checks.
+**Overall state:** SCHEDULING_LIBRARY_VERIFIED_LOCALLY — simulation API/UI NOT_IMPLEMENTED
+**Current phase:** 03 complete; 04 next, not invoked
+**Last actual verification:** 2026-11-12, 185 backend tests, backend/new-code lint, TypeScript typecheck and frontend build.
 **Stage 00 gate:** PASS for orientation/planning only; no application readiness implied.
 **Stage 01 gate:** PASS for the web foundation; full simulator/release gates remain open.
 **Stage 02 gate:** PASS for immutable inputs, capacity/feasibility primitives and scientific accounting only.
+**Stage 03 gate:** PASS for three greedy policies, decision traces and workload-controlled comparisons.
 **Live deployment URL:** Not yet deployed.
 
 **Stage 00 source (historical):** `vinetum/aquacompute`, `main` at `43ee1ac0f5e82ab3b4c6e44b809d383414d59890`.
@@ -58,14 +59,19 @@ energy, carbon, modeled cost, throughput, latency and deadline outcomes;
 decision explanations; JSON/CSV export; methodology and visible synthetic labels.
 
 Omit optional indirect-water toggle, optional capacity/latency sliders and scatter
-plot. Always optimize total direct + indirect modeled liters. Use a facility
+plot. Water-aware optimizes total direct + indirect modeled liters. Use a facility
 diagram instead of paid map tiles. Omit seven-page suite, accounts, auth,
 persistence, database, workers, real jobs/hardware/telemetry/weather APIs,
 calibrated facility data, queues/retries/migration/preemption, ML, Pareto or
-multi-objective optimization, batch research UI, uncertainty bands, stress-weighted
+multi-objective research beyond the user-requested greedy policy, batch research UI, uncertainty bands, stress-weighted
 optimization, benchmark traces, 10,000-job runs and Raspberry Pi integration.
 Revisit only after the public launch audit via stage 11. Do not add features
 to make the water-aware policy look favorable.
+
+Stage 03 scope override: the user explicitly requested normalized multi-objective
+scheduling now. Its backend greedy water/carbon/cost/latency policy is included;
+Pareto research, API and UI remain deferred. GOALS/PLANS/PRODUCT_SPEC and
+MODEL_SPEC section 10 record this limited override of the original non-goal.
 
 ## Quantitative design decisions
 
@@ -162,9 +168,10 @@ host wake-up. Explain this in README; measure the actual service before speed cl
 
 ## Current blockers and next action
 
-- No blocker to beginning stage 03. The scientific core is implemented and tested;
-  locality-first/water-aware site selection, policy comparison and its HTTP/UI
-  integration remain intentionally unimplemented. No water savings are claimed.
+- No blocker to beginning stage 04. The library implements local-first,
+  water-aware and normalized multi-objective greedy policies with controlled
+  comparisons; simulation HTTP/UI integration remains intentionally absent.
+  No measured water savings or global optimality are claimed.
 - Release is blocked until stages 01–09 pass; public verification additionally
   requires the user's Render deployment and an actual URL. No URL is known.
 - Stage 00 originally left local changes unpushed, following AGENTS.md:
@@ -172,7 +179,7 @@ host wake-up. Explain this in README; measure the actual service before speed cl
   user request explicitly authorizes committing and synchronizing this planning
   work for a pull request. See the preservation follow-up below.
 - Exact next prompt from the normalized repository root:
-  `prompts/03_SCHEDULERS.md`. Do not execute stage 03 during stage 02.
+  `prompts/04_API.md`. Do not execute Stage 04 during Stage 03.
 
 ## Stage results
 
@@ -181,7 +188,7 @@ host wake-up. Explain this in README; measure the actual service before speed cl
 | 00 | PASS (planning only) | All 35 source files inspected; source hashes, requirement mapping and documentation scope checked | No planning blocker; packaging fix due in 01 |
 | 01 | PASS (foundation only) | 12 tests; npm clean install/typecheck/build; Docker build/default+custom PORT/restart HTTP smoke; Chromium shell/proxy/error-state checks | Render deployment/schema/resource limits NOT_VERIFIED; simulation intentionally absent |
 | 02 | PASS (model core only) | 141 backend tests; input identity across Python hash seeds; arithmetic/interval oracles; 2,000-job cases; isolated core lint and unchanged frontend TS/build | Policies, fairness comparisons, simulation API/UI and actual Render behavior remain future/unverified |
-| 03 | NOT_STARTED | None | None |
+| 03 | PASS (library only) | 185 backend tests; independent score/interval oracles; counterexamples; canonical hash-seed reproducibility; backend lint, TS typecheck and frontend build | No HTTP/UI comparison or production-load/deployment verification |
 | 04 | NOT_STARTED | None | None |
 | 05 | NOT_STARTED | None | None |
 | 06 | NOT_STARTED | None | None |
@@ -192,7 +199,7 @@ host wake-up. Explain this in README; measure the actual service before speed cl
 
 ## Decisions and assumptions
 
-- First public version is a reproducible **synthetic** simulator with two schedulers, not a real-world savings claim.
+- First public version is a reproducible **synthetic** simulator with three user-requested greedy schedulers, not a real-world savings claim.
 - Single Docker Render service and no database for v1.
 - All scientific model invariants are in `docs/MODEL_SPEC.md`.
 
@@ -202,6 +209,111 @@ host wake-up. Explain this in README; measure the actual service before speed cl
 - Render Free spins down and has limited compute; load testing must be bounded.
 
 ## Evidence log
+
+### Phase 03 — 2026-11-12: three deterministic greedy policies and comparison
+
+- Feature branch `schedulers` starts at merged main
+  `c888bcce5a404b757f63f5bfb9070287e2ef751c`. GitHub main now contains Stage 02;
+  its tree exactly matched the local prior-stage tree before branching. Imported
+  exact merge commit objects and preserved prior local/remote branches/history.
+  The requested feature PR targets **main**, not a prerequisite branch.
+- User explicitly extends the original two-policy Stage 03 with normalized
+  multi-objective scheduling. This direct task authorization overrides the
+  original deferral. Documented that limited backend change in GOALS, PLANS,
+  PRODUCT_SPEC, ROADMAP, implementation plan, MODEL_SPEC section 10 and ADRs.
+- Added `simulation/policies.py`, `simulation/compare.py`,
+  `tests/test_schedulers.py` and `tests/test_comparison.py`. Updated model and
+  architecture docs, README, ADR-016–18 and this status. Stage 02 source,
+  dependency locks, all API/frontend code and prompt files remain unchanged.
+
+#### Implemented behavior
+
+- All runs share one frozen Scenario; run_comparison generates once. Each run
+  creates its own CapacityEngine. local_first minimizes feasible latency;
+  water_aware minimizes existing accounting's total modeled liters;
+  multi_objective minimizes a weighted normalized current-job score. Same
+  constraints/accounting, deterministic score/latency/site-ID ties, no lookahead.
+- Multi-objective axes: water L, carbon kg CO2e, modeled USD, latency ms.
+  Min/max scaling uses current feasible candidates only; constant range=0.
+  Finite nonnegative weights, at least one positive, normalize to one after
+  max-rescaling for numeric safety; equal weights are the explicit default.
+  Score is dimensionless and subjective, not liters, water-stress or a Pareto/
+  global optimum. No claim that water-aware or the weighted heuristic wins.
+- Complete traces retain feasibility, capacity, hypothetical candidate resources,
+  normalized components/scores and chosen-rule text. Unchosen predictions never
+  contribute to booked totals. No feasible site => rejection, no queue/resources.
+- Reports include all policy resources/latency, completed and deadline-compliant/
+  missed counts. Completion-conditional deadline compliance is distinct from
+  all-generated-work deadline service rate; rejected jobs cannot masquerade as
+  fully served work behind 100% conditional compliance.
+- Pair comparisons to local_first require exact completed-ID set equality before
+  returning aggregate water difference/headline percent. Equal counts alone do
+  not suffice. Shared-ID totals/changes are explicitly conditional subset data,
+  with selection-bias caveats. Negative/zero results retained. Undefined or
+  overflowing percentages are None with warnings, never clamped to favorable zero.
+- Frozen reports retain the exact Scenario, policy version, normalized weights
+  and experiment hash. Weight changes preserve input identity but change config
+  identity. Canonical JSON includes totals/rates and synthetic disclaimers, no
+  timing/NaN/Inf. This internal representation is not yet a web payload contract.
+
+#### Executed checks and actual results
+
+- Final `make test` -> `.venv/bin/python -m pytest backend/tests -q`:
+  **185 passed, 1 warning in 3.75s** (141 preserved +44 new cases). Runner
+  duration is not a simulation or Render benchmark.
+- `uvx ruff format --isolated backend/app/simulation/policies.py backend/app/simulation/compare.py backend/tests/test_schedulers.py backend/tests/test_comparison.py`:
+  final output `4 files left unchanged`.
+- `uvx ruff check --isolated --select E4,E7,E9,F backend`: `All checks passed!`.
+  `uvx ruff check --isolated --select E4,E7,E9,F,I backend/app/simulation/policies.py backend/app/simulation/compare.py backend/tests/test_schedulers.py backend/tests/test_comparison.py`:
+  `All checks passed!`. Ad hoc Ruff 0.17.4, no runtime dependency added.
+- `make typecheck && make build`: TypeScript no diagnostics; production build
+  exit 0, 17 modules, unchanged JS 222.15 kB (69.67 kB gzip), CSS 1.56 kB
+  (0.77 kB gzip). These are TypeScript checks; no Python static checker is
+  configured or claimed. Frontend code is unchanged and no UI work was added.
+- `git diff --check`: exit 0. Scope audit confirms every original path remains
+  and existing engine/accounting/API/frontend/prompt files are byte-for-byte
+  unchanged. No dependency lock, deployment or paid-service change.
+- Reproducibility: complete reports/JSON repeated; PYTHONHASHSEED subprocesses;
+  reversed invocation order; one generator call and same Scenario object for
+  all policies; future jobs cannot alter prior choices. All three run the
+  2,000-generated-job capacity preset with explicit admission/rejection outcomes.
+- Independent interval scan audits per-arrival capacity/feasibility/deadlines/
+  latency/eligibility, and locality/water ranks against dimensional equations.
+  Tests reconcile outcome/site/run resources and completion counts, zero rejected
+  quantities, overload, exact release/deadline boundaries, all rejected/empty runs.
+- Hand checks: nearby 6.2 L vs farther 2.3 L verifies indirect water matters.
+  Capacity counterexample: locality serves the same two jobs at 102 L; greedy
+  water uses 201 L, preserving -99 L / about -97.06%. Restricting the second
+  job suppresses overall percentage for unequal service; a third restricted
+  job proves equal counts with different IDs is not parity. These are invented
+  arithmetic fixtures, not measured savings or production benchmarks.
+- Multi-objective tests independently verify raw/normalized components,
+  three-candidate weighted compromise, conflicting minima, constant ranges,
+  infeasible-candidate exclusion, unit/weight scaling, huge finite weights,
+  invalid/all-zero weights. Carbon weighting can increase water; zero and
+  overflow denominators remain null with warnings. Equal facilities show zero
+  advantage. Incompatible inputs, altered totals and deadline counts rejected.
+
+#### Failures, limitations and next action
+
+- The independent three-candidate test initially failed (184 passed/1 failed):
+  hand expectation .55 was an arithmetic error; .2*.5 + .3*(1/3) + .4 = .60.
+  Corrected test/docs, retained correct scoring, reran full suite to 185 passed.
+- One inherited Starlette/httpx deprecation warning remains, not suppressed.
+  No high unresolved correctness defect found in executed checks. No calibrated-
+  data, measured savings, statistical population-benefit or optimality claim.
+- Min/max normalization depends on feasible alternatives and can change ranks
+  when they change; scores cannot be compared across jobs or used as physical
+  consumption. Weights are subjective; matched-subset selection bias remains.
+- Stage 04 must validate weights/inputs and enforce request/concurrency/compute/
+  payload limits, including bounded trace previews and safe exports. Complete
+  library traces must not be exposed wholesale without that work. No route added.
+- NOT_VERIFIED: API, UI, production load/resource behavior, current Render terms/
+  schema, deployment and full accessibility audit. Prior Docker/browser evidence
+  remains historical; no new runtime/deployment verification claimed this stage.
+- Gate: PASS for Stage 03 library including the user-requested third policy.
+  Next: `prompts/04_API.md`. Actual publication identifiers are reported in the
+  handoff after verifying the feature commit and PR targeting main.
 
 ### Phase 02 — 2026-11-12: deterministic scientific model core
 

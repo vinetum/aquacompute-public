@@ -15,6 +15,12 @@ Audience: student recruiters, judges, undergraduate researchers, software engine
 
 ## v1 scope: one compelling vertical slice
 
+Stage 03 scope update requested by the user: the backend comparison library now
+includes a third normalized multi-objective greedy policy (water/carbon/cost/
+latency). This supersedes its original post-launch deferral for the backend only.
+It does not implement API routes, dashboard controls or a Pareto frontier.
+MODEL_SPEC section 10 defines weights, normalization and comparison caveats.
+
 ### Screen 1: Dashboard (may be a single-page app with sections/tabs)
 
 - Strong title and 2-sentence description. Above the fold: seed, scenario, total jobs, Run Comparison button.
@@ -67,4 +73,4 @@ Workloads comprise randomly generated but reproducible jobs with origin, arrival
 
 ## Later features, not MVP blockers
 
-Full seven-page research suite; normalized multi-objective optimizer, experiments over repeated seeds, real external climate datasets, uncertainty intervals, batch-analysis interface, larger 10,000-job runs, optional Raspberry Pi connection, reference benchmark traces, additional water-scarcity analysis. See `docs/ROADMAP.md`.
+Full seven-page research suite; advanced multi-objective/Pareto research beyond the Stage 03 greedy policy, experiments over repeated seeds, real external climate datasets, uncertainty intervals, batch-analysis interface, larger 10,000-job runs, optional Raspberry Pi connection, reference benchmark traces, additional water-scarcity analysis. See `docs/ROADMAP.md`.

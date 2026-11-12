@@ -5,8 +5,9 @@
 Stage 01 status: root layout, health route, static serving, dev proxy and an honest
 React shell are implemented. Stage 02 now implements the simulation models,
 fixtures, generator, latency, neutral capacity engine and accounting paths in
-the target tree below. Policy selection, comparison and simulation HTTP routes
-remain future work. Configuration is in `backend/app/config.py`; production fails fast
+the target tree below. Stage 03 adds `policies.py` and `compare.py` for three
+independent greedy runs on one snapshot with parity-controlled comparison.
+Simulation HTTP routes remain future work. Configuration is in `backend/app/config.py`; production fails fast
 without built `index.html`. API docs/OpenAPI live under `/api/docs` and
 `/api/openapi.json`. The container uses a non-root user and one Uvicorn worker.
 

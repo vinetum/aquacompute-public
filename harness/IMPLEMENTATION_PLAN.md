@@ -1,6 +1,11 @@
 # AquaCompute implementation and verification plan
 
 Stage 00, 2026-11-12. All implementation paths and tests below are PLANNED.
+Stage 03 addendum, 2026-11-12: the user explicitly adds a normalized
+multi-objective backend policy and requires a feature PR targeting main. Its
+documented water/carbon/cost/latency weighting and parity checks join the original
+two-policy stage; API/UI scope remains deferred. Original phase history and
+acceptance mappings below remain applicable.
 Nothing below asserts runnable code or a passing application test. Resolve
 conflicts in order MODEL_SPEC -> TEST_PLAN -> GOALS -> product/architecture/UX
 -> prompts. Status, decisions, numerical example and risks are in STATUS.md.
