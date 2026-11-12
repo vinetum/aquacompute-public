@@ -1,15 +1,182 @@
 # AquaCompute implementation status
 
-**Overall state:** NOT_STARTED
-**Current phase:** 00
-**Last actual verification:** None, initial prompt kit only.
+**Overall state:** PLANNED — application NOT_IMPLEMENTED
+**Current phase:** 00 complete; 01 next, not invoked
+**Last actual verification:** 2026-11-12, repository inventory and specification review only.
+**Stage 00 gate:** PASS for orientation/planning only; no application readiness implied.
 **Live deployment URL:** Not yet deployed.
+
+**Source:** `vinetum/aquacompute`, `main` at `43ee1ac0f5e82ab3b4c6e44b809d383414d59890`.
+No checkout was attached. All 35 tracked blobs were read through the GitHub connection
+and materialized locally; their Git blob hashes are checked against the recursive tree.
+Local branch `orientation-plan`, snapshot baseline `699ce6b3f91fc810f2d4903f81ebd8af2c46baec`
+is a local snapshot commit, NOT an upstream commit. Upstream uncommitted changes are
+not observable. No remote writes or pushes were performed during Stage 00.
+
+## Repository inspection
+
+- Root `README.md`: only `# aquacompute`.
+- `aquacompute-codex-starter/`: effective project root; seven top-level Markdown
+  guides, ten `docs/` specifications, fourteen staged prompts, two `harness/`
+  documents, Dockerfile and Render Blueprint (34 files).
+- No `backend/`, `frontend/`, tests, dependency manifests/locks, CI, compiled
+  assets, facility data or executable simulation exists in this snapshot.
+- `.gitignore`, `.dockerignore`, `.env.example` are mentioned by the kit but absent.
+- All seven user-required documents were read in full under the nested project
+  root, along with every other tracked file. There is only one AGENTS.md.
+- Existing application functionality: none verified. Docker is a template only.
+
+## Implementation plan and milestone dependencies
+
+See [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) for file-by-file stages 01–10,
+every acceptance ID, planned commands, and the additional product/model gates.
+Every test named there is FUTURE work, not a passed test.
+
+| Milestone | Dependency | Completion criterion |
+| --- | --- | --- |
+| M1 Foundation (01) | Stage 00 plan | Resolve repository layout; health/static serving, pinned installs, TS build and Docker smoke |
+| M2 Model (02) | M1 imports/tests | Immutable synthetic inputs, correct units, event capacity and conservation tests |
+| M3 Policies (03) | M2 | Deterministic independent schedules, strict parity and matched-job tests |
+| M4 API (04) | M3 | Typed real outputs, finite/strict validation, resource bounds and safe errors |
+| M5 Dashboard (05) | M4 contract | Real API controls/charts/inspector/methodology/exports, accessible states |
+| M6 Integrated demo (06) | M5 | Reproducible end-to-end run, reconciled exports, truthful README |
+| M7 QA (07) | M6 | Independent regression/a11y/security/resource evidence; no high defects |
+| M8 Skeptical review (08) | M7 | Counterexample fixtures and scientific claims audited |
+| M9 Deployment artifact (09) | M8 | Actual image/HTTP/PORT checks and current Render schema/terms review |
+| M10 Release (10) | M9 | Evidence-based LOCAL_READY_NOT_DEPLOYED or PUBLIC_DEMO_VERIFIED |
+
+## Chosen MVP and scope boundary
+
+Include Python 3.12+/FastAPI/Pydantic, React/TypeScript/Vite with simple CSS;
+one dashboard; eight fictional regions (Dallas, Austin, Northern Virginia,
+Portland, Phoenix, Chicago, Atlanta, San Jose); four real synthetic presets
+(`typical`, `heatwave`, `scarcity`, `capacity`); seed and 50–2,000 job controls
+(default 42 and 300); online no-queue scheduling; direct/indirect water,
+energy, carbon, modeled cost, throughput, latency and deadline outcomes;
+decision explanations; JSON/CSV export; methodology and visible synthetic labels.
+
+Omit optional indirect-water toggle, optional capacity/latency sliders and scatter
+plot. Always optimize total direct + indirect modeled liters. Use a facility
+diagram instead of paid map tiles. Omit seven-page suite, accounts, auth,
+persistence, database, workers, real jobs/hardware/telemetry/weather APIs,
+calibrated facility data, queues/retries/migration/preemption, ML, Pareto or
+multi-objective optimization, batch research UI, uncertainty bands, stress-weighted
+optimization, benchmark traces, 10,000-job runs and Raspberry Pi integration.
+Revisit only after the public launch audit via stage 11. Do not add features
+to make the water-aware policy look favorable.
+
+## Quantitative design decisions
+
+- Frozen dataclasses for Facility, Job and Scenario, tuple collections and
+  immutable eligible-site IDs; strict finite/unit/range validation before use.
+  Separate mutable schedule state per policy. One local RNG generates inputs
+  once; stable `(arrival_min, job_id)` and facility-ID ordering. Versioned fixture
+  plus canonical SHA-256 of all scientific inputs; exclude server timing.
+- Per-site min-heap of `(completion_min, job_id, slots)` and occupied-slot counter.
+  Release all completions `<= arrival`, then evaluate eligibility, capacity,
+  modeled latency and `arrival + duration + latency_ms/60000 <= deadline`.
+  Admit immediately or reject; reserve until predicted completion; never queue.
+  Independent tests sweep interval events with completions before arrivals.
+- Baseline ranks by `(latency, facility_id)`; greedy water policy by
+  `(E_IT*WUE + E_IT*PUE*GWI, latency, facility_id)`. Same input snapshot and
+  feasibility function, independent occupancy. No future-job information.
+- Per-job record: ID, accepted/rejected, selected site or null, predicted
+  completion/latency or null, failure/choice reasons, IT/facility kWh,
+  direct/indirect/total L, kg CO2e and modeled USD. Rejected resource metrics
+  are zero. Aggregate only actual records; latency averages use accepted jobs
+  and are null when none. With no horizon or cancellations, every accepted job
+  completes at its predicted time; report deadline checks without implying queues.
+- Strict parity compares accepted ID sets, not counts. Matched totals use their
+  exact intersection under each policy's own assignments; disclose selection bias.
+  Nonparity => null unqualified total-change headline, throughput warning;
+  matched change only with shared-job label. Zero baseline => percentage null;
+  negative differences retained. Per-served-IT-kWh ratio is null if denominator zero.
+
+### Hand calculation (invented arithmetic fixture, not a facility measurement)
+
+For one accepted job with 2 IT kWh, PUE 1.5, WUE 0.4 L/IT kWh,
+GWI 0.2 L/facility kWh, CI 0.3 kg CO2e/facility kWh, price $0.1/facility kWh:
+facility energy = 3 kWh; direct = 0.8 L; indirect = 0.6 L; total = 1.4 L;
+carbon = 0.9 kg CO2e; modeled electricity cost = $0.30.
+Multiplying direct water by PUE would be wrong. Zero WUE still allows grid water.
+This is a manual equation check, not an executed application test.
+
+## Inconsistencies, missing contracts and resolutions
+
+| ID / severity | Finding | Minimal consistent resolution / owner / gate |
+| --- | --- | --- |
+| C1 High packaging | Kit uploaded as outer directory, contrary to START_HERE; root README is a placeholder; Blueprint assumes root Dockerfile | Stage 01 normalize kit contents to repository root, replacing only placeholder README, preserving all kit files/history. Add missing ignore/env files. Until then commands run inside nested directory. No files moved in stage 00. Blocks deployment, not planning. |
+| C2 Medium semantics | MODEL says same feasible candidates but admits divergent future availability | Same eligibility/capacity/latency/deadline rules, independent state means actual candidate sets can differ. Document explicitly in stage 03 tests and model clarification; never force identical capacity state. |
+| C3 Medium API | API says example null placeholders are not final acceptable values, while MODEL requires N/A in nonparity/zero cases | Computable parity/count/totals are real values; only mathematically undefined or disallowed percentages/empty means are nullable with reason. MODEL wins; update schemas/docs/types together in 04. |
+| C4 Medium export | API permits sampled decisions but totals must reconcile and exports reproduce selected run | Return compact complete input/job outcome rows (at most 2,000 jobs/policy), plus at most 50 detailed decision traces/policy. Client exports complete rows plus metadata; disclose trace sampling. No server storage or extra export regeneration. Budget and validate size in 04/07. |
+| C5 Medium parameters | Seed range, distributions, scenario transformations, finite upper ranges, deadline/latency summaries not fully specified | Seed strict integer 0..2^32-1 (reject bool/coercion); stage 02 documents bounded generator ranges and versioned transforms; accepted/rejected/deadline feasibility counts and accepted latency mean/p95/max. Version quantile definition. Tests before UI. |
+| C6 Medium scarcity | Preset name risks conflating stress weighting with physical liters | Use explicit synthetic change to on-site consumptive-intensity proxy, not a stress multiplier on liters; disclose premise and exact changed assumptions. Heatwave changes documented PUE/WUE, capacity changes slot limits. Stage 02 fixture tests prove effects, no savings target. |
+| C7 Medium resources | Specs require bounded work but not concrete limits or concurrency/timeouts | Start with 16 KiB request cap, hard 2,000 jobs, one active comparison, no waiting queue (429 + Retry-After), 10 s cooperative compute budget, 4 MiB response budget. Enforce before/during work and benchmark; cannot rely on browser abort cancelling a thread. These are proposed caps, not measured capacity claims. |
+| C8 Low reproducibility | Timing differs despite deterministic response rule | Hash/compare scientific inputs/results only; exclude wall-clock timings. Canonical ordering, finite JSON, explicit schema/model/scenario versions. |
+| C9 Medium sources | Render guide claims reviewed 2026-11-07; source links not checked this stage | Treat 512 MB/0.1 CPU/idle timing as documented design assumptions, not independently current facts. Stage 09 checks official terms/schema; stage 10 checks actual URL. |
+
+No unresolved mathematical contradiction blocks stage 01. C1 must be fixed before
+its foundation gate; C2–C8 must be reflected in implementation and tests before
+their relevant gates. Record material decisions in docs/DECISIONS.md when implemented.
+
+## Single-service Render assessment
+
+Architecture is compatible in design, NOT runtime-verified. Node 22 builds assets
+only; Python runtime uses one Uvicorn worker, `0.0.0.0:${PORT:-10000}`. FastAPI
+serves compiled `backend/app/static/` and same-origin `/api`; this avoids a second
+Node process, CORS setup, paid services and duplicated wake-up paths. API misses
+remain JSON 404; SPA fallback cannot swallow `/api/*` or missing asset requests.
+
+Docker COPY contract requires stage 01 to create frontend/package.json,
+frontend/package-lock.json, build script producing frontend/dist, and
+backend/requirements.txt plus backend/app/main.py. None currently exists.
+After root normalization, the existing relative Docker and Blueprint paths align.
+Stage 01 creates `.dockerignore` to exclude Git, env secrets, virtualenvs,
+node_modules, local dist, caches and temporary outputs while allowing source/locks.
+
+O(2 * jobs * 8 + jobs log jobs) scheduling with bounded trace records should be
+small enough to evaluate, not a memory/performance guarantee. Avoid pandas,
+SciPy, ML packages, background services, runtime external calls and filesystem
+persistence. Run bounded simulation off the async health/static path with a
+single admitted compute task, release the limiter on every exit, and check a
+monotonic deadline inside compute loops. Benchmark 300/2,000 jobs, peak RSS,
+response size, busy requests and restart; optimize or fail the gate if budget is
+unsafe. Cold starts may occur before the SPA loads: in-app loading cannot mask
+host wake-up. Explain this in README; measure the actual service before speed claims.
+
+## Scientific and operational risk register
+
+| Risk / severity | Prevention and verification owner |
+| --- | --- |
+| High: WUE/PUE double counting; withdrawal mistaken for consumption | WUE is synthetic on-site consumptive proxy per IT kWh; grid consumption per facility kWh. SCI-01/06/07; methodology and source-boundary audit 02/08. |
+| High: lower throughput marketed as water savings | Accepted ID set parity, exact intersection, null headline, throughput and energy served alongside water. SCI-08 and UI/export counterexamples 03–08. |
+| High: greedy choices mistaken for global optimality or real-world benefit | Per-arrival objective only; no guaranteed reduction, foresight or calibration. Negative/equal outcomes and independent oracle; stage 08 audit. |
+| High: capacity/deadline errors or cross-policy mutation | Frozen snapshots, separate heaps, exact-release and conversion boundary fixtures 02/03. |
+| Medium: synthetic constants hide uncertainty and site/AI workload realism | Version all assumptions; no idle energy, network energy, embodied water, rebound, congestion or heterogeneous hardware effects; no geographic facility attribution. Document exclusion everywhere. |
+| Medium: sample/seed bias or matched-set bias | Default seed is not tuned; controls allow reruns; matched comparison conditional on shared jobs only. No population/statistical claims from one seed. Batch inference deferred. |
+| High operational: public requests overwhelm limited CPU/RAM | Strict size/count/concurrency/time caps, lean dependencies, bounded traces, upper-bound and simultaneous-request measurement 04/07/09. |
+| Medium: ephemeral filesystem and cold starts undermine demo | Stateless operation; browser export; restart smoke, clear free-host expectations 06/09/10. |
+| Medium: exports/rounding hide scientific discrepancies | Full compact job records and provenance, underlying precision retained, trace displayed KPI back to API/accounting; reconciliation 06/07. |
+
+## Current blockers and next action
+
+- No blocker to beginning stage 01. Repository layout and missing scaffolding
+  are mandatory stage 01 work, not proof of an already runnable application.
+- Release is blocked until stages 01–09 pass; public verification additionally
+  requires the user's Render deployment and an actual URL. No URL is known.
+- Stage 00 originally left local changes unpushed, following AGENTS.md:
+  "Do not push commits ... without explicit user instruction." The subsequent
+  user request explicitly authorizes committing and synchronizing this planning
+  work for a pull request. See the preservation follow-up below.
+- Exact next prompt from current repository root:
+  `aquacompute-codex-starter/prompts/01_FOUNDATION.md` (then `prompts/01_FOUNDATION.md`
+  once stage 01 normalizes the root). Do not execute another stage in this turn.
 
 ## Stage results
 
 | Phase | Gate | Verification evidence | Blocking issue |
 | --- | --- | --- | --- |
-| 00 | NOT_STARTED | None | None |
+| 00 | PASS (planning only) | All 35 source files inspected; source hashes, requirement mapping and documentation scope checked | No planning blocker; packaging fix due in 01 |
 | 01 | NOT_STARTED | None | None |
 | 02 | NOT_STARTED | None | None |
 | 03 | NOT_STARTED | None | None |
@@ -33,6 +200,70 @@
 - Render Free spins down and has limited compute; load testing must be bounded.
 
 ## Evidence log
+
+### Stage 00 preservation follow-up — 2026-11-12
+
+- User requested Git inspection, preservation and GitHub synchronization before
+  Stage 01. Stage 01 remains NOT_STARTED; no application implementation or
+  directory restructuring is included in this follow-up.
+- Actual local repository root: `/workspace/work/aquacompute`; current branch
+  `orientation-plan`. It initially had no configured Git remote, a modified
+  nested STATUS.md and an untracked nested IMPLEMENTATION_PLAN.md.
+- Root-level `harness/STATUS.md` and `harness/IMPLEMENTATION_PLAN.md` do not exist.
+  Both completed documents exist under `aquacompute-codex-starter/harness/`.
+  Inspection confirms completed decisions, milestone/file plans, scientific
+  risks, hand arithmetic and all 28 acceptance mappings are present.
+- Fresh GitHub inventory confirms the same unintended outer starter directory.
+  Only `main` existed at inspection, still at source commit `43ee1ac0f5e82ab3b4c6e44b809d383414d59890`;
+  it contains the original NOT_STARTED status and no IMPLEMENTATION_PLAN.md.
+- The GitHub connector provides branch/tree/commit/ref/PR operations despite
+  the lack of a shell Git remote. Preserve the nested paths and all other
+  files; publish only the two planning documents on `orientation-plan`, based
+  on the actual GitHub main history rather than the synthetic local baseline.
+- Re-ran `python /workspace/work/verify_stage00.py`: 35/35 baseline blob hashes
+  match, 28/28 acceptance IDs mapped, only the expected two planning files
+  differ. `git diff --check` exits 0. These remain documentation checks only.
+- GitHub publication and PR verification will be reported with the actual
+  resulting commit and URL in the handoff; no publication is inferred from
+  connector availability. Preserve the original local snapshot ref as well.
+
+### Phase 00 — 2026-11-12
+
+- Initial status above originally recorded every phase NOT_STARTED and no
+  verification; stages 01–10 remain NOT_STARTED. That history is preserved here.
+- Changed files: `harness/STATUS.md`; added `harness/IMPLEMENTATION_PLAN.md`.
+- GitHub read tools: recursive tree for main commit
+  `43ee1ac0f5e82ab3b4c6e44b809d383414d59890` returned `truncated=false`,
+  35 file blobs; all files read using pinned commit refs, plus root README read.
+  Initial root-level file requests returned 404 except README; nested tree
+  resolved the path mismatch. Only `main` returned in branch search.
+- `git rev-parse HEAD`: local snapshot baseline
+  `699ce6b3f91fc810f2d4903f81ebd8af2c46baec`; `git status --short` initially
+  empty. `rg --files --hidden -g '!.git'` listed only kit files and root README;
+  `git ls-files | wc -l` returned 35.
+- Final source-integrity and planning coverage check:
+  `python /workspace/work/verify_stage00.py` returned exit 0:
+  `PASS: 35/35 baseline Git blob hashes match pinned upstream tree`;
+  `PASS: 28/28 TEST_PLAN acceptance IDs mapped (no missing/extra IDs)`;
+  `PASS: only STATUS.md modified and IMPLEMENTATION_PLAN.md added; local Markdown link resolves`.
+  The ad hoc verification script and source-tree JSON live outside the repository
+  in work/; they are not application tests or required runtime dependencies.
+- `git diff --check`: exit 0, no whitespace errors. Final `git status --short`:
+  modified `aquacompute-codex-starter/harness/STATUS.md`, untracked
+  `aquacompute-codex-starter/harness/IMPLEMENTATION_PLAN.md`; no other changes.
+  These are document/source checks, not application test results.
+- NOT_VERIFIED: backend tests, TypeScript checks, npm build, Docker build/run,
+  browser functionality, current external source claims, Render schema/limits
+  and deployment. Application source/dependencies do not exist; this stage
+  intentionally did not implement them or run speculative builds.
+- Gate: PASS for the stage 00 plan; no outstanding high design contradiction
+  without a concrete resolution. Deployment/runtime gates are not passed.
+- Delivery limitation: copying review artifacts to the configured `/codex/browser/`
+  output directory failed with filesystem PermissionError; `/codex` does not
+  exist and this executor cannot create it. Source edits and verification are
+  unaffected. No exported download or GitHub update is claimed.
+- Next exact action: read and execute the stage 01 prompt identified above,
+  inspect this status/plan, normalize layout, then build and verify foundation.
 
 Append each completed stage as:
 
