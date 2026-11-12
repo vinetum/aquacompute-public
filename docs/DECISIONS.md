@@ -12,3 +12,16 @@
 | ADR-008 | Strict service parity needed for aggregate savings headline | avoid counting dropped workloads as environmental gains | rigorous counterfactual comparison developed |
 
 Codex should append materially significant deviations with date, alternative and observed rationale; do not revise decisions silently.
+
+## Stage 01 additions — 2026-11-12
+
+- ADR-009: Move all starter contents to repository root, preserving Git history
+  and the original placeholder README verbatim as `docs/ROOT_README.original.md`.
+  This aligns automatic AGENTS discovery, prompt paths and Render build context.
+- ADR-010: Use standard-library frozen settings, exact Python transitive pins,
+  npm lockfile and plain CSS. FastAPI serves guarded static files and a SPA
+  fallback; unknown API/asset paths return JSON errors. Production startup
+  requires built assets; health explicitly reports the model unimplemented.
+- ADR-011: Build-time Node only, non-root Python runtime, one Uvicorn worker.
+  Optional build-secret CA trust supports cloud development proxies without
+  disabling TLS or persisting session certificates. No services or database added.

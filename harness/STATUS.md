@@ -1,19 +1,20 @@
 # AquaCompute implementation status
 
-**Overall state:** PLANNED — application NOT_IMPLEMENTED
-**Current phase:** 00 complete; 01 next, not invoked
-**Last actual verification:** 2026-11-12, repository inventory and specification review only.
+**Overall state:** FOUNDATION_VERIFIED_LOCALLY — simulation NOT_IMPLEMENTED
+**Current phase:** 01 complete; 02 next, not invoked
+**Last actual verification:** 2026-11-12, 12 backend tests, TS/build, Docker/HTTP/browser foundation checks.
 **Stage 00 gate:** PASS for orientation/planning only; no application readiness implied.
+**Stage 01 gate:** PASS for the web foundation; full simulator/release gates remain open.
 **Live deployment URL:** Not yet deployed.
 
-**Source:** `vinetum/aquacompute`, `main` at `43ee1ac0f5e82ab3b4c6e44b809d383414d59890`.
+**Stage 00 source (historical):** `vinetum/aquacompute`, `main` at `43ee1ac0f5e82ab3b4c6e44b809d383414d59890`.
 No checkout was attached. All 35 tracked blobs were read through the GitHub connection
 and materialized locally; their Git blob hashes are checked against the recursive tree.
 Local branch `orientation-plan`, snapshot baseline `699ce6b3f91fc810f2d4903f81ebd8af2c46baec`
 is a local snapshot commit, NOT an upstream commit. Upstream uncommitted changes are
 not observable. No remote writes or pushes were performed during Stage 00.
 
-## Repository inspection
+## Stage 00 repository inspection (historical)
 
 - Root `README.md`: only `# aquacompute`.
 - `aquacompute-codex-starter/`: effective project root; seven top-level Markdown
@@ -160,24 +161,23 @@ host wake-up. Explain this in README; measure the actual service before speed cl
 
 ## Current blockers and next action
 
-- No blocker to beginning stage 01. Repository layout and missing scaffolding
-  are mandatory stage 01 work, not proof of an already runnable application.
+- No blocker to beginning stage 02. Repository layout and web scaffolding are
+  complete. This is a functioning web foundation, not a simulation implementation.
 - Release is blocked until stages 01–09 pass; public verification additionally
   requires the user's Render deployment and an actual URL. No URL is known.
 - Stage 00 originally left local changes unpushed, following AGENTS.md:
   "Do not push commits ... without explicit user instruction." The subsequent
   user request explicitly authorizes committing and synchronizing this planning
   work for a pull request. See the preservation follow-up below.
-- Exact next prompt from current repository root:
-  `aquacompute-codex-starter/prompts/01_FOUNDATION.md` (then `prompts/01_FOUNDATION.md`
-  once stage 01 normalizes the root). Do not execute another stage in this turn.
+- Exact next prompt from the normalized repository root:
+  `prompts/02_SIMULATION_ENGINE.md`. Do not execute stage 02 during stage 01.
 
 ## Stage results
 
 | Phase | Gate | Verification evidence | Blocking issue |
 | --- | --- | --- | --- |
 | 00 | PASS (planning only) | All 35 source files inspected; source hashes, requirement mapping and documentation scope checked | No planning blocker; packaging fix due in 01 |
-| 01 | NOT_STARTED | None | None |
+| 01 | PASS (foundation only) | 12 tests; npm clean install/typecheck/build; Docker build/default+custom PORT/restart HTTP smoke; Chromium shell/proxy/error-state checks | Render deployment/schema/resource limits NOT_VERIFIED; simulation intentionally absent |
 | 02 | NOT_STARTED | None | None |
 | 03 | NOT_STARTED | None | None |
 | 04 | NOT_STARTED | None | None |
@@ -200,6 +200,97 @@ host wake-up. Explain this in README; measure the actual service before speed cl
 - Render Free spins down and has limited compute; load testing must be bounded.
 
 ## Evidence log
+
+### Phase 01 — 2026-11-12: root normalization and web foundation
+
+- Branch: `foundation`, based on preserved Stage 00 commit
+  `83a65d8f9a497e72a54301e39c362ee29c28a2e2` on `orientation-plan`.
+  Stage 00 is safely preserved in draft PR #1. This feature PR is stacked on
+  `orientation-plan` until that PR is merged; no existing branches/history reset.
+- Moved all starter contents to root. Original placeholder root README is
+  archived verbatim in `docs/ROOT_README.original.md`. Verified all 36 original
+  files still exist at mapped paths; 28 are byte-for-byte unchanged, including
+  AGENTS.md, all prompts, quantitative/product specs and IMPLEMENTATION_PLAN.md.
+  Remaining eight files have documented foundation/status/deployment updates.
+- Added backend config, typed health schema/API, factory/static serving and safe
+  JSON errors; 12 automated API/config tests; pinned runtime/dev Python files;
+  React/TypeScript/Vite shell, real same-origin health client, plain CSS and npm
+  lockfile; Makefile, env/ignore files and executable HTTP smoke script. Updated
+  root README, Docker/Blueprint, API/architecture/Render notes and ADRs.
+- No engine, scenarios, scheduling policies, metadata/compare API, results,
+  charts or exports implemented. Health states `model_version=not_implemented`,
+  `simulation_available=false`; UI explicitly says Not yet simulated.
+
+#### Executed verification and observed results
+
+- Environment: Python 3.12.14, local Node 24.22.1/npm 11.9.0; Docker builds with
+  Node 22 Alpine/Python 3.12 slim. Managed Docker daemon passed its local-socket
+  readiness check. Chromium browser tests used `/usr/bin/chromium`.
+- `uv pip compile backend/requirements.in --python-version 3.12 --output-file backend/requirements.txt`
+  and the corresponding dev command: resolved and pinned 14 runtime/22 total
+  dev packages. `uv venv .venv --python 3.12` and
+  `uv pip sync --python .venv/bin/python backend/requirements-dev.txt`: successful.
+- `make setup`: exit 0, verified standard venv/pip install and `npm ci`; npm
+  installed 26 packages. Two frontend runtime and five dev direct dependencies.
+  `.venv/bin/python -m pip check`: No broken requirements found.
+- Final `make test && make typecheck && make build`: exit 0. Pytest:
+  **12 passed, 1 warning in 0.47s**. TypeScript: no diagnostics. Vite:
+  17 modules, JS 222.15 kB (69.67 kB gzip), CSS 1.56 kB (0.77 kB gzip),
+  HTML 0.54 kB (0.33 kB gzip); build observed 109 ms locally, not a Render claim.
+- Tests cover real health/OpenAPI without a built frontend, JSON API misses
+  (including unimplemented compare), production static/SPA/assets, missing
+  files, traversal/symlink escape, sanitized 500s, validated env config and
+  fail-fast production startup without built index.html.
+- `make serve`: production-mode local web process; then
+  `python scripts/smoke_foundation.py`: PASS for health, compiled HTML, two
+  assets and API/asset JSON 404s at port 10000. `make dev-backend` and
+  `make dev-frontend` also started successfully; browser confirmed real Vite proxy.
+- Final `docker build --secret id=proxy_ca,src=/etc/ssl/certs/ca-certificates.crt -t aquacompute:foundation .`:
+  exit 0. Image `sha256:c5a711d6415a8009ce82da8c9897bd7042ef6a624618b851d383158f36f77d9f`,
+  size 136,038,596 bytes. Optional build CA is not copied into image layers.
+- Started image with injected `PORT=10001`, host mapping 10001:10001, and a
+  second container with default PORT and mapping 10002:10000. Both
+  `python scripts/smoke_foundation.py --base-url http://127.0.0.1:10001` and
+  the same command for port 10002: PASS. `docker restart aquacompute-foundation`
+  followed by another port-10001 smoke: PASS; no mutable server state required.
+- Container inspection: runtime UID 10001, no Node executable, source is not
+  writable by app user, no `/run/secrets/proxy_ca`. One Uvicorn worker is
+  configured by the executed Docker CMD; no Node runtime/server or database.
+- `node /workspace/work/browser-foundation.cjs` (ad hoc Playwright verification
+  script outside repository): PASS for actual container React render, real
+  health, keyboard retry, loading/disabled state, HTTP 503, malformed response,
+  recovery, 320px viewport without overflow, and real Vite proxy. Zero page
+  errors. Inspected captured mobile screenshot; no fabricated simulation data.
+- Parsed render.yaml locally: exactly one Free Docker service, health path and
+  Docker COPY paths valid. This is local YAML/path validation, not current
+  official Render schema or account/deployment verification.
+- `git diff --check`: exit 0. Document/source retention audit: PASS as above.
+
+#### Failures found and fixed; remaining limitations
+
+- Initial TypeScript check rejected the CSS side-effect import: added
+  `src/vite-env.d.ts`, then reran checks/build successfully.
+- Initial `make serve` could not import app from root: added `--app-dir backend`;
+  reran actual startup and HTTP smoke successfully. The initial uv-created
+  venv lacked pip; documented `make setup` creates/seeds pip and was verified.
+- First container smoke could not import app.main: workspace files/directories
+  had 600/700 permissions copied as root, unreadable by runtime appuser.
+  Docker now normalizes `/app/backend` with `a+rX`, keeping root ownership and
+  denying app write access; rebuilt and reran container/browser/restart checks.
+- Low: pinned Starlette TestClient warns that its httpx integration is
+  deprecated in favor of httpx2. All 12 tests pass; no warnings are suppressed.
+  Revisit dev test transport during later dependency maintenance.
+- Docker daemon runs rootless without working cgroup inspection; `docker top`
+  returned a missing-cgroup error. This did not prevent runtime/HTTP checks.
+  Actual Render 512 MB/CPU behavior is NOT_VERIFIED; no resource-speed claims.
+- Docker base image tags are maintained major-version tags; platform package
+  installs are fully pinned. Recheck/pin release image digests in Stage 09.
+- NOT_VERIFIED: actual Render deployment/URL, current external plan terms and
+  official Blueprint schema, full accessibility audit, scientific behavior and
+  resource bounds for comparison requests (no comparison endpoint exists yet).
+- Gate: PASS for Stage 01 foundation. Next: `prompts/02_SIMULATION_ENGINE.md`.
+  GitHub publication is performed after this evidence update; actual feature
+  commit/PR identifiers are reported in the handoff, not guessed in advance.
 
 ### Stage 00 preservation follow-up — 2026-11-12
 

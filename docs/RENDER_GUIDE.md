@@ -4,7 +4,11 @@
 
 AquaCompute v1 is a Python FastAPI backend and compiled static React frontend in one Docker container. This avoids separate frontend-to-backend CORS, split hosting setup, two sleeping services or mandatory paid storage. `render.yaml` describes one `type: web`, `runtime: docker`, `plan: free` web service. `Dockerfile` compiles frontend using Node in a build stage; the final running image uses Python. Render injects `PORT`, so Uvicorn must bind `0.0.0.0:${PORT}`.
 
-**These are templates** until Codex implements the expected source directories, lockfiles and static serving.
+Stage 01 provides the expected source directories, pinned dependencies, lockfile
+and static serving for the web foundation. The complete simulation is not yet
+implemented. Current Render account deployment, Blueprint validation and actual
+free-tier performance must still be verified during stages 09–10; the plan facts
+below retain their original review date rather than a new verification claim.
 
 ## Verified Render Free tier considerations
 
