@@ -118,3 +118,96 @@ Both algorithms use the same arrivals, job attributes, site capacities, latency 
 ## 8. Source and uncertainty guidance
 
 DOE describes PUE = total facility energy / IT equipment energy; WUE = site water usage / IT equipment energy, with L/kWh units. These formal annual metrics motivate our simplified constant job-level estimates, **which are model assumptions rather than measured job-level telemetry**. See `docs/SOURCES.md`. A future version can introduce uncertainty bands and genuine published dataset assumptions, clearly distinguished from facility facts.
+
+## 9. Stage 02 implemented synthetic assumptions (`synthetic-v1`)
+
+`backend/app/simulation/` implements input generation, geometry, capacity and
+accounting primitives. It does not select a site or compare scheduling policies.
+These invented distributions provide heterogeneous durations, parallelism and
+energy consistent with runtime; they are not calibrated real AI workload traces.
+
+- Generator accepts strict integer seed 0..4,294,967,295 and count 50..2,000
+  (defaults 42/300). Booleans, strings and float integers are rejected.
+- Eight fictional regions are in `fixtures.py` as frozen Facility records;
+  geographic Location records nest in jobs/sites. All carry or inherit explicit
+  `synthetic_illustrative` provenance. The numeric fixture values are invented,
+  including prices, and must never be attributed to real operators or sources.
+- A local `random.Random(seed)` draws each origin from the eight model regions,
+  with independent +/-0.5 degree lat/lon jitter. Arrivals are uniform in
+  [0,120] minutes, rounded to six decimals. Jobs then sort by arrival and ID.
+- A 65%/30%/5% mixture draws short/batch/long jobs: durations uniformly 1..5,
+  5..30, 30..90 minutes respectively, rounded to six decimals. Corresponding
+  equal-probability slot choices are (1,2), (2,4), (4,8). These are probabilities,
+  not guaranteed sample proportions. Slots are generic CPU/GPU abstractions.
+- IT energy = duration_min / 60 * requested_slots * assumed per-slot power,
+  where power is uniformly 0.2..0.8 kW. There is no site-dependent IT efficiency,
+  idle energy or extra energy for the synthetic network-transit interval.
+- Deadline = arrival + duration + slack. Ten percent of draws use tight slack
+  uniformly 0.00005..0.001 minutes as explicitly artificial admission stress
+  cases; other slack is uniform 0.1..15 minutes. Latency limits are drawn equally
+  from 20,50,100,150 ms. Infeasible jobs are permitted inputs and must be rejected.
+- Generated jobs have unconstrained optional eligibility (`None`). Internal
+  custom fixtures exercise eligibility subsets, including empty tuple (no site).
+  Unknown eligible IDs are rejected by Scenario validation.
+
+### Four reproducible presets
+
+For a fixed seed/count, every preset uses identical jobs and different facility
+conditions, making assumption changes visible without changing the sampled work.
+
+| Preset | Exact synthetic transform from base fixture | Interpretation |
+| --- | --- | --- |
+| typical | None | Illustrative reference, not measured typical conditions |
+| heatwave | Every PUE +0.15; every WUE proxy *1.25 | Assumed cooling penalty, not a temperature/cooling physics model |
+| scarcity | WUE proxy *1.5 at Austin, Dallas, Phoenix; other fields unchanged | Hypothetical cooling-operation change under scarcity; NOT multiplication by a water-stress index |
+| capacity | Every capacity halved with floor and minimum 1; intensities unchanged | Synthetic constrained-capacity experiment |
+
+### Engine and accounting interface
+
+Construct `CapacityEngine(scenario)` on one frozen snapshot. `next_job` is in
+stable arrival order; `evaluate_next()` releases previous completion events and
+returns every site's capacity, latency, predicted completion and all failed
+constraints in a stable order. `decide(facility_id)` admits a caller-specified
+feasible site; `decide(None)` is permitted only when no candidate is feasible.
+The engine performs no locality/water ranking or arbitrary discretionary drops.
+Each future policy gets its own engine on the same Scenario; actual candidate
+sets can diverge due to different prior assignments, while feasibility rules
+remain identical. Candidates are ordered by site ID, not by an objective score.
+
+Capacity uses half-open occupied intervals [arrival, completion), including the
+specified transit approximation. Per-site completion heaps release at `<=` the
+next arrival, including simultaneous completions. `job_status()` distinguishes
+not_arrived, pending, running, completed and rejected at the current model clock.
+`finish()` requires all arrivals decided and then drains completions. No finite
+reporting horizon, queuing, cancellations, retries, migration or preemption exist.
+
+ResourceUsage books full-run modeled quantities at admission; it is not a
+meter or an elapsed-time integration. Rejections have no site/completion and zero
+resource use. Derived quantities/aggregates must remain finite; extreme numeric
+overflow raises ValueError before capacity is reserved. Custom input timelines
+too extreme to represent a positive duration in floating point are also rejected.
+
+`aggregate_outcomes(outcomes, scenario)` requires exactly one outcome for every
+declared job with the original inputs; it rejects partial/mutated/duplicate rows,
+unknown sites and resource values inconsistent with the job/site equations.
+It returns per-site and overall totals, throughput, water per served IT kWh,
+accepted-job mean/p95/max latency. p95 uses nearest rank (`ceil(0.95*n)`), and
+empty latency/zero-energy ratios are None, never NaN or fabricated zeros.
+It does not compute water savings or policy parity; those belong to Stage 03.
+
+Canonical JSON sorts keys and site/arrival/eligibility ordering, prohibits NaN,
+and includes seed, all job/site inputs, assumptions, version and provenance.
+Its SHA-256 is `scenario_hash`. Job IDs are unique within a scenario; the hash
+namespaces the experiment. Reproducibility is verified in the pinned Python
+environment, including different Python hash seeds; identical floats across all
+future Python/libm versions are not promised. Change the scenario version when
+fixture/distribution/model assumptions change. Python metadata does not claim
+fixture accuracy or uncertainty bounds.
+
+Tests use independently derived cases: 2 IT kWh / PUE 1.5 / WUE 0.4 / grid 0.2
+gives 3 facility kWh, 0.8 direct L, 0.6 indirect L, 1.4 total L. PUE does not
+scale direct water. Lower WUE 0.1 with grid 2 gives 6.2 total L, versus WUE 1
+and grid 0.1 giving 2.3 total L. These are arithmetic fixtures, not measurements.
+Numerical comparisons use explicit tolerances (typically 1e-12 in the relevant
+kWh/L/kg/USD unit; geometry tolerances are stated in km); engine admission uses
+actual <= bounds without a hidden capacity or deadline tolerance.

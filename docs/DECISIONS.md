@@ -25,3 +25,26 @@ Codex should append materially significant deviations with date, alternative and
 - ADR-011: Build-time Node only, non-root Python runtime, one Uvicorn worker.
   Optional build-secret CA trust supports cloud development proxies without
   disabling TLS or persisting session certificates. No services or database added.
+
+## Stage 02 additions — 2026-11-12
+
+- ADR-012: Frozen, slotted standard-library dataclasses for Location, Facility,
+  Job, Scenario, candidate/outcome and resource records; immutable nested tuples
+  and versioned canonical SHA-256 identity. Strict numeric validation rejects
+  booleans/coercion, nonfinite values, unknown eligibility and duplicate IDs.
+  No new runtime dependencies or external datasets/services.
+- ADR-013: Use a documented synthetic mixed-duration workload with energy
+  derived from assumed slot power * runtime. Presets change facility inputs
+  while preserving jobs for a fixed seed/count. Scarcity adjusts a hypothetical
+  consumptive-intensity proxy at three regions; stress indices are not liters.
+  Alternatives (real traces, weather/cooling dynamics, uncertainty) remain later.
+- ADR-014: Policy-neutral sequential admission with one completion heap/site,
+  release at exact completion including modeled transit, all feasibility reasons,
+  zero rejected consumption, explicit runtime completion status and final drain.
+  No facility-ranking policy is introduced here. Independent policy state is
+  required later; identical rules do not imply identical stateful candidate sets.
+- ADR-015: Aggregate only complete outcomes matching the declared immutable
+  scenario; verify accepted resources against actual job/site equations. Report
+  undefined ratios/empty latency as None; nearest-rank p95. Full-run resources
+  are booked at admission, with idle/network/embodied impacts excluded. Reject
+  arithmetic overflow before reserving capacity instead of outputting infinity.

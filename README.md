@@ -1,11 +1,23 @@
 # AquaCompute
 
-## Current implementation: Stage 01 foundation
+## Current implementation: Stage 02 scientific core
 
 FastAPI serves a React/TypeScript shell and `GET /api/health` on one origin.
 The shell checks the real backend connection and explicitly says **Not yet simulated**.
-The simulation engine, scheduling policies, comparison API, charts and exports
-are not implemented yet. There is no deployed demo URL.
+The Python library now has immutable synthetic workloads/facilities, a
+policy-neutral capacity/feasibility engine and direct/indirect water, energy,
+carbon and modeled cost accounting. Scheduling policies, the comparison API,
+charts and exports are not implemented yet. The web health/shell contract still
+reports the foundation comparison service as unavailable; it is not a discovery
+endpoint for this new internal library. There is no deployed demo URL.
+
+See [docs/MODEL_SPEC.md](docs/MODEL_SPEC.md#9-stage-02-implemented-synthetic-assumptions-synthetic-v1)
+for exact distributions, four preset transformations, units and limitations.
+`generate_scenario()` uses a local seeded RNG and creates a frozen, versioned
+input snapshot. `CapacityEngine.evaluate_next()` reports feasibility; a caller
+must supply a site to `decide()`—no scheduler is selected automatically in this
+stage. `finish()` drains completion events, and `aggregate_outcomes()` validates
+complete job/site resource totals. `make test` exercises the model and foundation.
 
 The project now lives directly at repository root. Specifications, prompts and
 Stage 00 planning were retained; the original one-line root README is preserved
