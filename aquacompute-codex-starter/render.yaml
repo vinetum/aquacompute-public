@@ -1,0 +1,16 @@
+# Render Blueprint. Deploy only AFTER Codex has generated frontend/ and backend/.
+services:
+  - type: web
+    name: aquacompute-demo
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: PYTHONUNBUFFERED
+        value: "1"
+      - key: LOG_LEVEL
+        value: info

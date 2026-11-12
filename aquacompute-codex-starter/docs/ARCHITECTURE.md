@@ -1,0 +1,112 @@
+# Technical architecture and folder contract
+
+## Deployment-first design
+
+**One Docker web service**, to fit a free-tier Render instance. Node builds the React assets during Docker image creation, then exits. Python FastAPI serves `/api/*`, `/api/health` and compiled React static assets on the same origin. No mandatory database or paid APIs. Frontend dev server proxies `/api` to Python locally.
+
+```text
+Browser / React TypeScript
+        | same-origin JSON POST /api/compare
+        v
+FastAPI request validation -> deterministic scenario generator
+        |                         |
+        |                         +--> frozen jobs and site assumptions
+        v
+policy 1 baseline schedule     policy 2 water schedule
+        |                         |
+        +------> accounting <-----+
+                      |
+             report + job explanations
+                      |
+           JSON response / CSV export
+```
+
+## Target source tree Codex creates
+
+```text
+backend/
+  requirements.txt
+  app/
+    __init__.py
+    main.py                    # API registration, SPA static fallback
+    api.py                     # /api endpoints
+    schemas.py                 # Pydantic request/response
+    simulation/
+      __init__.py
+      models.py                # typed, immutable data models
+      fixtures.py              # synthetic 8 facility dataset + scenarios
+      generator.py             # seeded deterministic jobs
+      latency.py               # synthetic latency function
+      engine.py                # event/capacity scheduler core
+      policies.py              # local-first and water-aware scoring
+      accounting.py            # per-job and aggregated resource estimates
+      compare.py               # fairness/matched-work metrics
+  tests/
+    test_accounting.py
+    test_capacity.py
+    test_schedulers.py
+    test_reproducibility.py
+    test_api.py
+frontend/
+  package.json
+  package-lock.json
+  tsconfig.json
+  vite.config.ts
+  src/
+    main.tsx
+    App.tsx
+    api/client.ts
+    types.ts
+    components/
+    styles/
+  index.html
+Dockerfile
+render.yaml
+README.md
+```
+
+Use pragmatic structure; rename with justification but update Docker and docs together. Dockerfile scaffold assumes `frontend/package-lock.json`, `frontend/dist`, `backend/requirements.txt`, and `backend/app/main.py`; preserve or explicitly change them consistently.
+
+## Backend design
+
+- Simulation logic is pure, typed and testable without HTTP or rendering libraries.
+- Pydantic validates inbound API; internally use immutable dataclasses or validated equivalents to prevent one scheduler mutating inputs reused by the other.
+- One comparison request generates one immutable scenario and runs both policies independently.
+- Avoid pandas/SciPy/PyTorch or unbounded worker pools for v1. Standard Python structures (`heapq`, `random`, `math`, `dataclasses`) suffice.
+- Track runtime with simple timing; avoid promising specific response time on 0.1 CPU Render before measuring.
+- Return policy outputs, summaries, samples of individual explanations and aggregate facility allocation; cap returned per-job records if needed. Include complete dataset in download export only if reasonable under payload limits.
+- Consider an HTTP request body size cap, global maximum job count 2,000, and one bounded simulation per request. Enforce size and timeout safeguards without relying only on frontend controls.
+
+## API and frontend interaction
+
+See `docs/API_SPEC.md` for exact routes and response shape. Typed client maps Pydantic response to TypeScript. Prefer one `/api/compare` request for fairness and simplicity, rather than calling each scheduler with potentially different generated jobs. Export data from actual response, including schema/version and assumptions. Show a useful error message on 422, 429 and 500.
+
+## Static serving
+
+Mounted compiled assets are immutable at runtime. `GET /` serves `index.html`; `/assets/*` serves built JS/CSS. Unknown non-API frontend paths may fall back to `index.html` but unknown `/api/*` must yield JSON 404, never SPA HTML.
+
+## Packaging and local run
+
+Backend local:
+
+```bash
+cd backend
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload --port 8000
+```
+
+Frontend local (separate terminal):
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+CI (Codex creates in stage 07 after code exists) runs Python tests, frontend type-check/build, Docker build, and minimal smoke. `Dockerfile` uses compiled frontend in production.
+
+## Security/performance decisions
+
+Stateless simulation with no login or storage; exports generated client-side or returned as downloadable payload. Avoid third-party pixels and tracking. Rate limits, request caps and safe exception handling should be proportionate to the free instance. Avoid server filesystem writes for user data. Logs must not include secrets. Do not use a production dynamic frontend server, multi-container orchestrator or hosted database unless a later iteration justifies it.
