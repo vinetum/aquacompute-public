@@ -1,4 +1,4 @@
-# Render Blueprint. Deploy only AFTER Codex has generated frontend/ and backend/.
+# One-service foundation. Full simulator release requires later stage gates.
 services:
   - type: web
     name: aquacompute-demo

@@ -4,6 +4,12 @@ Use same-origin `/api`. Keep all routes under `/api` and expose OpenAPI via Fast
 
 ## `GET /api/health`
 
+Stage 01 implements health only: `status="ok"`, `service="aquacompute"`,
+`model_version="not_implemented"`, `stage="foundation"`,
+`simulation_available=false`. A healthy web process does not mean a simulation
+engine is present. The example below describes the eventual model API; metadata
+and compare remain unimplemented and return JSON 404 until their stages.
+
 Returns HTTP 200 e.g. `{ "status": "ok", "service": "aquacompute", "model_version": "v1" }`. Do not perform expensive simulations in health checks.
 
 ## `GET /api/metadata`

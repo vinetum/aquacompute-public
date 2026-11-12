@@ -1,1 +1,151 @@
-# aquacompute
+# AquaCompute
+
+## Current implementation: Stage 01 foundation
+
+FastAPI serves a React/TypeScript shell and `GET /api/health` on one origin.
+The shell checks the real backend connection and explicitly says **Not yet simulated**.
+The simulation engine, scheduling policies, comparison API, charts and exports
+are not implemented yet. There is no deployed demo URL.
+
+The project now lives directly at repository root. Specifications, prompts and
+Stage 00 planning were retained; the original one-line root README is preserved
+verbatim at [docs/ROOT_README.original.md](docs/ROOT_README.original.md).
+See [harness/STATUS.md](harness/STATUS.md) for actual verification results.
+
+### Local development
+
+Requirements: Python 3.12+, Node 22.12+ (Node 22 used by Docker), npm and Make.
+From the repository root:
+
+```bash
+make setup
+make dev-backend
+```
+
+In another terminal, run `make dev-frontend`, then open http://127.0.0.1:5173.
+Vite forwards `/api` to http://127.0.0.1:8000; no CORS configuration or secrets
+are needed. Backend API docs: http://127.0.0.1:8000/api/docs.
+
+Without Make: create `.venv` with `python3 -m venv .venv`, run
+`.venv/bin/python -m pip install -r backend/requirements-dev.txt`,
+run `npm --prefix frontend ci`, then run
+`cd backend && ../.venv/bin/python -m uvicorn app.main:app --reload --port 8000`
+and `npm --prefix frontend run dev` in separate terminals.
+
+### Verify and run the production foundation locally
+
+```bash
+make test
+make typecheck
+make build
+make serve
+```
+
+`make serve` uses the compiled `frontend/dist` with a production configuration.
+In another terminal: `python3 scripts/smoke_foundation.py` verifies health, HTML,
+compiled assets and JSON 404s. No comparison is expected at this stage.
+
+```bash
+docker build -t aquacompute:local .
+docker run --rm -p 10000:10000 -e PORT=10000 aquacompute:local
+```
+
+The image builds React with Node and runs Python only, as a non-root user with
+one Uvicorn worker. It uses `0.0.0.0` and honors injected `PORT` (default 10000).
+To test another port, use `-p 10001:10001 -e PORT=10001` and run
+`python3 scripts/smoke_foundation.py --base-url http://127.0.0.1:10001`.
+
+If a managed development proxy requires an extra certificate, use
+`docker build --secret id=proxy_ca,src=/path/to/combined-ca-bundle -t aquacompute:local .`.
+The certificate is mounted only during dependency installation, never copied
+into the image. Normal builds and Render require no session-specific secret.
+
+### Configuration and dependency updates
+
+`.env.example` documents settings; `.env` is ignored and **not automatically
+loaded**. Export values explicitly. `APP_ENV` accepts `development` (default)
+or `production`; `LOG_LEVEL` defaults to `info`; `PORT` is read by the start
+command; optional `STATIC_DIR` points to compiled assets. Development finds
+`frontend/dist` automatically, while production defaults to `backend/app/static`
+inside Docker and fails startup if `index.html` is missing. `make serve` sets
+`STATIC_DIR` to the local build. Health reports `model_version=not_implemented`.
+
+Python `.in` files describe source constraints; `.txt` files pin every resolved
+dependency. Regenerate using `uv pip compile backend/requirements.in
+--python-version 3.12 --output-file backend/requirements.txt` and the analogous
+command for `backend/requirements-dev.in`. Commit both resolved files after
+testing. `uv` is needed only to regenerate pins, not to run the app. Frontend
+dependencies use exact versions plus `package-lock.json`; install using `npm ci`.
+
+There is no database, login, runtime external API or durable server data.
+`render.yaml` defines one Free Docker web service with `/api/health`. Render
+account setup, current plan/schema checks, real cold-start/resource measurements
+and public deployment remain unverified; release engineering is Stage 09.
+
+## Original launch-kit plan and stage sequence
+
+**Goal:** Ship a real, public, technically defensible AquaCompute v1, then expand it. This repository initially contains **instructions, specifications, prompts and deployment scaffolding**, not a finished application. Codex will write the application into `backend/` and `frontend/` in subsequent stages.
+
+AquaCompute models how routing hypothetical AI compute jobs across geographically distributed fictional data centers changes **estimated operational water consumption** subject to capacity, deadlines and network-latency constraints. It is an educational simulation, not actual data-center control or evidence of real-world water savings.
+
+## Original kit onboarding (historical; skip upload steps for this repository)
+
+1. Create an empty GitHub repository, for example `aquacompute`.
+2. Unzip this kit and upload **the contents of this folder to the root of that repository**, retaining directory structure. Upload the files, not the outer ZIP file. Alternatively clone the repository and copy these files in, then commit/push.
+3. Open the connected repository in Codex (or locally with Codex in the repo root). `AGENTS.md` is the automatic repository guidance; the other Markdown prompts are **not** executed automatically.
+4. Send the exact first Codex instruction:
+
+   > Read `AGENTS.md`, `GOALS.md`, `PLANS.md`, `docs/PRODUCT_SPEC.md`, and `prompts/00_ORIENT_AND_PLAN.md`. Execute the instructions in `prompts/00_ORIENT_AND_PLAN.md`. Do not merely summarize the file.
+
+5. Then send the following message **one stage at a time**, using the actual filename from the stage table below (for example `prompts/01_FOUNDATION.md`):
+
+   > Read and execute `prompts/01_FOUNDATION.md` for the current phase. Inspect the current code and `harness/STATUS.md` first. Implement, test, self-review, fix critical issues, and update status with actual evidence. Do not stop after a plan.
+
+   Exact filenames are in the stage table below. Do **not** paste every prompt into one Codex session at once. Each phase checks earlier work.
+6. For any failed gate, run `prompts/12_FIX_AND_REVERIFY.md` with the failing phase and test evidence, then repeat the gate. For a new Codex session, run `prompts/13_CONTEXT_RESTORE.md`.
+7. Once v1 passes its final audit, use Render Blueprint deployment as in `docs/RENDER_GUIDE.md`. **Only you** connect GitHub to your Render account and create the service. Codex can prepare code/configuration, but cannot assume your Render account actions succeeded.
+
+## Phase sequence
+
+| Order | Prompt | Output and cross-check |
+| --- | --- | --- |
+| 00 | `prompts/00_ORIENT_AND_PLAN.md` | Inspect, clarify implementation plan and acceptance tests |
+| 01 | `prompts/01_FOUNDATION.md` | Generate scaffolding; verify Docker/build assumptions |
+| 02 | `prompts/02_SIMULATION_ENGINE.md` | Deterministic jobs/facilities/accounting + invariant tests |
+| 03 | `prompts/03_SCHEDULERS.md` | Baseline and water-aware policies + fairness tests |
+| 04 | `prompts/04_API.md` | FastAPI contracts, validation, errors and tests |
+| 05 | `prompts/05_FRONTEND.md` | Responsive React dashboard with real API data |
+| 06 | `prompts/06_INTEGRATION.md` | End-to-end demo, downloads, method explanations |
+| 07 | `prompts/07_VERIFICATION.md` | Regression, unit, accessibility, build, security and performance review |
+| 08 | `prompts/08_ADVERSARIAL_REVIEW.md` | Independent skeptical review of science, code and claims |
+| 09 | `prompts/09_RENDER_READINESS.md` | Production Docker image and Render verification |
+| 10 | `prompts/10_RELEASE_AUDIT.md` | Final go/no-go and resume-ready proof |
+| later | `prompts/11_POST_LAUNCH.md` | Carefully selected upgrades after launch |
+| on failure | `prompts/12_FIX_AND_REVERIFY.md` | Root-cause remediation and retest |
+| new session | `prompts/13_CONTEXT_RESTORE.md` | Rebuild state without relying on chat history |
+
+## Directory map
+
+- `AGENTS.md`: short, persistent Codex engineering rules.
+- `GOALS.md`, `PLANS.md`: outcome and phase contract.
+- `docs/`: product definition, quantitative model, architecture, APIs, UX, tests, Render and sources.
+- `prompts/`: modular instructions to run manually in order.
+- `harness/STATUS.md`: state tracked by Codex, initially `NOT_STARTED`.
+- `Dockerfile`, `render.yaml`: production deployment scaffold, to be validated and adjusted during implementation.
+- `.env.example`: safe sample configuration; not real secrets.
+
+## v1 user journey
+
+Open the live dashboard -> choose a scenario and job count -> run the same deterministic workload under baseline and water-aware schedulers -> compare **direct**, **indirect** and **total** modeled water, jobs served, deadline performance and latency -> inspect facilities and sample decisions -> export JSON/CSV results -> read methodology and assumptions.
+
+## Explicit limits
+
+No real customer workloads, physical water meters, paid APIs, user accounts, authentication system, durable experiment database, ML training, real-time weather, or production data center integration in v1. **No made-up improvements or guaranteed savings.** The initial eight sites and environmental values are synthetic and clearly labeled as such.
+
+## Rendering/deployment notes
+
+The Dockerfile builds the Stage 01 foundation; the complete simulator still requires subsequent stages. The Render Free tier can spin down on idle, has limited CPU/RAM and ephemeral filesystem. The planned simulator will export results locally instead of relying on a server database. See `docs/RENDER_GUIDE.md` and the current official documentation linked there.
+
+## Source of truth
+
+If documentation conflicts: scientific correctness and safety invariants in `docs/MODEL_SPEC.md` -> v1 acceptance rules in `docs/TEST_PLAN.md` -> `GOALS.md` -> product/architecture/UI docs -> individual prompts. Flag any conflict in `harness/STATUS.md`; do not silently invent a resolution.

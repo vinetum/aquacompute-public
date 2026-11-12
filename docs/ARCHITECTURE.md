@@ -2,6 +2,12 @@
 
 ## Deployment-first design
 
+Stage 01 status: root layout, health route, static serving, dev proxy and an honest
+React shell are implemented. The simulation paths in the target tree below are
+future work. Configuration is in `backend/app/config.py`; production fails fast
+without built `index.html`. API docs/OpenAPI live under `/api/docs` and
+`/api/openapi.json`. The container uses a non-root user and one Uvicorn worker.
+
 **One Docker web service**, to fit a free-tier Render instance. Node builds the React assets during Docker image creation, then exits. Python FastAPI serves `/api/*`, `/api/health` and compiled React static assets on the same origin. No mandatory database or paid APIs. Frontend dev server proxies `/api` to Python locally.
 
 ```text
