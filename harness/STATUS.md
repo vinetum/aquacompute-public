@@ -1,10 +1,11 @@
 # AquaCompute implementation status
 
-**Overall state:** FOUNDATION_VERIFIED_LOCALLY — simulation NOT_IMPLEMENTED
-**Current phase:** 01 complete; 02 next, not invoked
-**Last actual verification:** 2026-11-12, 12 backend tests, TS/build, Docker/HTTP/browser foundation checks.
+**Overall state:** MODEL_CORE_VERIFIED_LOCALLY — scheduling policies/comparison service NOT_IMPLEMENTED
+**Current phase:** 02 complete; 03 next, not invoked
+**Last actual verification:** 2026-11-12, 141 backend tests, core lint, and frontend TS/build regression checks.
 **Stage 00 gate:** PASS for orientation/planning only; no application readiness implied.
 **Stage 01 gate:** PASS for the web foundation; full simulator/release gates remain open.
+**Stage 02 gate:** PASS for immutable inputs, capacity/feasibility primitives and scientific accounting only.
 **Live deployment URL:** Not yet deployed.
 
 **Stage 00 source (historical):** `vinetum/aquacompute`, `main` at `43ee1ac0f5e82ab3b4c6e44b809d383414d59890`.
@@ -161,8 +162,9 @@ host wake-up. Explain this in README; measure the actual service before speed cl
 
 ## Current blockers and next action
 
-- No blocker to beginning stage 02. Repository layout and web scaffolding are
-  complete. This is a functioning web foundation, not a simulation implementation.
+- No blocker to beginning stage 03. The scientific core is implemented and tested;
+  locality-first/water-aware site selection, policy comparison and its HTTP/UI
+  integration remain intentionally unimplemented. No water savings are claimed.
 - Release is blocked until stages 01–09 pass; public verification additionally
   requires the user's Render deployment and an actual URL. No URL is known.
 - Stage 00 originally left local changes unpushed, following AGENTS.md:
@@ -170,7 +172,7 @@ host wake-up. Explain this in README; measure the actual service before speed cl
   user request explicitly authorizes committing and synchronizing this planning
   work for a pull request. See the preservation follow-up below.
 - Exact next prompt from the normalized repository root:
-  `prompts/02_SIMULATION_ENGINE.md`. Do not execute stage 02 during stage 01.
+  `prompts/03_SCHEDULERS.md`. Do not execute stage 03 during stage 02.
 
 ## Stage results
 
@@ -178,7 +180,7 @@ host wake-up. Explain this in README; measure the actual service before speed cl
 | --- | --- | --- | --- |
 | 00 | PASS (planning only) | All 35 source files inspected; source hashes, requirement mapping and documentation scope checked | No planning blocker; packaging fix due in 01 |
 | 01 | PASS (foundation only) | 12 tests; npm clean install/typecheck/build; Docker build/default+custom PORT/restart HTTP smoke; Chromium shell/proxy/error-state checks | Render deployment/schema/resource limits NOT_VERIFIED; simulation intentionally absent |
-| 02 | NOT_STARTED | None | None |
+| 02 | PASS (model core only) | 141 backend tests; input identity across Python hash seeds; arithmetic/interval oracles; 2,000-job cases; isolated core lint and unchanged frontend TS/build | Policies, fairness comparisons, simulation API/UI and actual Render behavior remain future/unverified |
 | 03 | NOT_STARTED | None | None |
 | 04 | NOT_STARTED | None | None |
 | 05 | NOT_STARTED | None | None |
@@ -200,6 +202,118 @@ host wake-up. Explain this in README; measure the actual service before speed cl
 - Render Free spins down and has limited compute; load testing must be bounded.
 
 ## Evidence log
+
+### Phase 02 — 2026-11-12: deterministic scientific model core
+
+- Branch: `simulation-engine`, based on `foundation` commit
+  `771e6b987ecd4dc57ab9569772f134052f82a667` (PR #2). Earlier planning and
+  foundation history retained. The feature PR is stacked on `foundation` while
+  the prerequisite remains unmerged; no merge or main-branch rewrite authorized.
+- Added seven modules under `backend/app/simulation/`: immutable validated
+  models, eight-site fixture/four presets, local seeded generator, synthetic
+  geometry/latency, policy-neutral event-capacity engine and pure accounting.
+  No runtime dependencies added. Added shared test fixtures and seven scientific
+  test files. Updated README, MODEL_SPEC section 9, architecture notes, ADR-012
+  through ADR-015 and this status; Stage 00 implementation plan is preserved.
+- No scheduler chooses a facility here. Engine accepts only a caller-specified
+  feasible site or an explicit no-feasible-site rejection. No policy comparison,
+  optimization score selection, percentages, frontend charts or simulation routes
+  were implemented. Foundation health/client/frontend files are unchanged; their
+  comparison-readiness contract remains the foundation's not-implemented state.
+
+#### Model decisions and actual implementation
+
+- Frozen/slotted inputs, nested immutable Location/tuples and synthetic provenance;
+  strict finite/range checks, unique IDs, eligibility references and sorted
+  arrivals/site IDs. Local Random(seed), seed 0..2^32-1, 50..2,000 jobs.
+- Exact mixed-duration/slot/power distributions, deadline stress cases and four
+  preset transforms are documented in MODEL_SPEC section 9 and embedded as
+  immutable assumptions in each snapshot. Same seed/count preserves jobs across
+  presets while facility inputs change. These are invented assumptions, not
+  real facility measurements, calibrated traces or validated power benchmarks.
+- Canonical JSON and SHA-256 cover complete inputs/version/provenance/assumptions.
+  Actual seed=42/count=50/typical identity observed:
+  `f3e4993ea80bc7b5a2f355f8830c233ed485bb80335153389f1e323e40a601b8`.
+- One engine per future policy; per-site completion heaps and slot counters;
+  completion release <= arrival, eligibility, capacity, modeled latency and
+  deadline checks. No queue, early start, double decision or silent filtering.
+  Status distinguishes not_arrived/pending/running/completed/rejected; finish
+  drains accepted jobs after all arrivals are decided.
+- Full-job operational resources booked only on acceptance. WUE proxy multiplies
+  IT kWh; grid-water/carbon/cost multiply PUE-adjusted facility kWh. Rejections
+  have zero resources and no assignment/completion. Overflow or unrepresentable
+  timelines raise ValueError; accounting is checked before slot reservation.
+- Aggregation requires every declared job exactly once with unchanged inputs;
+  checks accepted resources against site/job equations. All sites (even unused)
+  appear in totals. Zero denominators/empty latency => None. p95 is nearest rank.
+  This produces one run's totals, not claims about matched-work savings.
+
+#### Executed checks and observed outputs
+
+- `make test` / `.venv/bin/python -m pytest backend/tests -q`: first run
+  136 passed. After additional completeness, latency-quantile and invalid-resource
+  cases, full suite **141 passed, 1 warning** (last full run: 17.18s).
+  This includes 129 model tests plus the 12 existing foundation tests. Pytest
+  durations are runner observations, not simulation/Render benchmarks.
+- Final targeted `.venv/bin/python -m pytest backend/tests/test_accounting.py -q`
+  checked additional per-site reconciliation assertions after the full suite:
+  **12 passed in 0.65s**. No failing scientific test was ignored.
+- Coverage: independent hand arithmetic, direct vs indirect units/PUE semantics,
+  zero WUE with nonzero grid water, lower-WUE/higher-total-water counterexample,
+  per-job/site/run reconciliation, empty/all-rejected runs, no resource use on
+  rejection, complete/mutated/duplicate outcome rejection, finite-overflow safety.
+- Capacity/feasibility: independent interval-scan and sorted-event oracle;
+  simultaneous arrivals/releases, multiple sites, exact end-time release,
+  inclusion of milliseconds converted to minutes, capacity hold through transit,
+  too-large jobs, exact/tight deadlines and latency, empty eligibility, no early
+  execution, complete drain, no double assignment and no future-job effects.
+- Reproducibility: repeat all four presets at 2,000 jobs; separate subprocesses
+  with PYTHONHASHSEED 1/97; local/global RNG isolation; frozen nested inputs;
+  two independent engines sharing an unchanged snapshot; strict bad seed/count,
+  NaN/Inf/coercion/coordinate/timeline tests. A prescribed single-site 2,000-job
+  fixture admits/rejects every job and verifies final statuses/totals. It is a
+  test allocation fixture, not a production routing policy.
+- `npm --prefix frontend run typecheck && npm --prefix frontend run build`:
+  exit 0, no TS errors, 17 modules; JS 222.15 kB / gzip 69.67 kB, unchanged shell.
+  No frontend source changed. No new browser/Render/Docker runtime claim made.
+- Ruff 0.17.4 was used as an ad hoc development tool via uvx (not a runtime
+  dependency). Formatted new modules/tests; isolated lint selection
+  `E4,E7,E9,F,I` passes. Initial inherited lint preferences were replaced with
+  explicit isolated selection; ValueError is intentional for model-validation
+  failures, for consistent future API validation handling.
+  Equivalent reproducible shell command for the executed file list:
+  `uvx ruff check --isolated --select E4,E7,E9,F,I backend/app/simulation backend/tests/conftest.py backend/tests/test_{accounting,capacity,feasibility,fixtures,latency,models,reproducibility}.py`.
+  Output: `All checks passed!` (Ruff 0.17.4).
+- `git diff --check`: exit 0. `python -m compileall -q backend/app/simulation`
+  via the project venv completed. Existing dependency lockfiles unchanged.
+  Retention/scope check also confirmed every existing source, dependency,
+  frontend, prompt and implementation-plan file remains unchanged; only the
+  intended five documentation files were updated alongside new modules/tests.
+- Executed arithmetic example produced 3.0 facility kWh, 0.8 direct L,
+  0.6000000000000001 indirect L, 1.4000000000000001 total L,
+  0.8999999999999999 kg CO2e, $0.30000000000000004 for the documented hand fixture.
+  Floating comparisons use explicit unit tolerances; these are invented test
+  inputs, not facility observations or savings measurements.
+
+#### Open limitations, gate and next action
+
+- No high scientific defect found in this stage's executed checks. During
+  review, strengthened aggregation to reject partial/altered workloads and added
+  derived-intensity overflow checks before admission; corresponding tests pass.
+- Low existing warning: pinned Starlette TestClient httpx integration deprecated
+  in favor of httpx2. Not suppressed or changed outside this stage's scope.
+- Synthetic constant intensities, homogeneous slot/power abstraction, uniform
+  arrival model, invented scenarios and coarse network latency remain explicit
+  limitations. No statistical population or real-world benefit inference.
+- NOT_VERIFIED / subsequent stages: actual scheduling algorithms and matched-job
+  fairness (03), comparison API/resource budgets (04), visualizations/exports
+  (05–06), production-load/a11y/security audits, current Render schema/plan,
+  live deployment, calibrated datasets and external measurement accuracy.
+  Prior Stage 01 Docker evidence is historical; no Stage 02 Docker rebuild was
+  needed for the internal pure-Python model tests or claimed as new evidence.
+- Gate: PASS for Stage 02 only. Next exact prompt: `prompts/03_SCHEDULERS.md`.
+  Commit/PR publication follows this evidence update; actual identifiers are
+  returned in the handoff, not inferred or invented here.
 
 ### Phase 01 — 2026-11-12: root normalization and web foundation
 
