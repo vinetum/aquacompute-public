@@ -1,0 +1,3296 @@
+{
+  "parameters": {
+    "seed": 42,
+    "job_count": 50,
+    "scenario": "typical",
+    "algorithms": [
+      "local_first",
+      "water_aware"
+    ],
+    "objective_weights": null,
+    "decision_limit": 1
+  },
+  "model_version": "v1",
+  "schema_version": "1.0",
+  "scenario": "typical",
+  "scenario_version": "synthetic-v1",
+  "policy_version": "online-greedy-v1",
+  "scenario_hash": "f3e4993ea80bc7b5a2f355f8830c233ed485bb80335153389f1e323e40a601b8",
+  "experiment_hash": "12576e54217be6d330e12cb3e3849e7ad8eace6fe42f5ab9ee4026f423e833a9",
+  "seed": 42,
+  "job_count": 50,
+  "algorithms": [
+    "local_first",
+    "water_aware"
+  ],
+  "synthetic": true,
+  "source_disclaimer": "Synthetic scenario. Illustrative facility data and operating assumptions. Not measured water savings; online greedy heuristics have no global optimality guarantee.",
+  "units": {
+    "direct_water": "L",
+    "indirect_water": "L",
+    "total_water": "L",
+    "it_energy": "kWh",
+    "facility_energy": "kWh",
+    "carbon": "kgCO2e",
+    "cost": "USD",
+    "latency": "ms",
+    "timeline": "min",
+    "multi_objective_score": "dimensionless"
+  },
+  "facilities": [
+    {
+      "id": "atlanta",
+      "region_label": "Atlanta",
+      "location": {
+        "latitude": 33.75,
+        "longitude": -84.39
+      },
+      "capacity_slots": 20,
+      "pue": 1.4,
+      "wue_l_per_kwh_it": 1.0,
+      "grid_water_l_per_kwh_facility": 0.6,
+      "carbon_kg_per_kwh_facility": 0.36,
+      "usd_per_kwh_facility": 0.09,
+      "data_provenance": "synthetic_illustrative"
+    },
+    {
+      "id": "austin",
+      "region_label": "Austin",
+      "location": {
+        "latitude": 30.27,
+        "longitude": -97.74
+      },
+      "capacity_slots": 16,
+      "pue": 1.25,
+      "wue_l_per_kwh_it": 0.9,
+      "grid_water_l_per_kwh_facility": 0.5,
+      "carbon_kg_per_kwh_facility": 0.34,
+      "usd_per_kwh_facility": 0.1,
+      "data_provenance": "synthetic_illustrative"
+    },
+    {
+      "id": "chicago",
+      "region_label": "Chicago",
+      "location": {
+        "latitude": 41.88,
+        "longitude": -87.63
+      },
+      "capacity_slots": 24,
+      "pue": 1.25,
+      "wue_l_per_kwh_it": 0.6,
+      "grid_water_l_per_kwh_facility": 0.8,
+      "carbon_kg_per_kwh_facility": 0.32,
+      "usd_per_kwh_facility": 0.1,
+      "data_provenance": "synthetic_illustrative"
+    },
+    {
+      "id": "dallas",
+      "region_label": "Dallas",
+      "location": {
+        "latitude": 32.78,
+        "longitude": -96.8
+      },
+      "capacity_slots": 24,
+      "pue": 1.35,
+      "wue_l_per_kwh_it": 1.2,
+      "grid_water_l_per_kwh_facility": 0.4,
+      "carbon_kg_per_kwh_facility": 0.38,
+      "usd_per_kwh_facility": 0.09,
+      "data_provenance": "synthetic_illustrative"
+    },
+    {
+      "id": "phoenix",
+      "region_label": "Phoenix",
+      "location": {
+        "latitude": 33.45,
+        "longitude": -112.07
+      },
+      "capacity_slots": 16,
+      "pue": 1.5,
+      "wue_l_per_kwh_it": 1.8,
+      "grid_water_l_per_kwh_facility": 0.3,
+      "carbon_kg_per_kwh_facility": 0.42,
+      "usd_per_kwh_facility": 0.12,
+      "data_provenance": "synthetic_illustrative"
+    },
+    {
+      "id": "portland",
+      "region_label": "Portland",
+      "location": {
+        "latitude": 45.52,
+        "longitude": -122.68
+      },
+      "capacity_slots": 20,
+      "pue": 1.2,
+      "wue_l_per_kwh_it": 0.4,
+      "grid_water_l_per_kwh_facility": 1.1,
+      "carbon_kg_per_kwh_facility": 0.16,
+      "usd_per_kwh_facility": 0.08,
+      "data_provenance": "synthetic_illustrative"
+    },
+    {
+      "id": "sanjose",
+      "region_label": "San Jose",
+      "location": {
+        "latitude": 37.34,
+        "longitude": -121.89
+      },
+      "capacity_slots": 16,
+      "pue": 1.22,
+      "wue_l_per_kwh_it": 0.3,
+      "grid_water_l_per_kwh_facility": 0.4,
+      "carbon_kg_per_kwh_facility": 0.2,
+      "usd_per_kwh_facility": 0.15,
+      "data_provenance": "synthetic_illustrative"
+    },
+    {
+      "id": "virginia",
+      "region_label": "Northern Virginia",
+      "location": {
+        "latitude": 38.95,
+        "longitude": -77.45
+      },
+      "capacity_slots": 32,
+      "pue": 1.3,
+      "wue_l_per_kwh_it": 0.7,
+      "grid_water_l_per_kwh_facility": 0.7,
+      "carbon_kg_per_kwh_facility": 0.3,
+      "usd_per_kwh_facility": 0.11,
+      "data_provenance": "synthetic_illustrative"
+    }
+  ],
+  "jobs": [
+    {
+      "id": "job-000049",
+      "origin": {
+        "latitude": 42.34472077303409,
+        "longitude": -88.0219012503424
+      },
+      "arrival_min": 3.081411,
+      "duration_min": 3.709389,
+      "deadline_min": 8.023147519861594,
+      "energy_it_kwh": 0.054156172443258425,
+      "slots_required": 2,
+      "max_network_latency_ms": 50.0,
+      "eligible_facility_ids": null,
+      "data_provenance": "synthetic_illustrative"
+    },
+    {
+      "id": "job-000014",
+      "origin": {
+        "latitude": 32.2871908389851,
+        "longitude": -96.59215905345154
+      },
+      "arrival_min": 7.064852,
+      "duration_min": 1.125652,
+      "deadline_min": 18.25827289661458,
+      "energy_it_kwh": 0.009099561019003919,
+      "slots_required": 2,
+      "max_network_latency_ms": 50.0,
+      "eligible_facility_ids": null,
+      "data_provenance": "synthetic_illustrative"
+    },
+    {
+      "id": "job-000006",
+      "origin": {
+        "latitude": 34.05504580077121,
+        "longitude": -84.48883521297768
+      },
+      "arrival_min": 7.942633,
+      "duration_min": 19.179501,
+      "deadline_min": 40.40391299291187,
+      "energy_it_kwh": 0.4188495205725174,
+      "slots_required": 4,
+      "max_network_latency_ms": 150.0,
+      "eligible_facility_ids": null,
+      "data_provenance": "synthetic_illustrative"
+    },
+    {
+      "id": "job-000028",
+      "origin": {
+        "latitude": 45.23007653833976,
+        "longitude": -122.93047026077708
+      },
+      "arrival_min": 12.335235,
+      "duration_min": 27.103368,
+      "deadline_min": 53.332483956286396,
+      "energy_it_kwh": 1.417148767862511,
+      "slots_required": 4,
+      "max_network_latency_ms": 50.0,
+      "eligible_facility_ids": null,
+      "data_provenance": "synthetic_illustrative"
+    },
+    {
+      "id": "job-000048",
+      "origin": {
+        "latitude": 41.618544941888906,
+        "longitude": -87.65643893905387
+      },
+      "arrival_min": 13.726734,
+      "duration_min": 16.62585,
+      "deadline_min": 39.500571658974884,
+      "energy_it_kwh": 0.7316913099422442,
+      "slots_required": 4,
+      "max_network_latency_ms": 20.0,
+      "eligible_facility_ids": null,
+      "data_provenance": "synthetic_illustrative"
+    },
+    {
+      "id": "job-000026",
+      "origin": {
+        "latitude": 32.99408676179905,
+        "longitude": -112.2364434613949
+      },
+      "arrival_min": 15.698359,
+      "duration_min": 39.694919,
+      "deadline_min": 55.63735652416426,
+      "energy_it_kwh": 2.8104439437731727,
+      "slots_required": 8,
+      "max_network_latency_ms": 20.0,
+      "eligible_facility_ids": null,
+      "data_provenance": "synthetic_illustrative"
+    },
+    {
+      "id": "job-000042",
+      "origin": {
+        "latitude": 41.53083065801309,
+        "longitude": -87.74696470756865
+      },
+      "arrival_min": 18.336632,
+      "duration_min": 2.659472,
+      "deadline_min": 24.177936403764715,
+      "energy_it_kwh": 0.04659099603449791,
+      "slots_required": 2,
+      "max_network_latency_ms": 150.0,
+      "eligible_facility_ids": null,
+      "data_provenance": "synthetic_illustrative"
+    },
+    {
+      "id": "job-000008",
+      "origin": {
+        "latitude": 30.525782157533737,
+        "longitude": -97.37889709033333
+      },
+      "arrival_min": 18.340958,
+      "duration_min": 3.721925,
+      "deadline_min": 29.13682632799169,
+      "energy_it_kwh": 0.026727167431707808,
+      "slots_required": 1,
+      "max_network_latency_ms": 100.0,
+      "eligible_facility_ids": null,
+      "data_provenance": "synthetic_illustrative"
+    },
+    {
+      "id": "job-000032",
+      "origin": {
+        "latitude": 33.365341751851425,
+        "longitude": -83.91959938897777
+      },
+      "arrival_min": 21.428138,
+      "duration_min": 45.927982,
+      "deadline_min": 79.17389985523486,
+      "energy_it_kwh": 1.7083456477651153,
+      "slots_required": 4,
+      "max_network_latency_ms": 150.0,
+      "eligible_facility_ids": null,
+      "data_provenance": "synthetic_illustrative"
+    },
+    {
+      "id": "job-000017",
+      "origin": {
+        "latitude": 32.81628575391034,
+        "longitude": -97.15981770290523
+      },
+      "arrival_min": 22.018564,
+      "duration_min": 4.497944,
+      "deadline_min": 34.816355155502734,
+      "energy_it_kwh": 0.03492491942595394,
+      "slots_required": 1,
+      "max_network_latency_ms": 20.0,
+      "eligible_facility_ids": null,
+      "data_provenance": "synthetic_illustrative"
+    },
+    {
+      "id": "job-000038",
+      "origin": {
+        "latitude": 38.86444101099772,
+        "longitude": -77.3202346192623
+      },
+      "arrival_min": 23.332228,
+      "duration_min": 17.359429,
+      "deadline_min": 54.09228841054936,
+      "energy_it_kwh": 0.16696461241760446,
+      "slots_required": 2,
+      "max_network_latency_ms": 20.0,
+      "eligible_facility_ids": null,
+      "data_provenance": "synthetic_illustrative"
+    },
+    {
+      "id": "job-000025",
+      "origin": {
+        "latitude": 33.554829827030225,
+        "longitude": -111.8523878128612
+      },
+      "arrival_min": 24.431677,
+      "duration_min": 2.055936,
+      "deadline_min": 27.344516515571705,
+      "energy_it_kwh": 0.024032024449911402,
+      "slots_required": 2,
+      "max_network_latency_ms": 150.0,
+      "eligible_facility_ids": null,
+      "data_provenance": "synthetic_illustrative"
+    },
+    {
+      "id": "job-000000",
+      "origin": {
+        "latitude": 29.795010755222666,
+        "longitude": -97.96497068163087
+      },
+      "arrival_min": 26.785289,
+      "duration_min": 21.917487,
+      "deadline_min": 48.70291501047787,
+      "energy_it_kwh": 0.4049588193039833,
+      "slots_required": 2,
+      "max_network_latency_ms": 50.0,
+      "eligible_facility_ids": null,
+      "data_provenance": "synthetic_illustrative"
+    },
+    {
+      "id": "job-000021",
+      "origin": {
+        "latitude": 36.95988661394713,
+        "longitude": -121.49971268587056
+      },
+      "arrival_min": 29.545842,
+      "duration_min": 3.477526,
+      "deadline_min": 37.83727870505323,
+      "energy_it_kwh": 0.06890415208977614,
+      "slots_required": 2,
+      "max_network_latency_ms": 100.0,
+      "eligible_facility_ids": null,
+      "data_provenance": "synthetic_illustrative"
+    },
+    {
+      "id": "job-000033",
+      "origin": {
+        "latitude": 30.155195433344726,
+        "longitude": -97.6634119565034
+      },
+      "arrival_min": 30.566701,
+      "duration_min": 5.042282,
+      "deadline_min": 35.60966402580066,
+      "energy_it_kwh": 0.07034536075685686,
+      "slots_required": 2,
+      "max_network_latency_ms": 100.0,
+      "eligible_facility_ids": null,
+      "data_provenance": "synthetic_illustrative"
+    },
+    {
+      "id": "job-000023",
+      "origin": {
+        "latitude": 29.843260721099632,
+        "longitude": -98.02684568773296
+      },
+      "arrival_min": 31.82405,
+      "duration_min": 27.021604,
+      "deadline_min": 71.36845382413313,
+      "energy_it_kwh": 0.3798483198501663,
+      "slots_required": 2,
+      "max_network_latency_ms": 100.0,
+      "eligible_facility_ids": null,
+      "data_provenance": "synthetic_illustrative"
+    },
+    {
+      "id": "job-000022",
+      "origin": {
+        "latitude": 32.949725974769834,
+        "longitude": -96.98581613720442
+      },
+      "arrival_min": 31.873742,
+      "duration_min": 3.582003,
+      "deadline_min": 36.63663740594804,
+      "energy_it_kwh": 0.0465309733115474,
+      "slots_required": 2,
+      "max_network_latency_ms": 150.0,
+      "eligible_facility_ids": null,
+      "data_provenance": "synthetic_illustrative"
+    },
+    {
+      "id": "job-000031",
+      "origin": {
+        "latitude": 32.30366443470145,
+        "longitude": -97.10687021167229
+      },
+      "arrival_min": 39.391434,
+      "duration_min": 29.172228,
+      "deadline_min": 78.78848196356792,
+      "energy_it_kwh": 0.7987116375567793,
+      "slots_required": 4,
+      "max_network_latency_ms": 100.0,
+      "eligible_facility_ids": null,
+      "data_provenance": "synthetic_illustrative"
+    },
+    {
+      "id": "job-000011",
+      "origin": {
+        "latitude": 45.50860570802895,
+        "longitude": -123.06813227467912
+      },
+      "arrival_min": 43.557692,
+      "duration_min": 78.406488,
+      "deadline_min": 136.17372673494012,
+      "energy_it_kwh": 1.2270881948649808,
+      "slots_required": 4,
+      "max_network_latency_ms": 20.0,
+      "eligible_facility_ids": null,
+      "data_provenance": "synthetic_illustrative"
+    },
+    {
+      "id": "job-000030",
+      "origin": {
+        "latitude": 33.109197842980734,
+        "longitude": -111.86872181186008
+      },
+      "arrival_min": 45.905007,
+      "duration_min": 2.88276,
+      "deadline_min": 53.43511092334514,
+      "energy_it_kwh": 0.03314943203150603,
+      "slots_required": 1,
+      "max_network_latency_ms": 50.0,
+      "eligible_facility_ids": null,
+      "data_provenance": "synthetic_illustrative"
+    },
+    {
+      "id": "job-000046",
+      "origin": {
+        "latitude": 33.5101563139193,
+        "longitude": -84.56264733305827
+      },
+      "arrival_min": 54.563919,
+      "duration_min": 4.51856,
+      "deadline_min": 62.94132482355747,
+      "energy_it_kwh": 0.09808376349976751,
+      "slots_required": 2,
+      "max_network_latency_ms": 20.0,
+      "eligible_facility_ids": null,
+      "data_provenance": "synthetic_illustrative"
+    },
+    {
+      "id": "job-000019",
+      "origin": {
+        "latitude": 37.10520305817216,
+        "longitude": -121.60592939805143
+      },
+      "arrival_min": 54.601004,
+      "duration_min": 4.829271,
+      "deadline_min": 73.96404453804047,
+      "energy_it_kwh": 0.0471462563837621,
+      "slots_required": 2,
+      "max_network_latency_ms": 20.0,
+      "eligible_facility_ids": null,
+      "data_provenance": "synthetic_illustrative"
+    },
+    {
+      "id": "job-000005",
+      "origin": {
+        "latitude": 41.91413987702971,
+        "longitude": -87.88518907484857
+      },
+      "arrival_min": 55.471225,
+      "duration_min": 4.701565,
+      "deadline_min": 71.83518868203905,
+      "energy_it_kwh": 0.04785946734288544,
+      "slots_required": 1,
+      "max_network_latency_ms": 50.0,
+      "eligible_facility_ids": null,
+      "data_provenance": "synthetic_illustrative"
+    },
+    {
+      "id": "job-000020",
+      "origin": {
+        "latitude": 45.077165272907486,
+        "longitude": -122.59582240554104
+      },
+      "arrival_min": 60.342046,
+      "duration_min": 8.935818,
+      "deadline_min": 69.27797856282021,
+      "energy_it_kwh": 0.21172096081703637,
+      "slots_required": 2,
+      "max_network_latency_ms": 50.0,
+      "eligible_facility_ids": null,
+      "data_provenance": "synthetic_illustrative"
+    },
+    {
+      "id": "job-000040",
+      "origin": {
+        "latitude": 39.062652322761764,
+        "longitude": -77.23072603872403
+      },
+      "arrival_min": 60.57338,
+      "duration_min": 18.696799,
+      "deadline_min": 83.23213307212879,
+      "energy_it_kwh": 0.4027248532129443,
+      "slots_required": 2,
+      "max_network_latency_ms": 50.0,
+      "eligible_facility_ids": null,
+      "data_provenance": "synthetic_illustrative"
+    },
+    {
+      "id": "job-000036",
+      "origin": {
+        "latitude": 38.891786016837955,
+        "longitude": -77.2743727668099
+      },
+      "arrival_min": 61.34088,
+      "duration_min": 28.9958,
+      "deadline_min": 100.32810216094448,
+      "energy_it_kwh": 0.5753834219698382,
+      "slots_required": 2,
+      "max_network_latency_ms": 100.0,
+      "eligible_facility_ids": null,
+      "data_provenance": "synthetic_illustrative"
+    },
+    {
+      "id": "job-000012",
+      "origin": {
+        "latitude": 39.266023253420094,
+        "longitude": -76.97201550632266
+      },
+      "arrival_min": 63.92474,
+      "duration_min": 3.639003,
+      "deadline_min": 73.96849830899322,
+      "energy_it_kwh": 0.021775428678827626,
+      "slots_required": 1,
+      "max_network_latency_ms": 50.0,
+      "eligible_facility_ids": null,
+      "data_provenance": "synthetic_illustrative"
+    },
+    {
+      "id": "job-000003",
+      "origin": {
+        "latitude": 30.74311576397937,
+        "longitude": -97.86146562279164
+      },
+      "arrival_min": 66.244876,
+      "duration_min": 20.462994,
+      "deadline_min": 87.49065331646936,
+      "energy_it_kwh": 0.74541405937105,
+      "slots_required": 4,
+      "max_network_latency_ms": 50.0,
+      "eligible_facility_ids": null,
+      "data_provenance": "synthetic_illustrative"
+    },
+    {
+      "id": "job-000007",
+      "origin": {
+        "latitude": 41.644880166498055,
+        "longitude": -87.88337249230601
+      },
+      "arrival_min": 67.364176,
+      "duration_min": 3.338344,
+      "deadline_min": 72.86366299887376,
+      "energy_it_kwh": 0.04642499978452009,
+      "slots_required": 2,
+      "max_network_latency_ms": 150.0,
+      "eligible_facility_ids": null,
+      "data_provenance": "synthetic_illustrative"
+    },
+    {
+      "id": "job-000015",
+      "origin": {
+        "latitude": 42.103352565880975,
+        "longitude": -87.24761692485926
+      },
+      "arrival_min": 69.145398,
+      "duration_min": 2.891892,
+      "deadline_min": 72.03774949862328,
+      "energy_it_kwh": 0.03029217816127598,
+      "slots_required": 2,
+      "max_network_latency_ms": 150.0,
+      "eligible_facility_ids": null,
+      "data_provenance": "synthetic_illustrative"
+    },
+    {
+      "id": "job-000027",
+      "origin": {
+        "latitude": 41.92559028920552,
+        "longitude": -87.29540498011397
+      },
+      "arrival_min": 69.901148,
+      "duration_min": 1.509782,
+      "deadline_min": 85.99665434875719,
+      "energy_it_kwh": 0.02107609921560964,
+      "slots_required": 2,
+      "max_network_latency_ms": 20.0,
+      "eligible_facility_ids": null,
+      "data_provenance": "synthetic_illustrative"
+    },
+    {
+      "id": "job-000035",
+      "origin": {
+        "latitude": 37.51731794527274,
+        "longitude": -121.48719445426742
+      },
+      "arrival_min": 73.86179,
+      "duration_min": 3.191749,
+      "deadline_min": 88.86134552941594,
+      "energy_it_kwh": 0.020338088987856523,
+      "slots_required": 1,
+      "max_network_latency_ms": 100.0,
+      "eligible_facility_ids": null,
+      "data_provenance": "synthetic_illustrative"
+    },
+    {
+      "id": "job-000010",
+      "origin": {
+        "latitude": 41.88768167460433,
+        "longitude": -88.0235891772023
+      },
+      "arrival_min": 75.036023,
+      "duration_min": 17.691572,
+      "deadline_min": 100.86434254878243,
+      "energy_it_kwh": 0.17202315181279737,
+      "slots_required": 2,
+      "max_network_latency_ms": 20.0,
+      "eligible_facility_ids": null,
+      "data_provenance": "synthetic_illustrative"
+    },
+    {
+      "id": "job-000041",
+      "origin": {
+        "latitude": 33.71581368429717,
+        "longitude": -112.04870018717202
+      },
+      "arrival_min": 75.209812,
+      "duration_min": 1.309933,
+      "deadline_min": 89.92584480857572,
+      "energy_it_kwh": 0.014876304189255575,
+      "slots_required": 2,
+      "max_network_latency_ms": 20.0,
+      "eligible_facility_ids": null,
+      "data_provenance": "synthetic_illustrative"
+    },
+    {
+      "id": "job-000013",
+      "origin": {
+        "latitude": 32.99294897281912,
+        "longitude": -96.90100770000257
+      },
+      "arrival_min": 80.602435,
+      "duration_min": 4.598456,
+      "deadline_min": 90.33836587599708,
+      "energy_it_kwh": 0.041785022743645366,
+      "slots_required": 2,
+      "max_network_latency_ms": 50.0,
+      "eligible_facility_ids": null,
+      "data_provenance": "synthetic_illustrative"
+    },
+    {
+      "id": "job-000037",
+      "origin": {
+        "latitude": 30.588423464536664,
+        "longitude": -97.48886186245926
+      },
+      "arrival_min": 80.73548,
+      "duration_min": 1.79652,
+      "deadline_min": 91.73998219860412,
+      "energy_it_kwh": 0.006818638688280024,
+      "slots_required": 1,
+      "max_network_latency_ms": 20.0,
+      "eligible_facility_ids": null,
+      "data_provenance": "synthetic_illustrative"
+    },
+    {
+      "id": "job-000016",
+      "origin": {
+        "latitude": 37.307024668036675,
+        "longitude": -121.66092415054015
+      },
+      "arrival_min": 80.803746,
+      "duration_min": 35.905072,
+      "deadline_min": 118.43692658044759,
+      "energy_it_kwh": 3.0491934926153896,
+      "slots_required": 8,
+      "max_network_latency_ms": 50.0,
+      "eligible_facility_ids": null,
+      "data_provenance": "synthetic_illustrative"
+    },
+    {
+      "id": "job-000043",
+      "origin": {
+        "latitude": 37.74483847834018,
+        "longitude": -121.80592058579577
+      },
+      "arrival_min": 83.462758,
+      "duration_min": 24.139864,
+      "deadline_min": 112.1519505203485,
+      "energy_it_kwh": 0.7824338883209722,
+      "slots_required": 4,
+      "max_network_latency_ms": 150.0,
+      "eligible_facility_ids": null,
+      "data_provenance": "synthetic_illustrative"
+    },
+    {
+      "id": "job-000039",
+      "origin": {
+        "latitude": 37.058841136812326,
+        "longitude": -121.58589014382686
+      },
+      "arrival_min": 83.509413,
+      "duration_min": 3.229623,
+      "deadline_min": 96.78594421553666,
+      "energy_it_kwh": 0.025507406101604554,
+      "slots_required": 1,
+      "max_network_latency_ms": 100.0,
+      "eligible_facility_ids": null,
+      "data_provenance": "synthetic_illustrative"
+    },
+    {
+      "id": "job-000001",
+      "origin": {
+        "latitude": 33.81124506293861,
+        "longitude": -84.17398038707759
+      },
+      "arrival_min": 84.158997,
+      "duration_min": 2.796836,
+      "deadline_min": 86.95664852828924,
+      "energy_it_kwh": 0.06392245814799306,
+      "slots_required": 2,
+      "max_network_latency_ms": 150.0,
+      "eligible_facility_ids": null,
+      "data_provenance": "synthetic_illustrative"
+    },
+    {
+      "id": "job-000002",
+      "origin": {
+        "latitude": 45.297871341671645,
+        "longitude": -122.96468623789242
+      },
+      "arrival_min": 91.619295,
+      "duration_min": 2.519709,
+      "deadline_min": 106.26521527178826,
+      "energy_it_kwh": 0.059506843646699836,
+      "slots_required": 2,
+      "max_network_latency_ms": 150.0,
+      "eligible_facility_ids": null,
+      "data_provenance": "synthetic_illustrative"
+    },
+    {
+      "id": "job-000044",
+      "origin": {
+        "latitude": 37.378220567610235,
+        "longitude": -121.65536593924364
+      },
+      "arrival_min": 95.984181,
+      "duration_min": 17.205737,
+      "deadline_min": 113.19028732306651,
+      "energy_it_kwh": 0.5293649938265358,
+      "slots_required": 4,
+      "max_network_latency_ms": 150.0,
+      "eligible_facility_ids": null,
+      "data_provenance": "synthetic_illustrative"
+    },
+    {
+      "id": "job-000018",
+      "origin": {
+        "latitude": 34.21899625728475,
+        "longitude": -83.96363301699188
+      },
+      "arrival_min": 101.843488,
+      "duration_min": 2.942565,
+      "deadline_min": 107.33914610888274,
+      "energy_it_kwh": 0.03525144986709521,
+      "slots_required": 1,
+      "max_network_latency_ms": 20.0,
+      "eligible_facility_ids": null,
+      "data_provenance": "synthetic_illustrative"
+    },
+    {
+      "id": "job-000004",
+      "origin": {
+        "latitude": 33.93522152066076,
+        "longitude": -111.71468227898485
+      },
+      "arrival_min": 103.97804,
+      "duration_min": 2.813641,
+      "deadline_min": 116.87729109822763,
+      "energy_it_kwh": 0.027910611398193542,
+      "slots_required": 2,
+      "max_network_latency_ms": 20.0,
+      "eligible_facility_ids": null,
+      "data_provenance": "synthetic_illustrative"
+    },
+    {
+      "id": "job-000029",
+      "origin": {
+        "latitude": 42.35620603293096,
+        "longitude": -87.3192282800596
+      },
+      "arrival_min": 105.769945,
+      "duration_min": 3.946258,
+      "deadline_min": 119.79781922639414,
+      "energy_it_kwh": 0.0880583660569579,
+      "slots_required": 2,
+      "max_network_latency_ms": 50.0,
+      "eligible_facility_ids": null,
+      "data_provenance": "synthetic_illustrative"
+    },
+    {
+      "id": "job-000009",
+      "origin": {
+        "latitude": 33.93028341025652,
+        "longitude": -84.77544825701631
+      },
+      "arrival_min": 106.174614,
+      "duration_min": 24.214968,
+      "deadline_min": 137.2500652243052,
+      "energy_it_kwh": 0.43091553255818366,
+      "slots_required": 4,
+      "max_network_latency_ms": 100.0,
+      "eligible_facility_ids": null,
+      "data_provenance": "synthetic_illustrative"
+    },
+    {
+      "id": "job-000034",
+      "origin": {
+        "latitude": 45.683387476265544,
+        "longitude": -123.05537468433563
+      },
+      "arrival_min": 108.00562,
+      "duration_min": 3.667572,
+      "deadline_min": 113.66978020598138,
+      "energy_it_kwh": 0.05396712784724147,
+      "slots_required": 2,
+      "max_network_latency_ms": 150.0,
+      "eligible_facility_ids": null,
+      "data_provenance": "synthetic_illustrative"
+    },
+    {
+      "id": "job-000024",
+      "origin": {
+        "latitude": 33.917863203712585,
+        "longitude": -84.33539771751032
+      },
+      "arrival_min": 111.810725,
+      "duration_min": 4.512508,
+      "deadline_min": 124.66626524918377,
+      "energy_it_kwh": 0.040500842640577905,
+      "slots_required": 2,
+      "max_network_latency_ms": 100.0,
+      "eligible_facility_ids": null,
+      "data_provenance": "synthetic_illustrative"
+    },
+    {
+      "id": "job-000045",
+      "origin": {
+        "latitude": 42.22050566306256,
+        "longitude": -87.21045837933102
+      },
+      "arrival_min": 117.686637,
+      "duration_min": 4.627715,
+      "deadline_min": 135.33043719836743,
+      "energy_it_kwh": 0.019310565965256876,
+      "slots_required": 1,
+      "max_network_latency_ms": 50.0,
+      "eligible_facility_ids": null,
+      "data_provenance": "synthetic_illustrative"
+    },
+    {
+      "id": "job-000047",
+      "origin": {
+        "latitude": 38.469383287050015,
+        "longitude": -77.41058095207747
+      },
+      "arrival_min": 119.988939,
+      "duration_min": 3.600576,
+      "deadline_min": 126.65998916720174,
+      "energy_it_kwh": 0.03915865972939833,
+      "slots_required": 1,
+      "max_network_latency_ms": 20.0,
+      "eligible_facility_ids": null,
+      "data_provenance": "synthetic_illustrative"
+    }
+  ],
+  "baseline": {
+    "algorithm": "local_first",
+    "scenario_hash": "f3e4993ea80bc7b5a2f355f8830c233ed485bb80335153389f1e323e40a601b8",
+    "scenario_version": "synthetic-v1",
+    "policy_version": "online-greedy-v1",
+    "normalized_weights": null,
+    "summary": {
+      "jobs_generated": 50,
+      "jobs_accepted": 48,
+      "jobs_rejected": 2,
+      "jobs_completed": 48,
+      "it_energy_served_kwh": 17.610576686363526,
+      "acceptance_rate": 0.96,
+      "deadline_compliant_jobs": 48,
+      "deadline_missed_jobs": 0,
+      "deadline_compliance_rate": 1.0,
+      "deadline_service_rate": 0.96,
+      "resources": {
+        "it_energy_kwh": 17.610576686363526,
+        "facility_energy_kwh": 23.04003768431788,
+        "direct_water_l": 14.316757836371446,
+        "indirect_water_l": 13.13150235859647,
+        "total_water_l": 27.448260194967915,
+        "carbon_kg_co2e": 6.8490991175983105,
+        "electricity_cost_usd": 2.5649939786012403
+      },
+      "water_per_it_kwh": 1.5586235864849358,
+      "mean_latency_ms": 10.772295016474835,
+      "p95_latency_ms": 11.221372510233518,
+      "max_latency_ms": 11.306142874886476
+    },
+    "by_facility": [
+      {
+        "facility_id": "atlanta",
+        "jobs_accepted": 7,
+        "resources": {
+          "it_energy_kwh": 2.79586921505125,
+          "facility_energy_kwh": 3.91421690107175,
+          "direct_water_l": 2.79586921505125,
+          "indirect_water_l": 2.34853014064305,
+          "total_water_l": 5.1443993556943,
+          "carbon_kg_co2e": 1.40911808438583,
+          "electricity_cost_usd": 0.3522795210964575
+        }
+      },
+      {
+        "facility_id": "austin",
+        "jobs_accepted": 5,
+        "resources": {
+          "it_energy_kwh": 1.229153546098061,
+          "facility_energy_kwh": 1.5364419326225762,
+          "direct_water_l": 1.1062381914882549,
+          "indirect_water_l": 0.7682209663112881,
+          "total_water_l": 1.874459157799543,
+          "carbon_kg_co2e": 0.522390257091676,
+          "electricity_cost_usd": 0.15364419326225764
+        }
+      },
+      {
+        "facility_id": "chicago",
+        "jobs_accepted": 10,
+        "resources": {
+          "it_energy_kwh": 1.2574833067593039,
+          "facility_energy_kwh": 1.5718541334491296,
+          "direct_water_l": 0.7544899840555822,
+          "indirect_water_l": 1.2574833067593039,
+          "total_water_l": 2.011973290814886,
+          "carbon_kg_co2e": 0.5029933227037215,
+          "electricity_cost_usd": 0.15718541334491298
+        }
+      },
+      {
+        "facility_id": "dallas",
+        "jobs_accepted": 5,
+        "resources": {
+          "it_energy_kwh": 0.9310521140569299,
+          "facility_energy_kwh": 1.2569203539768556,
+          "direct_water_l": 1.117262536868316,
+          "indirect_water_l": 0.5027681415907422,
+          "total_water_l": 1.6200306784590581,
+          "carbon_kg_co2e": 0.4776297345112051,
+          "electricity_cost_usd": 0.113122831857917
+        }
+      },
+      {
+        "facility_id": "phoenix",
+        "jobs_accepted": 5,
+        "resources": {
+          "it_energy_kwh": 2.910412315842039,
+          "facility_energy_kwh": 4.365618473763059,
+          "direct_water_l": 5.238742168515671,
+          "indirect_water_l": 1.3096855421289175,
+          "total_water_l": 6.548427710644589,
+          "carbon_kg_co2e": 1.8335597589804846,
+          "electricity_cost_usd": 0.5238742168515671
+        }
+      },
+      {
+        "facility_id": "portland",
+        "jobs_accepted": 4,
+        "resources": {
+          "it_energy_kwh": 2.757710934221433,
+          "facility_energy_kwh": 3.3092531210657197,
+          "direct_water_l": 1.1030843736885734,
+          "indirect_water_l": 3.6401784331722915,
+          "total_water_l": 4.743262806860865,
+          "carbon_kg_co2e": 0.5294804993705151,
+          "electricity_cost_usd": 0.26474024968525756
+        }
+      },
+      {
+        "facility_id": "sanjose",
+        "jobs_accepted": 7,
+        "resources": {
+          "it_energy_kwh": 4.522888278325897,
+          "facility_energy_kwh": 5.517923699557594,
+          "direct_water_l": 1.356866483497769,
+          "indirect_water_l": 2.2071694798230377,
+          "total_water_l": 3.5640359633208067,
+          "carbon_kg_co2e": 1.1035847399115188,
+          "electricity_cost_usd": 0.8276885549336391
+        }
+      },
+      {
+        "facility_id": "virginia",
+        "jobs_accepted": 5,
+        "resources": {
+          "it_energy_kwh": 1.206006976008613,
+          "facility_energy_kwh": 1.567809068811197,
+          "direct_water_l": 0.8442048832060289,
+          "indirect_water_l": 1.0974663481678377,
+          "total_water_l": 1.9416712313738667,
+          "carbon_kg_co2e": 0.470342720643359,
+          "electricity_cost_usd": 0.17245899756923166
+        }
+      }
+    ],
+    "outcomes": [
+      {
+        "job_id": "job-000049",
+        "status": "accepted",
+        "facility_id": "chicago",
+        "latency_ms": 11.219064128568961,
+        "completion_min": 6.790986984402143,
+        "resources": {
+          "it_energy_kwh": 0.054156172443258425,
+          "facility_energy_kwh": 0.06769521555407303,
+          "direct_water_l": 0.03249370346595505,
+          "indirect_water_l": 0.054156172443258425,
+          "total_water_l": 0.08664987590921347,
+          "carbon_kg_co2e": 0.021662468977303367,
+          "electricity_cost_usd": 0.006769521555407303
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000014",
+        "status": "accepted",
+        "facility_id": "dallas",
+        "latency_ms": 11.163176031316251,
+        "completion_min": 8.190690052933856,
+        "resources": {
+          "it_energy_kwh": 0.009099561019003919,
+          "facility_energy_kwh": 0.012284407375655292,
+          "direct_water_l": 0.010919473222804702,
+          "indirect_water_l": 0.004913762950262118,
+          "total_water_l": 0.01583323617306682,
+          "carbon_kg_co2e": 0.004668074802749011,
+          "electricity_cost_usd": 0.0011055966638089762
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000006",
+        "status": "accepted",
+        "facility_id": "atlanta",
+        "latency_ms": 10.70249300691516,
+        "completion_min": 27.122312374883446,
+        "resources": {
+          "it_energy_kwh": 0.4188495205725174,
+          "facility_energy_kwh": 0.5863893288015243,
+          "direct_water_l": 0.4188495205725174,
+          "indirect_water_l": 0.35183359728091457,
+          "total_water_l": 0.7706831178534319,
+          "carbon_kg_co2e": 0.21110015836854873,
+          "electricity_cost_usd": 0.05277503959213718
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000028",
+        "status": "accepted",
+        "facility_id": "portland",
+        "latency_ms": 10.754202262904377,
+        "completion_min": 39.438782236704384,
+        "resources": {
+          "it_energy_kwh": 1.417148767862511,
+          "facility_energy_kwh": 1.700578521435013,
+          "direct_water_l": 0.5668595071450044,
+          "indirect_water_l": 1.8706363735785145,
+          "total_water_l": 2.437495880723519,
+          "carbon_kg_co2e": 0.2720925634296021,
+          "electricity_cost_usd": 0.13604628171480104
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000048",
+        "status": "accepted",
+        "facility_id": "chicago",
+        "latency_ms": 10.583102709845042,
+        "completion_min": 30.352760385045165,
+        "resources": {
+          "it_energy_kwh": 0.7316913099422442,
+          "facility_energy_kwh": 0.9146141374278052,
+          "direct_water_l": 0.4390147859653465,
+          "indirect_water_l": 0.7316913099422442,
+          "total_water_l": 1.1707060959075908,
+          "carbon_kg_co2e": 0.29267652397689764,
+          "electricity_cost_usd": 0.09146141374278052
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000026",
+        "status": "accepted",
+        "facility_id": "phoenix",
+        "latency_ms": 11.060136733706807,
+        "completion_min": 55.39346233561222,
+        "resources": {
+          "it_energy_kwh": 2.8104439437731727,
+          "facility_energy_kwh": 4.215665915659759,
+          "direct_water_l": 5.058799098791711,
+          "indirect_water_l": 1.2646997746979276,
+          "total_water_l": 6.323498873489639,
+          "carbon_kg_co2e": 1.7705796845770987,
+          "electricity_cost_usd": 0.5058799098791711
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000042",
+        "status": "accepted",
+        "facility_id": "chicago",
+        "latency_ms": 10.800432973268233,
+        "completion_min": 20.996284007216225,
+        "resources": {
+          "it_energy_kwh": 0.04659099603449791,
+          "facility_energy_kwh": 0.05823874504312238,
+          "direct_water_l": 0.027954597620698744,
+          "indirect_water_l": 0.04659099603449791,
+          "total_water_l": 0.07454559365519665,
+          "carbon_kg_co2e": 0.018636398413799164,
+          "electricity_cost_usd": 0.005823874504312238
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000008",
+        "status": "accepted",
+        "facility_id": "austin",
+        "latency_ms": 10.896299264711136,
+        "completion_min": 22.063064604987744,
+        "resources": {
+          "it_energy_kwh": 0.026727167431707808,
+          "facility_energy_kwh": 0.03340895928963476,
+          "direct_water_l": 0.024054450688537028,
+          "indirect_water_l": 0.01670447964481738,
+          "total_water_l": 0.04075893033335441,
+          "carbon_kg_co2e": 0.01135904615847582,
+          "electricity_cost_usd": 0.0033408959289634764
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000032",
+        "status": "accepted",
+        "facility_id": "atlanta",
+        "latency_ms": 11.221372510233518,
+        "completion_min": 67.35630702287517,
+        "resources": {
+          "it_energy_kwh": 1.7083456477651153,
+          "facility_energy_kwh": 2.3916839068711613,
+          "direct_water_l": 1.7083456477651153,
+          "indirect_water_l": 1.4350103441226967,
+          "total_water_l": 3.143355991887812,
+          "carbon_kg_co2e": 0.861006206473618,
+          "electricity_cost_usd": 0.2152515516184045
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000017",
+        "status": "accepted",
+        "facility_id": "dallas",
+        "latency_ms": 10.677457649258574,
+        "completion_min": 26.51668595762749,
+        "resources": {
+          "it_energy_kwh": 0.03492491942595394,
+          "facility_energy_kwh": 0.04714864122503782,
+          "direct_water_l": 0.041909903311144726,
+          "indirect_water_l": 0.01885945649001513,
+          "total_water_l": 0.060769359801159856,
+          "carbon_kg_co2e": 0.017916483665514373,
+          "electricity_cost_usd": 0.004243377710253403
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000038",
+        "status": "accepted",
+        "facility_id": "virginia",
+        "latency_ms": 10.29433773289135,
+        "completion_min": 40.69182857229555,
+        "resources": {
+          "it_energy_kwh": 0.16696461241760446,
+          "facility_energy_kwh": 0.2170539961428858,
+          "direct_water_l": 0.11687522869232311,
+          "indirect_water_l": 0.15193779730002005,
+          "total_water_l": 0.26881302599234314,
+          "carbon_kg_co2e": 0.06511619884286574,
+          "electricity_cost_usd": 0.02387593957571744
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000025",
+        "status": "accepted",
+        "facility_id": "phoenix",
+        "latency_ms": 10.466046705849076,
+        "completion_min": 26.487787434111763,
+        "resources": {
+          "it_energy_kwh": 0.024032024449911402,
+          "facility_energy_kwh": 0.036048036674867105,
+          "direct_water_l": 0.04325764400984052,
+          "indirect_water_l": 0.01081441100246013,
+          "total_water_l": 0.054072055012300654,
+          "carbon_kg_co2e": 0.015140175403444183,
+          "electricity_cost_usd": 0.0043257644009840526
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000000",
+        "status": "rejected",
+        "facility_id": null,
+        "latency_ms": null,
+        "completion_min": null,
+        "resources": {
+          "it_energy_kwh": 0.0,
+          "facility_energy_kwh": 0.0,
+          "direct_water_l": 0.0,
+          "indirect_water_l": 0.0,
+          "total_water_l": 0.0,
+          "carbon_kg_co2e": 0.0,
+          "electricity_cost_usd": 0.0
+        },
+        "rejection_reason": "no_feasible_facility"
+      },
+      {
+        "job_id": "job-000021",
+        "status": "accepted",
+        "facility_id": "sanjose",
+        "latency_ms": 11.092333786615209,
+        "completion_min": 33.02355287222977,
+        "resources": {
+          "it_energy_kwh": 0.06890415208977614,
+          "facility_energy_kwh": 0.08406306554952689,
+          "direct_water_l": 0.02067124562693284,
+          "indirect_water_l": 0.033625226219810754,
+          "total_water_l": 0.05429647184674359,
+          "carbon_kg_co2e": 0.016812613109905377,
+          "electricity_cost_usd": 0.012609459832429034
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000033",
+        "status": "accepted",
+        "facility_id": "austin",
+        "latency_ms": 10.294702563804357,
+        "completion_min": 35.60915457837606,
+        "resources": {
+          "it_energy_kwh": 0.07034536075685686,
+          "facility_energy_kwh": 0.08793170094607108,
+          "direct_water_l": 0.06331082468117118,
+          "indirect_water_l": 0.04396585047303554,
+          "total_water_l": 0.10727667515420672,
+          "carbon_kg_co2e": 0.02989677832166417,
+          "electricity_cost_usd": 0.008793170094607108
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000023",
+        "status": "accepted",
+        "facility_id": "austin",
+        "latency_ms": 11.097953703283194,
+        "completion_min": 58.84583896589505,
+        "resources": {
+          "it_energy_kwh": 0.3798483198501663,
+          "facility_energy_kwh": 0.4748103998127079,
+          "direct_water_l": 0.3418634878651497,
+          "indirect_water_l": 0.23740519990635395,
+          "total_water_l": 0.5792686877715036,
+          "carbon_kg_co2e": 0.1614355359363207,
+          "electricity_cost_usd": 0.04748103998127079
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000022",
+        "status": "accepted",
+        "facility_id": "dallas",
+        "latency_ms": 10.512785723208745,
+        "completion_min": 35.45592021309539,
+        "resources": {
+          "it_energy_kwh": 0.0465309733115474,
+          "facility_energy_kwh": 0.062816813970589,
+          "direct_water_l": 0.055837167973856884,
+          "indirect_water_l": 0.0251267255882356,
+          "total_water_l": 0.08096389356209249,
+          "carbon_kg_co2e": 0.02387038930882382,
+          "electricity_cost_usd": 0.005653513257353009
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000031",
+        "status": "accepted",
+        "facility_id": "dallas",
+        "latency_ms": 11.2054610117987,
+        "completion_min": 68.56384875768353,
+        "resources": {
+          "it_energy_kwh": 0.7987116375567793,
+          "facility_energy_kwh": 1.0782607107016522,
+          "direct_water_l": 0.9584539650681352,
+          "indirect_water_l": 0.4313042842806609,
+          "total_water_l": 1.389758249348796,
+          "carbon_kg_co2e": 0.40973907006662785,
+          "electricity_cost_usd": 0.0970434639631487
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000011",
+        "status": "accepted",
+        "facility_id": "portland",
+        "latency_ms": 10.60537870662121,
+        "completion_min": 121.96435675631177,
+        "resources": {
+          "it_energy_kwh": 1.2270881948649808,
+          "facility_energy_kwh": 1.4725058338379768,
+          "direct_water_l": 0.49083527794599235,
+          "indirect_water_l": 1.6197564172217747,
+          "total_water_l": 2.1105916951677672,
+          "carbon_kg_co2e": 0.23560093341407629,
+          "electricity_cost_usd": 0.11780046670703814
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000030",
+        "status": "accepted",
+        "facility_id": "phoenix",
+        "latency_ms": 10.845259361013012,
+        "completion_min": 48.78794775432268,
+        "resources": {
+          "it_energy_kwh": 0.03314943203150603,
+          "facility_energy_kwh": 0.049724148047259054,
+          "direct_water_l": 0.059668977656710864,
+          "indirect_water_l": 0.014917244414177716,
+          "total_water_l": 0.07458622207088858,
+          "carbon_kg_co2e": 0.0208841421798488,
+          "electricity_cost_usd": 0.005966897765671086
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000046",
+        "status": "accepted",
+        "facility_id": "atlanta",
+        "latency_ms": 10.621855539534462,
+        "completion_min": 59.082656030925655,
+        "resources": {
+          "it_energy_kwh": 0.09808376349976751,
+          "facility_energy_kwh": 0.1373172688996745,
+          "direct_water_l": 0.09808376349976751,
+          "indirect_water_l": 0.0823903613398047,
+          "total_water_l": 0.1804741248395722,
+          "carbon_kg_co2e": 0.04943421680388282,
+          "electricity_cost_usd": 0.012358554200970704
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000019",
+        "status": "accepted",
+        "facility_id": "sanjose",
+        "latency_ms": 10.725064065577735,
+        "completion_min": 59.43045375106776,
+        "resources": {
+          "it_energy_kwh": 0.0471462563837621,
+          "facility_energy_kwh": 0.057518432788189765,
+          "direct_water_l": 0.01414387691512863,
+          "indirect_water_l": 0.023007373115275908,
+          "total_water_l": 0.03715125003040454,
+          "carbon_kg_co2e": 0.011503686557637954,
+          "electricity_cost_usd": 0.008627764918228465
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000005",
+        "status": "accepted",
+        "facility_id": "chicago",
+        "latency_ms": 10.429196196202,
+        "completion_min": 60.172963819936605,
+        "resources": {
+          "it_energy_kwh": 0.04785946734288544,
+          "facility_energy_kwh": 0.059824334178606796,
+          "direct_water_l": 0.02871568040573126,
+          "indirect_water_l": 0.04785946734288544,
+          "total_water_l": 0.0765751477486167,
+          "carbon_kg_co2e": 0.019143786937154177,
+          "electricity_cost_usd": 0.00598243341786068
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000020",
+        "status": "rejected",
+        "facility_id": null,
+        "latency_ms": null,
+        "completion_min": null,
+        "resources": {
+          "it_energy_kwh": 0.0,
+          "facility_energy_kwh": 0.0,
+          "direct_water_l": 0.0,
+          "indirect_water_l": 0.0,
+          "total_water_l": 0.0,
+          "carbon_kg_co2e": 0.0,
+          "electricity_cost_usd": 0.0
+        },
+        "rejection_reason": "no_feasible_facility"
+      },
+      {
+        "job_id": "job-000040",
+        "status": "accepted",
+        "facility_id": "virginia",
+        "latency_ms": 10.454265066824489,
+        "completion_min": 79.27035323775111,
+        "resources": {
+          "it_energy_kwh": 0.4027248532129443,
+          "facility_energy_kwh": 0.5235423091768276,
+          "direct_water_l": 0.281907397249061,
+          "indirect_water_l": 0.36647961642377935,
+          "total_water_l": 0.6483870136728404,
+          "carbon_kg_co2e": 0.1570626927530483,
+          "electricity_cost_usd": 0.05758965400945104
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000036",
+        "status": "accepted",
+        "facility_id": "virginia",
+        "latency_ms": 10.330303476973446,
+        "completion_min": 90.33685217172462,
+        "resources": {
+          "it_energy_kwh": 0.5753834219698382,
+          "facility_energy_kwh": 0.7479984485607897,
+          "direct_water_l": 0.4027683953788867,
+          "indirect_water_l": 0.5235989139925528,
+          "total_water_l": 0.9263673093714395,
+          "carbon_kg_co2e": 0.22439953456823689,
+          "electricity_cost_usd": 0.08227982934168686
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000012",
+        "status": "accepted",
+        "facility_id": "virginia",
+        "latency_ms": 11.083643100078831,
+        "completion_min": 67.563927727385,
+        "resources": {
+          "it_energy_kwh": 0.021775428678827626,
+          "facility_energy_kwh": 0.028308057282475915,
+          "direct_water_l": 0.015242800075179338,
+          "indirect_water_l": 0.01981564009773314,
+          "total_water_l": 0.03505844017291248,
+          "carbon_kg_co2e": 0.008492417184742774,
+          "electricity_cost_usd": 0.003113886301072351
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000003",
+        "status": "accepted",
+        "facility_id": "austin",
+        "latency_ms": 11.077595155149522,
+        "completion_min": 86.70805462658592,
+        "resources": {
+          "it_energy_kwh": 0.74541405937105,
+          "facility_energy_kwh": 0.9317675742138125,
+          "direct_water_l": 0.670872653433945,
+          "indirect_water_l": 0.46588378710690626,
+          "total_water_l": 1.1367564405408512,
+          "carbon_kg_co2e": 0.3168009752326963,
+          "electricity_cost_usd": 0.09317675742138126
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000007",
+        "status": "accepted",
+        "facility_id": "chicago",
+        "latency_ms": 10.670865968307497,
+        "completion_min": 70.70269784776615,
+        "resources": {
+          "it_energy_kwh": 0.04642499978452009,
+          "facility_energy_kwh": 0.05803124973065011,
+          "direct_water_l": 0.027854999870712053,
+          "indirect_water_l": 0.04642499978452009,
+          "total_water_l": 0.07427999965523215,
+          "carbon_kg_co2e": 0.018569999913808036,
+          "electricity_cost_usd": 0.005803124973065011
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000015",
+        "status": "accepted",
+        "facility_id": "chicago",
+        "latency_ms": 10.803863762892558,
+        "completion_min": 72.03747006439605,
+        "resources": {
+          "it_energy_kwh": 0.03029217816127598,
+          "facility_energy_kwh": 0.03786522270159498,
+          "direct_water_l": 0.018175306896765588,
+          "indirect_water_l": 0.030292178161275985,
+          "total_water_l": 0.048467485058041576,
+          "carbon_kg_co2e": 0.012116871264510394,
+          "electricity_cost_usd": 0.003786522270159498
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000027",
+        "status": "accepted",
+        "facility_id": "chicago",
+        "latency_ms": 10.563026444557696,
+        "completion_min": 71.41110605044075,
+        "resources": {
+          "it_energy_kwh": 0.02107609921560964,
+          "facility_energy_kwh": 0.02634512401951205,
+          "direct_water_l": 0.012645659529365782,
+          "indirect_water_l": 0.021076099215609642,
+          "total_water_l": 0.033721758744975426,
+          "carbon_kg_co2e": 0.008430439686243857,
+          "electricity_cost_usd": 0.0026345124019512053
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000035",
+        "status": "accepted",
+        "facility_id": "sanjose",
+        "latency_ms": 10.813350770206604,
+        "completion_min": 77.05371922251284,
+        "resources": {
+          "it_energy_kwh": 0.020338088987856523,
+          "facility_energy_kwh": 0.02481246856518496,
+          "direct_water_l": 0.0061014266963569565,
+          "indirect_water_l": 0.009924987426073985,
+          "total_water_l": 0.016026414122430943,
+          "carbon_kg_co2e": 0.004962493713036992,
+          "electricity_cost_usd": 0.0037218702847777434
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000010",
+        "status": "accepted",
+        "facility_id": "chicago",
+        "latency_ms": 10.651886722105958,
+        "completion_min": 92.72777253144538,
+        "resources": {
+          "it_energy_kwh": 0.17202315181279737,
+          "facility_energy_kwh": 0.2150289397659967,
+          "direct_water_l": 0.10321389108767842,
+          "indirect_water_l": 0.17202315181279737,
+          "total_water_l": 0.2752370429004758,
+          "carbon_kg_co2e": 0.06880926072511895,
+          "electricity_cost_usd": 0.02150289397659967
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000041",
+        "status": "accepted",
+        "facility_id": "phoenix",
+        "latency_ms": 10.592459173231141,
+        "completion_min": 76.51992154098622,
+        "resources": {
+          "it_energy_kwh": 0.014876304189255575,
+          "facility_energy_kwh": 0.02231445628388336,
+          "direct_water_l": 0.026777347540660034,
+          "indirect_water_l": 0.0066943368851650085,
+          "total_water_l": 0.03347168442582504,
+          "carbon_kg_co2e": 0.009372071639231011,
+          "electricity_cost_usd": 0.0026777347540660034
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000013",
+        "status": "accepted",
+        "facility_id": "dallas",
+        "latency_ms": 10.509762934194299,
+        "completion_min": 85.20106616271556,
+        "resources": {
+          "it_energy_kwh": 0.041785022743645366,
+          "facility_energy_kwh": 0.05640978070392125,
+          "direct_water_l": 0.050142027292374436,
+          "indirect_water_l": 0.0225639122815685,
+          "total_water_l": 0.07270593957394293,
+          "carbon_kg_co2e": 0.021435716667490074,
+          "electricity_cost_usd": 0.005076880263352912
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000037",
+        "status": "accepted",
+        "facility_id": "austin",
+        "latency_ms": 10.856375638428993,
+        "completion_min": 82.53218093959397,
+        "resources": {
+          "it_energy_kwh": 0.006818638688280024,
+          "facility_energy_kwh": 0.00852329836035003,
+          "direct_water_l": 0.006136774819452022,
+          "indirect_water_l": 0.004261649180175015,
+          "total_water_l": 0.010398423999627038,
+          "carbon_kg_co2e": 0.0028979214425190105,
+          "electricity_cost_usd": 0.000852329836035003
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000016",
+        "status": "accepted",
+        "facility_id": "sanjose",
+        "latency_ms": 10.411704737173404,
+        "completion_min": 116.7089915284123,
+        "resources": {
+          "it_energy_kwh": 3.0491934926153896,
+          "facility_energy_kwh": 3.7200160609907753,
+          "direct_water_l": 0.9147580477846169,
+          "indirect_water_l": 1.4880064243963103,
+          "total_water_l": 2.402764472180927,
+          "carbon_kg_co2e": 0.7440032121981551,
+          "electricity_cost_usd": 0.5580024091486163
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000043",
+        "status": "accepted",
+        "facility_id": "sanjose",
+        "latency_ms": 10.91244653062489,
+        "completion_min": 107.60280387410884,
+        "resources": {
+          "it_energy_kwh": 0.7824338883209722,
+          "facility_energy_kwh": 0.954569343751586,
+          "direct_water_l": 0.23473016649629164,
+          "indirect_water_l": 0.3818277375006344,
+          "total_water_l": 0.616557903996926,
+          "carbon_kg_co2e": 0.1909138687503172,
+          "electricity_cost_usd": 0.1431854015627379
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000039",
+        "status": "accepted",
+        "facility_id": "sanjose",
+        "latency_ms": 10.825326612571784,
+        "completion_min": 86.7392164221102,
+        "resources": {
+          "it_energy_kwh": 0.025507406101604554,
+          "facility_energy_kwh": 0.031119035443957554,
+          "direct_water_l": 0.007652221830481366,
+          "indirect_water_l": 0.012447614177583022,
+          "total_water_l": 0.02009983600806439,
+          "carbon_kg_co2e": 0.006223807088791511,
+          "electricity_cost_usd": 0.004667855316593633
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000001",
+        "status": "accepted",
+        "facility_id": "atlanta",
+        "latency_ms": 10.421891124609909,
+        "completion_min": 86.9560066981854,
+        "resources": {
+          "it_energy_kwh": 0.06392245814799306,
+          "facility_energy_kwh": 0.08949144140719029,
+          "direct_water_l": 0.06392245814799306,
+          "indirect_water_l": 0.05369486484431417,
+          "total_water_l": 0.11761732299230723,
+          "carbon_kg_co2e": 0.0322169189065885,
+          "electricity_cost_usd": 0.008054229726647126
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000002",
+        "status": "accepted",
+        "facility_id": "portland",
+        "latency_ms": 10.66451725070953,
+        "completion_min": 94.13918174195418,
+        "resources": {
+          "it_energy_kwh": 0.059506843646699836,
+          "facility_energy_kwh": 0.0714082123760398,
+          "direct_water_l": 0.023802737458679935,
+          "indirect_water_l": 0.07854903361364378,
+          "total_water_l": 0.10235177107232371,
+          "carbon_kg_co2e": 0.011425313980166368,
+          "electricity_cost_usd": 0.005712656990083184
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000044",
+        "status": "accepted",
+        "facility_id": "sanjose",
+        "latency_ms": 10.423374084936935,
+        "completion_min": 113.19009172290143,
+        "resources": {
+          "it_energy_kwh": 0.5293649938265358,
+          "facility_energy_kwh": 0.6458252924683736,
+          "direct_water_l": 0.15880949814796072,
+          "indirect_water_l": 0.2583301169873495,
+          "total_water_l": 0.41713961513531017,
+          "carbon_kg_co2e": 0.12916505849367474,
+          "electricity_cost_usd": 0.09687379387025603
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000018",
+        "status": "accepted",
+        "facility_id": "atlanta",
+        "latency_ms": 11.306142874886476,
+        "completion_min": 104.78624143571457,
+        "resources": {
+          "it_energy_kwh": 0.03525144986709521,
+          "facility_energy_kwh": 0.049352029813933294,
+          "direct_water_l": 0.03525144986709521,
+          "indirect_water_l": 0.029611217888359975,
+          "total_water_l": 0.06486266775545518,
+          "carbon_kg_co2e": 0.017766730733015986,
+          "electricity_cost_usd": 0.0044416826832539965
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000004",
+        "status": "accepted",
+        "facility_id": "phoenix",
+        "latency_ms": 11.263594521041718,
+        "completion_min": 106.79186872657534,
+        "resources": {
+          "it_energy_kwh": 0.027910611398193542,
+          "facility_energy_kwh": 0.04186591709729032,
+          "direct_water_l": 0.050239100516748375,
+          "indirect_water_l": 0.012559775129187096,
+          "total_water_l": 0.06279887564593548,
+          "carbon_kg_co2e": 0.01758368518086193,
+          "electricity_cost_usd": 0.0050239100516748375
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000029",
+        "status": "accepted",
+        "facility_id": "chicago",
+        "latency_ms": 11.176589404992072,
+        "completion_min": 109.71638927649009,
+        "resources": {
+          "it_energy_kwh": 0.0880583660569579,
+          "facility_energy_kwh": 0.11007295757119737,
+          "direct_water_l": 0.05283501963417474,
+          "indirect_water_l": 0.0880583660569579,
+          "total_water_l": 0.14089338569113263,
+          "carbon_kg_co2e": 0.03522334642278316,
+          "electricity_cost_usd": 0.011007295757119737
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000009",
+        "status": "accepted",
+        "facility_id": "atlanta",
+        "latency_ms": 10.817109350052148,
+        "completion_min": 130.38976228515585,
+        "resources": {
+          "it_energy_kwh": 0.43091553255818366,
+          "facility_energy_kwh": 0.6032817455814571,
+          "direct_water_l": 0.43091553255818366,
+          "indirect_water_l": 0.36196904734887425,
+          "total_water_l": 0.7928845799070579,
+          "carbon_kg_co2e": 0.21718142840932456,
+          "electricity_cost_usd": 0.05429535710233114
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000034",
+        "status": "accepted",
+        "facility_id": "portland",
+        "latency_ms": 10.687860362370861,
+        "completion_min": 111.67337013100604,
+        "resources": {
+          "it_energy_kwh": 0.05396712784724147,
+          "facility_energy_kwh": 0.06476055341668976,
+          "direct_water_l": 0.02158685113889659,
+          "indirect_water_l": 0.07123660875835874,
+          "total_water_l": 0.09282345989725534,
+          "carbon_kg_co2e": 0.010361688546670363,
+          "electricity_cost_usd": 0.005180844273335181
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000024",
+        "status": "accepted",
+        "facility_id": "atlanta",
+        "latency_ms": 10.386697973859754,
+        "completion_min": 116.3234061116329,
+        "resources": {
+          "it_energy_kwh": 0.040500842640577905,
+          "facility_energy_kwh": 0.056701179696809066,
+          "direct_water_l": 0.040500842640577905,
+          "indirect_water_l": 0.03402070781808544,
+          "total_water_l": 0.07452155045866335,
+          "carbon_kg_co2e": 0.020412424690851264,
+          "electricity_cost_usd": 0.005103106172712816
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000045",
+        "status": "accepted",
+        "facility_id": "chicago",
+        "latency_ms": 11.026364358897588,
+        "completion_min": 122.31453577273932,
+        "resources": {
+          "it_energy_kwh": 0.019310565965256876,
+          "facility_energy_kwh": 0.024138207456571095,
+          "direct_water_l": 0.011586339579154125,
+          "indirect_water_l": 0.019310565965256876,
+          "total_water_l": 0.030896905544411,
+          "carbon_kg_co2e": 0.00772422638610275,
+          "electricity_cost_usd": 0.0024138207456571095
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000047",
+        "status": "accepted",
+        "facility_id": "virginia",
+        "latency_ms": 11.071031023986906,
+        "completion_min": 123.58969951718373,
+        "resources": {
+          "it_energy_kwh": 0.03915865972939833,
+          "facility_energy_kwh": 0.05090625764821783,
+          "direct_water_l": 0.02741106181057883,
+          "indirect_water_l": 0.03563438035375248,
+          "total_water_l": 0.0630454421643313,
+          "carbon_kg_co2e": 0.015271877294465348,
+          "electricity_cost_usd": 0.005599688341303961
+        },
+        "rejection_reason": null
+      }
+    ],
+    "decisions": [
+      {
+        "job_id": "job-000049",
+        "chosen_facility_id": "chicago",
+        "explanation": "local_first: minimum feasible score 11.2190641286 ms at chicago; ties ordered by latency then facility ID. Online greedy, not globally optimal.",
+        "candidates": [
+          {
+            "facility_id": "atlanta",
+            "feasible": true,
+            "available_slots": 20,
+            "latency_ms": 30.138891136208375,
+            "completion_min": 6.79130231485227,
+            "failures": [],
+            "predicted_resources": {
+              "it_energy_kwh": 0.054156172443258425,
+              "facility_energy_kwh": 0.07581864142056179,
+              "direct_water_l": 0.054156172443258425,
+              "indirect_water_l": 0.04549118485233707,
+              "total_water_l": 0.0996473572955955,
+              "carbon_kg_co2e": 0.02729471091140224,
+              "electricity_cost_usd": 0.00682367772785056
+            },
+            "score": 30.138891136208375,
+            "normalized_objectives": null
+          },
+          {
+            "facility_id": "austin",
+            "feasible": true,
+            "available_slots": 16,
+            "latency_ms": 41.9562369010914,
+            "completion_min": 6.791499270615018,
+            "failures": [],
+            "predicted_resources": {
+              "it_energy_kwh": 0.054156172443258425,
+              "facility_energy_kwh": 0.06769521555407303,
+              "direct_water_l": 0.048740555198932584,
+              "indirect_water_l": 0.03384760777703651,
+              "total_water_l": 0.0825881629759691,
+              "carbon_kg_co2e": 0.02301637328838483,
+              "electricity_cost_usd": 0.006769521555407303
+            },
+            "score": 41.9562369010914,
+            "normalized_objectives": null
+          },
+          {
+            "facility_id": "chicago",
+            "feasible": true,
+            "available_slots": 24,
+            "latency_ms": 11.219064128568961,
+            "completion_min": 6.790986984402143,
+            "failures": [],
+            "predicted_resources": {
+              "it_energy_kwh": 0.054156172443258425,
+              "facility_energy_kwh": 0.06769521555407303,
+              "direct_water_l": 0.03249370346595505,
+              "indirect_water_l": 0.054156172443258425,
+              "total_water_l": 0.08664987590921347,
+              "carbon_kg_co2e": 0.021662468977303367,
+              "electricity_cost_usd": 0.006769521555407303
+            },
+            "score": 11.219064128568961,
+            "normalized_objectives": null
+          },
+          {
+            "facility_id": "dallas",
+            "feasible": true,
+            "available_slots": 24,
+            "latency_ms": 36.27163605981289,
+            "completion_min": 6.791404527267663,
+            "failures": [],
+            "predicted_resources": {
+              "it_energy_kwh": 0.054156172443258425,
+              "facility_energy_kwh": 0.07311083279839888,
+              "direct_water_l": 0.0649874069319101,
+              "indirect_water_l": 0.02924433311935955,
+              "total_water_l": 0.09423174005126965,
+              "carbon_kg_co2e": 0.027782116463391574,
+              "electricity_cost_usd": 0.0065799749518558985
+            },
+            "score": 36.27163605981289,
+            "normalized_objectives": null
+          },
+          {
+            "facility_id": "phoenix",
+            "feasible": false,
+            "available_slots": 16,
+            "latency_ms": 56.392448098481076,
+            "completion_min": 6.791739874134975,
+            "failures": [
+              "latency"
+            ],
+            "predicted_resources": null,
+            "score": null,
+            "normalized_objectives": null
+          },
+          {
+            "facility_id": "portland",
+            "feasible": false,
+            "available_slots": 20,
+            "latency_ms": 65.5167945278327,
+            "completion_min": 6.791891946575464,
+            "failures": [
+              "latency"
+            ],
+            "predicted_resources": null,
+            "score": null,
+            "normalized_objectives": null
+          },
+          {
+            "facility_id": "sanjose",
+            "feasible": false,
+            "available_slots": 16,
+            "latency_ms": 68.49025681820966,
+            "completion_min": 6.791941504280303,
+            "failures": [
+              "latency"
+            ],
+            "predicted_resources": null,
+            "score": null,
+            "normalized_objectives": null
+          },
+          {
+            "facility_id": "virginia",
+            "feasible": true,
+            "available_slots": 32,
+            "latency_ms": 29.35261848280321,
+            "completion_min": 6.791289210308046,
+            "failures": [],
+            "predicted_resources": {
+              "it_energy_kwh": 0.054156172443258425,
+              "facility_energy_kwh": 0.07040302417623595,
+              "direct_water_l": 0.03790932071028089,
+              "indirect_water_l": 0.04928211692336516,
+              "total_water_l": 0.08719143763364606,
+              "carbon_kg_co2e": 0.021120907252870785,
+              "electricity_cost_usd": 0.007744332659385954
+            },
+            "score": 29.35261848280321,
+            "normalized_objectives": null
+          }
+        ]
+      }
+    ],
+    "decisions_available": 50,
+    "decisions_returned": 1,
+    "decisions_truncated": true
+  },
+  "water_aware": {
+    "algorithm": "water_aware",
+    "scenario_hash": "f3e4993ea80bc7b5a2f355f8830c233ed485bb80335153389f1e323e40a601b8",
+    "scenario_version": "synthetic-v1",
+    "policy_version": "online-greedy-v1",
+    "normalized_weights": null,
+    "summary": {
+      "jobs_generated": 50,
+      "jobs_accepted": 48,
+      "jobs_rejected": 2,
+      "jobs_completed": 48,
+      "it_energy_served_kwh": 17.610576686363526,
+      "acceptance_rate": 0.96,
+      "deadline_compliant_jobs": 48,
+      "deadline_missed_jobs": 0,
+      "deadline_compliance_rate": 1.0,
+      "deadline_service_rate": 0.96,
+      "resources": {
+        "it_energy_kwh": 17.610576686363526,
+        "facility_energy_kwh": 22.389522428631263,
+        "direct_water_l": 11.2429530536708,
+        "indirect_water_l": 10.567668138191815,
+        "total_water_l": 21.810621191862616,
+        "carbon_kg_co2e": 5.906377774079464,
+        "electricity_cost_usd": 2.9180269275839037
+      },
+      "water_per_it_kwh": 1.2384955689015753,
+      "mean_latency_ms": 29.45127634546852,
+      "p95_latency_ms": 77.86242488250343,
+      "max_latency_ms": 87.35532720743987
+    },
+    "by_facility": [
+      {
+        "facility_id": "atlanta",
+        "jobs_accepted": 2,
+        "resources": {
+          "it_energy_kwh": 0.13333521336686271,
+          "facility_energy_kwh": 0.1866692987136078,
+          "direct_water_l": 0.13333521336686271,
+          "indirect_water_l": 0.11200157922816467,
+          "total_water_l": 0.2453367925950274,
+          "carbon_kg_co2e": 0.0672009475368988,
+          "electricity_cost_usd": 0.0168002368842247
+        }
+      },
+      {
+        "facility_id": "austin",
+        "jobs_accepted": 12,
+        "resources": {
+          "it_energy_kwh": 1.6126101245193254,
+          "facility_energy_kwh": 2.015762655649157,
+          "direct_water_l": 1.451349112067393,
+          "indirect_water_l": 1.0078813278245784,
+          "total_water_l": 2.4592304398919715,
+          "carbon_kg_co2e": 0.6853593029207133,
+          "electricity_cost_usd": 0.2015762655649157
+        }
+      },
+      {
+        "facility_id": "chicago",
+        "jobs_accepted": 6,
+        "resources": {
+          "it_energy_kwh": 1.3795830210236992,
+          "facility_energy_kwh": 1.7244787762796239,
+          "direct_water_l": 0.8277498126142194,
+          "indirect_water_l": 1.3795830210236992,
+          "total_water_l": 2.2073328336379188,
+          "carbon_kg_co2e": 0.5518332084094796,
+          "electricity_cost_usd": 0.1724478776279624
+        }
+      },
+      {
+        "facility_id": "dallas",
+        "jobs_accepted": 0,
+        "resources": {
+          "it_energy_kwh": 0.0,
+          "facility_energy_kwh": 0.0,
+          "direct_water_l": 0.0,
+          "indirect_water_l": 0.0,
+          "total_water_l": 0.0,
+          "carbon_kg_co2e": 0.0,
+          "electricity_cost_usd": 0.0
+        }
+      },
+      {
+        "facility_id": "phoenix",
+        "jobs_accepted": 3,
+        "resources": {
+          "it_energy_kwh": 2.8532308593606217,
+          "facility_energy_kwh": 4.279846289040933,
+          "direct_water_l": 5.13581554684912,
+          "indirect_water_l": 1.2839538867122797,
+          "total_water_l": 6.4197694335614,
+          "carbon_kg_co2e": 1.7975354413971916,
+          "electricity_cost_usd": 0.513581554684912
+        }
+      },
+      {
+        "facility_id": "portland",
+        "jobs_accepted": 1,
+        "resources": {
+          "it_energy_kwh": 1.2270881948649808,
+          "facility_energy_kwh": 1.4725058338379768,
+          "direct_water_l": 0.49083527794599235,
+          "indirect_water_l": 1.6197564172217747,
+          "total_water_l": 2.1105916951677672,
+          "carbon_kg_co2e": 0.23560093341407629,
+          "electricity_cost_usd": 0.11780046670703814
+        }
+      },
+      {
+        "facility_id": "sanjose",
+        "jobs_accepted": 22,
+        "resources": {
+          "it_energy_kwh": 10.198606001081034,
+          "facility_energy_kwh": 12.442299321318862,
+          "direct_water_l": 3.05958180032431,
+          "indirect_water_l": 4.976919728527545,
+          "total_water_l": 8.036501528851854,
+          "carbon_kg_co2e": 2.4884598642637723,
+          "electricity_cost_usd": 1.8663448981978292
+        }
+      },
+      {
+        "facility_id": "virginia",
+        "jobs_accepted": 2,
+        "resources": {
+          "it_energy_kwh": 0.2061232721470028,
+          "facility_energy_kwh": 0.26796025379110366,
+          "direct_water_l": 0.14428629050290195,
+          "indirect_water_l": 0.18757217765377254,
+          "total_water_l": 0.3318584681566745,
+          "carbon_kg_co2e": 0.08038807613733108,
+          "electricity_cost_usd": 0.0294756279170214
+        }
+      }
+    ],
+    "outcomes": [
+      {
+        "job_id": "job-000049",
+        "status": "accepted",
+        "facility_id": "austin",
+        "latency_ms": 41.9562369010914,
+        "completion_min": 6.791499270615018,
+        "resources": {
+          "it_energy_kwh": 0.054156172443258425,
+          "facility_energy_kwh": 0.06769521555407303,
+          "direct_water_l": 0.048740555198932584,
+          "indirect_water_l": 0.03384760777703651,
+          "total_water_l": 0.0825881629759691,
+          "carbon_kg_co2e": 0.02301637328838483,
+          "electricity_cost_usd": 0.006769521555407303
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000014",
+        "status": "accepted",
+        "facility_id": "austin",
+        "latency_ms": 14.988292399258459,
+        "completion_min": 8.19075380487332,
+        "resources": {
+          "it_energy_kwh": 0.009099561019003919,
+          "facility_energy_kwh": 0.011374451273754898,
+          "direct_water_l": 0.008189604917103528,
+          "indirect_water_l": 0.005687225636877449,
+          "total_water_l": 0.013876830553980977,
+          "carbon_kg_co2e": 0.0038673134330766655,
+          "electricity_cost_usd": 0.0011374451273754899
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000006",
+        "status": "accepted",
+        "facility_id": "sanjose",
+        "latency_ms": 77.50173640179851,
+        "completion_min": 27.123425695606695,
+        "resources": {
+          "it_energy_kwh": 0.4188495205725174,
+          "facility_energy_kwh": 0.5109964150984713,
+          "direct_water_l": 0.1256548561717552,
+          "indirect_water_l": 0.20439856603938852,
+          "total_water_l": 0.33005342221114375,
+          "carbon_kg_co2e": 0.10219928301969426,
+          "electricity_cost_usd": 0.07664946226477069
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000028",
+        "status": "accepted",
+        "facility_id": "sanjose",
+        "latency_ms": 27.632241628594965,
+        "completion_min": 39.439063537360475,
+        "resources": {
+          "it_energy_kwh": 1.417148767862511,
+          "facility_energy_kwh": 1.7289214967922633,
+          "direct_water_l": 0.4251446303587533,
+          "indirect_water_l": 0.6915685987169053,
+          "total_water_l": 1.1167132290756587,
+          "carbon_kg_co2e": 0.3457842993584527,
+          "electricity_cost_usd": 0.2593382245188395
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000048",
+        "status": "accepted",
+        "facility_id": "chicago",
+        "latency_ms": 10.583102709845042,
+        "completion_min": 30.352760385045165,
+        "resources": {
+          "it_energy_kwh": 0.7316913099422442,
+          "facility_energy_kwh": 0.9146141374278052,
+          "direct_water_l": 0.4390147859653465,
+          "indirect_water_l": 0.7316913099422442,
+          "total_water_l": 1.1707060959075908,
+          "carbon_kg_co2e": 0.29267652397689764,
+          "electricity_cost_usd": 0.09146141374278052
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000026",
+        "status": "accepted",
+        "facility_id": "phoenix",
+        "latency_ms": 11.060136733706807,
+        "completion_min": 55.39346233561222,
+        "resources": {
+          "it_energy_kwh": 2.8104439437731727,
+          "facility_energy_kwh": 4.215665915659759,
+          "direct_water_l": 5.058799098791711,
+          "indirect_water_l": 1.2646997746979276,
+          "total_water_l": 6.323498873489639,
+          "carbon_kg_co2e": 1.7705796845770987,
+          "electricity_cost_usd": 0.5058799098791711
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000042",
+        "status": "accepted",
+        "facility_id": "sanjose",
+        "latency_ms": 68.98846521807769,
+        "completion_min": 20.997253807753637,
+        "resources": {
+          "it_energy_kwh": 0.04659099603449791,
+          "facility_energy_kwh": 0.05684101516208744,
+          "direct_water_l": 0.013977298810349372,
+          "indirect_water_l": 0.02273640606483498,
+          "total_water_l": 0.03671370487518435,
+          "carbon_kg_co2e": 0.01136820303241749,
+          "electricity_cost_usd": 0.008526152274313116
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000008",
+        "status": "accepted",
+        "facility_id": "sanjose",
+        "latency_ms": 57.53503084148687,
+        "completion_min": 22.063841917180692,
+        "resources": {
+          "it_energy_kwh": 0.026727167431707808,
+          "facility_energy_kwh": 0.03260714426668353,
+          "direct_water_l": 0.008018150229512341,
+          "indirect_water_l": 0.013042857706673412,
+          "total_water_l": 0.021061007936185754,
+          "carbon_kg_co2e": 0.006521428853336706,
+          "electricity_cost_usd": 0.004891071640002529
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000032",
+        "status": "accepted",
+        "facility_id": "sanjose",
+        "latency_ms": 78.97173989791973,
+        "completion_min": 67.35743619566497,
+        "resources": {
+          "it_energy_kwh": 1.7083456477651153,
+          "facility_energy_kwh": 2.0841816902734407,
+          "direct_water_l": 0.5125036943295346,
+          "indirect_water_l": 0.8336726761093763,
+          "total_water_l": 1.346176370438911,
+          "carbon_kg_co2e": 0.41683633805468817,
+          "electricity_cost_usd": 0.3126272535410161
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000017",
+        "status": "accepted",
+        "facility_id": "austin",
+        "latency_ms": 15.76843118822367,
+        "completion_min": 26.51677080718647,
+        "resources": {
+          "it_energy_kwh": 0.03492491942595394,
+          "facility_energy_kwh": 0.04365614928244242,
+          "direct_water_l": 0.031432427483358547,
+          "indirect_water_l": 0.02182807464122121,
+          "total_water_l": 0.05326050212457976,
+          "carbon_kg_co2e": 0.014843090756030424,
+          "electricity_cost_usd": 0.004365614928244242
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000038",
+        "status": "accepted",
+        "facility_id": "virginia",
+        "latency_ms": 10.29433773289135,
+        "completion_min": 40.69182857229555,
+        "resources": {
+          "it_energy_kwh": 0.16696461241760446,
+          "facility_energy_kwh": 0.2170539961428858,
+          "direct_water_l": 0.11687522869232311,
+          "indirect_water_l": 0.15193779730002005,
+          "total_water_l": 0.26881302599234314,
+          "carbon_kg_co2e": 0.06511619884286574,
+          "electricity_cost_usd": 0.02387593957571744
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000025",
+        "status": "accepted",
+        "facility_id": "sanjose",
+        "latency_ms": 30.024241712309447,
+        "completion_min": 26.48811340402854,
+        "resources": {
+          "it_energy_kwh": 0.024032024449911402,
+          "facility_energy_kwh": 0.02931906982889191,
+          "direct_water_l": 0.00720960733497342,
+          "indirect_water_l": 0.011727627931556765,
+          "total_water_l": 0.018937235266530184,
+          "carbon_kg_co2e": 0.0058638139657783825,
+          "electricity_cost_usd": 0.004397860474333787
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000000",
+        "status": "rejected",
+        "facility_id": null,
+        "latency_ms": null,
+        "completion_min": null,
+        "resources": {
+          "it_energy_kwh": 0.0,
+          "facility_energy_kwh": 0.0,
+          "direct_water_l": 0.0,
+          "indirect_water_l": 0.0,
+          "total_water_l": 0.0,
+          "carbon_kg_co2e": 0.0,
+          "electricity_cost_usd": 0.0
+        },
+        "rejection_reason": "no_feasible_facility"
+      },
+      {
+        "job_id": "job-000021",
+        "status": "accepted",
+        "facility_id": "sanjose",
+        "latency_ms": 11.092333786615209,
+        "completion_min": 33.02355287222977,
+        "resources": {
+          "it_energy_kwh": 0.06890415208977614,
+          "facility_energy_kwh": 0.08406306554952689,
+          "direct_water_l": 0.02067124562693284,
+          "indirect_water_l": 0.033625226219810754,
+          "total_water_l": 0.05429647184674359,
+          "carbon_kg_co2e": 0.016812613109905377,
+          "electricity_cost_usd": 0.012609459832429034
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000033",
+        "status": "accepted",
+        "facility_id": "austin",
+        "latency_ms": 10.294702563804357,
+        "completion_min": 35.60915457837606,
+        "resources": {
+          "it_energy_kwh": 0.07034536075685686,
+          "facility_energy_kwh": 0.08793170094607108,
+          "direct_water_l": 0.06331082468117118,
+          "indirect_water_l": 0.04396585047303554,
+          "total_water_l": 0.10727667515420672,
+          "carbon_kg_co2e": 0.02989677832166417,
+          "electricity_cost_usd": 0.008793170094607108
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000023",
+        "status": "accepted",
+        "facility_id": "sanjose",
+        "latency_ms": 57.08467418815371,
+        "completion_min": 58.84660541123647,
+        "resources": {
+          "it_energy_kwh": 0.3798483198501663,
+          "facility_energy_kwh": 0.4634149502172029,
+          "direct_water_l": 0.11395449595504989,
+          "indirect_water_l": 0.18536598008688118,
+          "total_water_l": 0.29932047604193107,
+          "carbon_kg_co2e": 0.09268299004344059,
+          "electricity_cost_usd": 0.06951224253258044
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000022",
+        "status": "accepted",
+        "facility_id": "sanjose",
+        "latency_ms": 56.18440191763351,
+        "completion_min": 35.45668140669863,
+        "resources": {
+          "it_energy_kwh": 0.0465309733115474,
+          "facility_energy_kwh": 0.05676778744008783,
+          "direct_water_l": 0.013959291993464221,
+          "indirect_water_l": 0.02270711497603513,
+          "total_water_l": 0.036666406969499354,
+          "carbon_kg_co2e": 0.011353557488017566,
+          "electricity_cost_usd": 0.008515168116013173
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000031",
+        "status": "accepted",
+        "facility_id": "sanjose",
+        "latency_ms": 56.46370755188468,
+        "completion_min": 68.56460306179252,
+        "resources": {
+          "it_energy_kwh": 0.7987116375567793,
+          "facility_energy_kwh": 0.9744281978192707,
+          "direct_water_l": 0.2396134912670338,
+          "indirect_water_l": 0.3897712791277083,
+          "total_water_l": 0.6293847703947422,
+          "carbon_kg_co2e": 0.19488563956385416,
+          "electricity_cost_usd": 0.1461642296728906
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000011",
+        "status": "accepted",
+        "facility_id": "portland",
+        "latency_ms": 10.60537870662121,
+        "completion_min": 121.96435675631177,
+        "resources": {
+          "it_energy_kwh": 1.2270881948649808,
+          "facility_energy_kwh": 1.4725058338379768,
+          "direct_water_l": 0.49083527794599235,
+          "indirect_water_l": 1.6197564172217747,
+          "total_water_l": 2.1105916951677672,
+          "carbon_kg_co2e": 0.23560093341407629,
+          "electricity_cost_usd": 0.11780046670703814
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000030",
+        "status": "accepted",
+        "facility_id": "sanjose",
+        "latency_ms": 30.477186848283115,
+        "completion_min": 48.78827495311413,
+        "resources": {
+          "it_energy_kwh": 0.03314943203150603,
+          "facility_energy_kwh": 0.04044230707843736,
+          "direct_water_l": 0.009944829609451809,
+          "indirect_water_l": 0.016176922831374944,
+          "total_water_l": 0.026121752440826755,
+          "carbon_kg_co2e": 0.008088461415687472,
+          "electricity_cost_usd": 0.006066346061765603
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000046",
+        "status": "accepted",
+        "facility_id": "atlanta",
+        "latency_ms": 10.621855539534462,
+        "completion_min": 59.082656030925655,
+        "resources": {
+          "it_energy_kwh": 0.09808376349976751,
+          "facility_energy_kwh": 0.1373172688996745,
+          "direct_water_l": 0.09808376349976751,
+          "indirect_water_l": 0.0823903613398047,
+          "total_water_l": 0.1804741248395722,
+          "carbon_kg_co2e": 0.04943421680388282,
+          "electricity_cost_usd": 0.012358554200970704
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000019",
+        "status": "accepted",
+        "facility_id": "sanjose",
+        "latency_ms": 10.725064065577735,
+        "completion_min": 59.43045375106776,
+        "resources": {
+          "it_energy_kwh": 0.0471462563837621,
+          "facility_energy_kwh": 0.057518432788189765,
+          "direct_water_l": 0.01414387691512863,
+          "indirect_water_l": 0.023007373115275908,
+          "total_water_l": 0.03715125003040454,
+          "carbon_kg_co2e": 0.011503686557637954,
+          "electricity_cost_usd": 0.008627764918228465
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000005",
+        "status": "accepted",
+        "facility_id": "austin",
+        "latency_ms": 41.32304473804117,
+        "completion_min": 60.1734787174123,
+        "resources": {
+          "it_energy_kwh": 0.04785946734288544,
+          "facility_energy_kwh": 0.059824334178606796,
+          "direct_water_l": 0.04307352060859689,
+          "indirect_water_l": 0.029912167089303398,
+          "total_water_l": 0.07298568769790029,
+          "carbon_kg_co2e": 0.020340273620726313,
+          "electricity_cost_usd": 0.00598243341786068
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000020",
+        "status": "rejected",
+        "facility_id": null,
+        "latency_ms": null,
+        "completion_min": null,
+        "resources": {
+          "it_energy_kwh": 0.0,
+          "facility_energy_kwh": 0.0,
+          "direct_water_l": 0.0,
+          "indirect_water_l": 0.0,
+          "total_water_l": 0.0,
+          "carbon_kg_co2e": 0.0,
+          "electricity_cost_usd": 0.0
+        },
+        "rejection_reason": "no_feasible_facility"
+      },
+      {
+        "job_id": "job-000040",
+        "status": "accepted",
+        "facility_id": "chicago",
+        "latency_ms": 28.660840341433836,
+        "completion_min": 79.27065668067236,
+        "resources": {
+          "it_energy_kwh": 0.4027248532129443,
+          "facility_energy_kwh": 0.5034060665161804,
+          "direct_water_l": 0.2416349119277666,
+          "indirect_water_l": 0.4027248532129443,
+          "total_water_l": 0.6443597651407109,
+          "carbon_kg_co2e": 0.16108994128517773,
+          "electricity_cost_usd": 0.05034060665161804
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000036",
+        "status": "accepted",
+        "facility_id": "sanjose",
+        "latency_ms": 87.35532720743987,
+        "completion_min": 90.33813592212013,
+        "resources": {
+          "it_energy_kwh": 0.5753834219698382,
+          "facility_energy_kwh": 0.7019677748032025,
+          "direct_water_l": 0.17261502659095143,
+          "indirect_water_l": 0.28078710992128103,
+          "total_water_l": 0.4534021365122325,
+          "carbon_kg_co2e": 0.14039355496064052,
+          "electricity_cost_usd": 0.10529516622048037
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000012",
+        "status": "accepted",
+        "facility_id": "chicago",
+        "latency_ms": 28.903771875555123,
+        "completion_min": 67.56422472953126,
+        "resources": {
+          "it_energy_kwh": 0.021775428678827626,
+          "facility_energy_kwh": 0.02721928584853453,
+          "direct_water_l": 0.013065257207296574,
+          "indirect_water_l": 0.021775428678827626,
+          "total_water_l": 0.0348406858861242,
+          "carbon_kg_co2e": 0.00871017147153105,
+          "electricity_cost_usd": 0.002721928584853453
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000003",
+        "status": "accepted",
+        "facility_id": "austin",
+        "latency_ms": 11.077595155149522,
+        "completion_min": 86.70805462658592,
+        "resources": {
+          "it_energy_kwh": 0.74541405937105,
+          "facility_energy_kwh": 0.9317675742138125,
+          "direct_water_l": 0.670872653433945,
+          "indirect_water_l": 0.46588378710690626,
+          "total_water_l": 1.1367564405408512,
+          "carbon_kg_co2e": 0.3168009752326963,
+          "electricity_cost_usd": 0.09317675742138126
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000007",
+        "status": "accepted",
+        "facility_id": "sanjose",
+        "latency_ms": 68.75232007680691,
+        "completion_min": 70.70366587200128,
+        "resources": {
+          "it_energy_kwh": 0.04642499978452009,
+          "facility_energy_kwh": 0.05663849973711451,
+          "direct_water_l": 0.013927499935356026,
+          "indirect_water_l": 0.022655399894845805,
+          "total_water_l": 0.03658289983020183,
+          "carbon_kg_co2e": 0.011327699947422902,
+          "electricity_cost_usd": 0.008495774960567175
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000015",
+        "status": "accepted",
+        "facility_id": "chicago",
+        "latency_ms": 10.803863762892558,
+        "completion_min": 72.03747006439605,
+        "resources": {
+          "it_energy_kwh": 0.03029217816127598,
+          "facility_energy_kwh": 0.03786522270159498,
+          "direct_water_l": 0.018175306896765588,
+          "indirect_water_l": 0.030292178161275985,
+          "total_water_l": 0.048467485058041576,
+          "carbon_kg_co2e": 0.012116871264510394,
+          "electricity_cost_usd": 0.003786522270159498
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000027",
+        "status": "accepted",
+        "facility_id": "chicago",
+        "latency_ms": 10.563026444557696,
+        "completion_min": 71.41110605044075,
+        "resources": {
+          "it_energy_kwh": 0.02107609921560964,
+          "facility_energy_kwh": 0.02634512401951205,
+          "direct_water_l": 0.012645659529365782,
+          "indirect_water_l": 0.021076099215609642,
+          "total_water_l": 0.033721758744975426,
+          "carbon_kg_co2e": 0.008430439686243857,
+          "electricity_cost_usd": 0.0026345124019512053
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000035",
+        "status": "accepted",
+        "facility_id": "sanjose",
+        "latency_ms": 10.813350770206604,
+        "completion_min": 77.05371922251284,
+        "resources": {
+          "it_energy_kwh": 0.020338088987856523,
+          "facility_energy_kwh": 0.02481246856518496,
+          "direct_water_l": 0.0061014266963569565,
+          "indirect_water_l": 0.009924987426073985,
+          "total_water_l": 0.016026414122430943,
+          "carbon_kg_co2e": 0.004962493713036992,
+          "electricity_cost_usd": 0.0037218702847777434
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000010",
+        "status": "accepted",
+        "facility_id": "chicago",
+        "latency_ms": 10.651886722105958,
+        "completion_min": 92.72777253144538,
+        "resources": {
+          "it_energy_kwh": 0.17202315181279737,
+          "facility_energy_kwh": 0.2150289397659967,
+          "direct_water_l": 0.10321389108767842,
+          "indirect_water_l": 0.17202315181279737,
+          "total_water_l": 0.2752370429004758,
+          "carbon_kg_co2e": 0.06880926072511895,
+          "electricity_cost_usd": 0.02150289397659967
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000041",
+        "status": "accepted",
+        "facility_id": "phoenix",
+        "latency_ms": 10.592459173231141,
+        "completion_min": 76.51992154098622,
+        "resources": {
+          "it_energy_kwh": 0.014876304189255575,
+          "facility_energy_kwh": 0.02231445628388336,
+          "direct_water_l": 0.026777347540660034,
+          "indirect_water_l": 0.0066943368851650085,
+          "total_water_l": 0.03347168442582504,
+          "carbon_kg_co2e": 0.009372071639231011,
+          "electricity_cost_usd": 0.0026777347540660034
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000013",
+        "status": "accepted",
+        "facility_id": "austin",
+        "latency_ms": 16.260407514910263,
+        "completion_min": 85.20116200679192,
+        "resources": {
+          "it_energy_kwh": 0.041785022743645366,
+          "facility_energy_kwh": 0.05223127842955671,
+          "direct_water_l": 0.03760652046928083,
+          "indirect_water_l": 0.026115639214778354,
+          "total_water_l": 0.06372215968405918,
+          "carbon_kg_co2e": 0.01775863466604928,
+          "electricity_cost_usd": 0.0052231278429556716
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000037",
+        "status": "accepted",
+        "facility_id": "austin",
+        "latency_ms": 10.856375638428993,
+        "completion_min": 82.53218093959397,
+        "resources": {
+          "it_energy_kwh": 0.006818638688280024,
+          "facility_energy_kwh": 0.00852329836035003,
+          "direct_water_l": 0.006136774819452022,
+          "indirect_water_l": 0.004261649180175015,
+          "total_water_l": 0.010398423999627038,
+          "carbon_kg_co2e": 0.0028979214425190105,
+          "electricity_cost_usd": 0.000852329836035003
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000016",
+        "status": "accepted",
+        "facility_id": "sanjose",
+        "latency_ms": 10.411704737173404,
+        "completion_min": 116.7089915284123,
+        "resources": {
+          "it_energy_kwh": 3.0491934926153896,
+          "facility_energy_kwh": 3.7200160609907753,
+          "direct_water_l": 0.9147580477846169,
+          "indirect_water_l": 1.4880064243963103,
+          "total_water_l": 2.402764472180927,
+          "carbon_kg_co2e": 0.7440032121981551,
+          "electricity_cost_usd": 0.5580024091486163
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000043",
+        "status": "accepted",
+        "facility_id": "sanjose",
+        "latency_ms": 10.91244653062489,
+        "completion_min": 107.60280387410884,
+        "resources": {
+          "it_energy_kwh": 0.7824338883209722,
+          "facility_energy_kwh": 0.954569343751586,
+          "direct_water_l": 0.23473016649629164,
+          "indirect_water_l": 0.3818277375006344,
+          "total_water_l": 0.616557903996926,
+          "carbon_kg_co2e": 0.1909138687503172,
+          "electricity_cost_usd": 0.1431854015627379
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000039",
+        "status": "accepted",
+        "facility_id": "sanjose",
+        "latency_ms": 10.825326612571784,
+        "completion_min": 86.7392164221102,
+        "resources": {
+          "it_energy_kwh": 0.025507406101604554,
+          "facility_energy_kwh": 0.031119035443957554,
+          "direct_water_l": 0.007652221830481366,
+          "indirect_water_l": 0.012447614177583022,
+          "total_water_l": 0.02009983600806439,
+          "carbon_kg_co2e": 0.006223807088791511,
+          "electricity_cost_usd": 0.004667855316593633
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000001",
+        "status": "accepted",
+        "facility_id": "austin",
+        "latency_ms": 36.73437127687602,
+        "completion_min": 86.95644523952127,
+        "resources": {
+          "it_energy_kwh": 0.06392245814799306,
+          "facility_energy_kwh": 0.07990307268499133,
+          "direct_water_l": 0.05753021233319376,
+          "indirect_water_l": 0.03995153634249567,
+          "total_water_l": 0.09748174867568943,
+          "carbon_kg_co2e": 0.027167044712897055,
+          "electricity_cost_usd": 0.007990307268499133
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000002",
+        "status": "accepted",
+        "facility_id": "sanjose",
+        "latency_ms": 27.787835148533794,
+        "completion_min": 94.13946713058581,
+        "resources": {
+          "it_energy_kwh": 0.059506843646699836,
+          "facility_energy_kwh": 0.07259834924897379,
+          "direct_water_l": 0.01785205309400995,
+          "indirect_water_l": 0.02903933969958952,
+          "total_water_l": 0.04689139279359947,
+          "carbon_kg_co2e": 0.01451966984979476,
+          "electricity_cost_usd": 0.01088975238734607
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000044",
+        "status": "accepted",
+        "facility_id": "sanjose",
+        "latency_ms": 10.423374084936935,
+        "completion_min": 113.19009172290143,
+        "resources": {
+          "it_energy_kwh": 0.5293649938265358,
+          "facility_energy_kwh": 0.6458252924683736,
+          "direct_water_l": 0.15880949814796072,
+          "indirect_water_l": 0.2583301169873495,
+          "total_water_l": 0.41713961513531017,
+          "carbon_kg_co2e": 0.12916505849367474,
+          "electricity_cost_usd": 0.09687379387025603
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000018",
+        "status": "accepted",
+        "facility_id": "atlanta",
+        "latency_ms": 11.306142874886476,
+        "completion_min": 104.78624143571457,
+        "resources": {
+          "it_energy_kwh": 0.03525144986709521,
+          "facility_energy_kwh": 0.049352029813933294,
+          "direct_water_l": 0.03525144986709521,
+          "indirect_water_l": 0.029611217888359975,
+          "total_water_l": 0.06486266775545518,
+          "carbon_kg_co2e": 0.017766730733015986,
+          "electricity_cost_usd": 0.0044416826832539965
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000004",
+        "status": "accepted",
+        "facility_id": "phoenix",
+        "latency_ms": 11.263594521041718,
+        "completion_min": 106.79186872657534,
+        "resources": {
+          "it_energy_kwh": 0.027910611398193542,
+          "facility_energy_kwh": 0.04186591709729032,
+          "direct_water_l": 0.050239100516748375,
+          "indirect_water_l": 0.012559775129187096,
+          "total_water_l": 0.06279887564593548,
+          "carbon_kg_co2e": 0.01758368518086193,
+          "electricity_cost_usd": 0.0050239100516748375
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000029",
+        "status": "accepted",
+        "facility_id": "austin",
+        "latency_ms": 42.671707974784624,
+        "completion_min": 109.71691419513292,
+        "resources": {
+          "it_energy_kwh": 0.0880583660569579,
+          "facility_energy_kwh": 0.11007295757119737,
+          "direct_water_l": 0.07925252945126211,
+          "indirect_water_l": 0.05503647878559868,
+          "total_water_l": 0.1342890082368608,
+          "carbon_kg_co2e": 0.037424805574207104,
+          "electricity_cost_usd": 0.011007295757119737
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000009",
+        "status": "accepted",
+        "facility_id": "austin",
+        "latency_ms": 35.72223803232647,
+        "completion_min": 130.3901773706339,
+        "resources": {
+          "it_energy_kwh": 0.43091553255818366,
+          "facility_energy_kwh": 0.5386444156977296,
+          "direct_water_l": 0.3878239793023653,
+          "indirect_water_l": 0.2693222078488648,
+          "total_water_l": 0.6571461871512301,
+          "carbon_kg_co2e": 0.18313910133722808,
+          "electricity_cost_usd": 0.053864441569772964
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000034",
+        "status": "accepted",
+        "facility_id": "sanjose",
+        "latency_ms": 28.655488335346405,
+        "completion_min": 111.67366959147226,
+        "resources": {
+          "it_energy_kwh": 0.05396712784724147,
+          "facility_energy_kwh": 0.06583989597363459,
+          "direct_water_l": 0.01619013835417244,
+          "indirect_water_l": 0.026335958389453837,
+          "total_water_l": 0.04252609674362628,
+          "carbon_kg_co2e": 0.013167979194726918,
+          "electricity_cost_usd": 0.009875984396045187
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000024",
+        "status": "accepted",
+        "facility_id": "sanjose",
+        "latency_ms": 77.86242488250343,
+        "completion_min": 116.32453070708138,
+        "resources": {
+          "it_energy_kwh": 0.040500842640577905,
+          "facility_energy_kwh": 0.049411028021505043,
+          "direct_water_l": 0.01215025279217337,
+          "indirect_water_l": 0.01976441120860202,
+          "total_water_l": 0.03191466400077539,
+          "carbon_kg_co2e": 0.00988220560430101,
+          "electricity_cost_usd": 0.007411654203225756
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000045",
+        "status": "accepted",
+        "facility_id": "austin",
+        "latency_ms": 42.546010592824565,
+        "completion_min": 122.31506110017655,
+        "resources": {
+          "it_energy_kwh": 0.019310565965256876,
+          "facility_energy_kwh": 0.024138207456571095,
+          "direct_water_l": 0.01737950936873119,
+          "indirect_water_l": 0.012069103728285548,
+          "total_water_l": 0.029448613097016737,
+          "carbon_kg_co2e": 0.008206990535234174,
+          "electricity_cost_usd": 0.0024138207456571095
+        },
+        "rejection_reason": null
+      },
+      {
+        "job_id": "job-000047",
+        "status": "accepted",
+        "facility_id": "virginia",
+        "latency_ms": 11.071031023986906,
+        "completion_min": 123.58969951718373,
+        "resources": {
+          "it_energy_kwh": 0.03915865972939833,
+          "facility_energy_kwh": 0.05090625764821783,
+          "direct_water_l": 0.02741106181057883,
+          "indirect_water_l": 0.03563438035375248,
+          "total_water_l": 0.0630454421643313,
+          "carbon_kg_co2e": 0.015271877294465348,
+          "electricity_cost_usd": 0.005599688341303961
+        },
+        "rejection_reason": null
+      }
+    ],
+    "decisions": [
+      {
+        "job_id": "job-000049",
+        "chosen_facility_id": "austin",
+        "explanation": "water_aware: minimum feasible score 0.082588162976 modeled L at austin; ties ordered by latency then facility ID. Online greedy, not globally optimal.",
+        "candidates": [
+          {
+            "facility_id": "atlanta",
+            "feasible": true,
+            "available_slots": 20,
+            "latency_ms": 30.138891136208375,
+            "completion_min": 6.79130231485227,
+            "failures": [],
+            "predicted_resources": {
+              "it_energy_kwh": 0.054156172443258425,
+              "facility_energy_kwh": 0.07581864142056179,
+              "direct_water_l": 0.054156172443258425,
+              "indirect_water_l": 0.04549118485233707,
+              "total_water_l": 0.0996473572955955,
+              "carbon_kg_co2e": 0.02729471091140224,
+              "electricity_cost_usd": 0.00682367772785056
+            },
+            "score": 0.0996473572955955,
+            "normalized_objectives": null
+          },
+          {
+            "facility_id": "austin",
+            "feasible": true,
+            "available_slots": 16,
+            "latency_ms": 41.9562369010914,
+            "completion_min": 6.791499270615018,
+            "failures": [],
+            "predicted_resources": {
+              "it_energy_kwh": 0.054156172443258425,
+              "facility_energy_kwh": 0.06769521555407303,
+              "direct_water_l": 0.048740555198932584,
+              "indirect_water_l": 0.03384760777703651,
+              "total_water_l": 0.0825881629759691,
+              "carbon_kg_co2e": 0.02301637328838483,
+              "electricity_cost_usd": 0.006769521555407303
+            },
+            "score": 0.0825881629759691,
+            "normalized_objectives": null
+          },
+          {
+            "facility_id": "chicago",
+            "feasible": true,
+            "available_slots": 24,
+            "latency_ms": 11.219064128568961,
+            "completion_min": 6.790986984402143,
+            "failures": [],
+            "predicted_resources": {
+              "it_energy_kwh": 0.054156172443258425,
+              "facility_energy_kwh": 0.06769521555407303,
+              "direct_water_l": 0.03249370346595505,
+              "indirect_water_l": 0.054156172443258425,
+              "total_water_l": 0.08664987590921347,
+              "carbon_kg_co2e": 0.021662468977303367,
+              "electricity_cost_usd": 0.006769521555407303
+            },
+            "score": 0.08664987590921347,
+            "normalized_objectives": null
+          },
+          {
+            "facility_id": "dallas",
+            "feasible": true,
+            "available_slots": 24,
+            "latency_ms": 36.27163605981289,
+            "completion_min": 6.791404527267663,
+            "failures": [],
+            "predicted_resources": {
+              "it_energy_kwh": 0.054156172443258425,
+              "facility_energy_kwh": 0.07311083279839888,
+              "direct_water_l": 0.0649874069319101,
+              "indirect_water_l": 0.02924433311935955,
+              "total_water_l": 0.09423174005126965,
+              "carbon_kg_co2e": 0.027782116463391574,
+              "electricity_cost_usd": 0.0065799749518558985
+            },
+            "score": 0.09423174005126965,
+            "normalized_objectives": null
+          },
+          {
+            "facility_id": "phoenix",
+            "feasible": false,
+            "available_slots": 16,
+            "latency_ms": 56.392448098481076,
+            "completion_min": 6.791739874134975,
+            "failures": [
+              "latency"
+            ],
+            "predicted_resources": null,
+            "score": null,
+            "normalized_objectives": null
+          },
+          {
+            "facility_id": "portland",
+            "feasible": false,
+            "available_slots": 20,
+            "latency_ms": 65.5167945278327,
+            "completion_min": 6.791891946575464,
+            "failures": [
+              "latency"
+            ],
+            "predicted_resources": null,
+            "score": null,
+            "normalized_objectives": null
+          },
+          {
+            "facility_id": "sanjose",
+            "feasible": false,
+            "available_slots": 16,
+            "latency_ms": 68.49025681820966,
+            "completion_min": 6.791941504280303,
+            "failures": [
+              "latency"
+            ],
+            "predicted_resources": null,
+            "score": null,
+            "normalized_objectives": null
+          },
+          {
+            "facility_id": "virginia",
+            "feasible": true,
+            "available_slots": 32,
+            "latency_ms": 29.35261848280321,
+            "completion_min": 6.791289210308046,
+            "failures": [],
+            "predicted_resources": {
+              "it_energy_kwh": 0.054156172443258425,
+              "facility_energy_kwh": 0.07040302417623595,
+              "direct_water_l": 0.03790932071028089,
+              "indirect_water_l": 0.04928211692336516,
+              "total_water_l": 0.08719143763364606,
+              "carbon_kg_co2e": 0.021120907252870785,
+              "electricity_cost_usd": 0.007744332659385954
+            },
+            "score": 0.08719143763364606,
+            "normalized_objectives": null
+          }
+        ]
+      }
+    ],
+    "decisions_available": 50,
+    "decisions_returned": 1,
+    "decisions_truncated": true
+  },
+  "multi_objective": null,
+  "comparison": {
+    "baseline_policy": "local_first",
+    "candidate_policy": "water_aware",
+    "service_parity": true,
+    "baseline_jobs_completed": 48,
+    "candidate_jobs_completed": 48,
+    "shared_job_ids": [
+      "job-000001",
+      "job-000002",
+      "job-000003",
+      "job-000004",
+      "job-000005",
+      "job-000006",
+      "job-000007",
+      "job-000008",
+      "job-000009",
+      "job-000010",
+      "job-000011",
+      "job-000012",
+      "job-000013",
+      "job-000014",
+      "job-000015",
+      "job-000016",
+      "job-000017",
+      "job-000018",
+      "job-000019",
+      "job-000021",
+      "job-000022",
+      "job-000023",
+      "job-000024",
+      "job-000025",
+      "job-000026",
+      "job-000027",
+      "job-000028",
+      "job-000029",
+      "job-000030",
+      "job-000031",
+      "job-000032",
+      "job-000033",
+      "job-000034",
+      "job-000035",
+      "job-000036",
+      "job-000037",
+      "job-000038",
+      "job-000039",
+      "job-000040",
+      "job-000041",
+      "job-000042",
+      "job-000043",
+      "job-000044",
+      "job-000045",
+      "job-000046",
+      "job-000047",
+      "job-000048",
+      "job-000049"
+    ],
+    "shared_job_count": 48,
+    "matched_job_totals": {
+      "baseline": {
+        "it_energy_kwh": 17.610576686363526,
+        "facility_energy_kwh": 23.04003768431788,
+        "direct_water_l": 14.316757836371446,
+        "indirect_water_l": 13.13150235859647,
+        "total_water_l": 27.448260194967915,
+        "carbon_kg_co2e": 6.8490991175983105,
+        "electricity_cost_usd": 2.5649939786012403
+      },
+      "candidate": {
+        "it_energy_kwh": 17.610576686363526,
+        "facility_energy_kwh": 22.389522428631263,
+        "direct_water_l": 11.2429530536708,
+        "indirect_water_l": 10.567668138191815,
+        "total_water_l": 21.810621191862616,
+        "carbon_kg_co2e": 5.906377774079464,
+        "electricity_cost_usd": 2.9180269275839037
+      }
+    },
+    "water_difference_l": 5.637639003105299,
+    "headline_total_water_change_pct": 20.53914879508045,
+    "matched_water_difference_l": 5.637639003105299,
+    "matched_water_change_pct": 20.53914879508045,
+    "matched_basis": "shared completed jobs only",
+    "warnings": []
+  },
+  "multi_objective_comparison": null,
+  "assumptions": {
+    "data_provenance": "synthetic_illustrative",
+    "model_boundary": [
+      "All site intensities, capacities and workloads are invented synthetic examples; no measurements or calibration.",
+      "IT energy is duration_min/60 * slots_required * assumed per-slot power in [0.2,0.8] kW; sites share IT efficiency.",
+      "Arrivals uniform in [0,120] minutes; short/batch/long mixture probabilities 0.65/0.30/0.05.",
+      "Short: 1..5 min and 1/2 slots; batch: 5..30 min and 2/4 slots; long: 30..90 min and 4/8 slots.",
+      "Origins jitter regional coordinates by +/-0.5 degrees; latency caps chosen from 20/50/100/150 ms.",
+      "Deadline slack: 10% tight stress cases in [0.00005,0.001] min; otherwise [0.1,15] min; no queue.",
+      "Latency is synthetic 10 + 0.02 * great-circle kilometers (Earth radius 6371.0088 km), not measured internet latency.",
+      "Direct consumptive proxy uses IT kWh; grid water/carbon/cost use facility kWh; constants are not measured per-job rates.",
+      "Excluded: idle power, network/embodied/supply-chain impacts, water withdrawals, congestion, migration and rebound.",
+      "Typical: unchanged synthetic fixture; no actual typical operating conditions implied."
+    ]
+  },
+  "export": {
+    "complete_job_inputs": true,
+    "complete_policy_outcomes": true,
+    "decision_preview": "First decision_limit jobs in deterministic arrival order; all outcomes retained",
+    "csv_strategy": "Join each policy outcome to jobs on job_id; one row per job and policy, include versions/units/provenance/parity"
+  },
+  "timing": {
+    "elapsed_ms": 15.872771999966062
+  }
+}

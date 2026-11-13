@@ -47,7 +47,7 @@ export default function App() {
           <h2 id="connection-title">Backend connection</h2>
           <p role="status" aria-live="polite">
             {health.kind === 'loading' && 'Checking the backend…'}
-            {health.kind === 'ready' && 'Backend healthy · Simulation not implemented'}
+            {health.kind === 'ready' && 'Backend healthy · API ready'}
             {health.kind === 'error' && health.message}
           </p>
         </div>

@@ -7,7 +7,12 @@ React shell are implemented. Stage 02 now implements the simulation models,
 fixtures, generator, latency, neutral capacity engine and accounting paths in
 the target tree below. Stage 03 adds `policies.py` and `compare.py` for three
 independent greedy runs on one snapshot with parity-controlled comparison.
-Simulation HTTP routes remain future work. Configuration is in `backend/app/config.py`; production fails fast
+Stage 04 exposes typed health/metadata/compare routes. `service.py` projects
+existing library results into explicit schemas; `limits.py` bounds streamed JSON
+bodies and compute/output budgets. A single admitted thread keeps the async
+health path responsive; no persistent worker service/queue is introduced.
+Only an optional per-job deadline callback was added to the existing policy
+runner; default choices/accounting are unchanged. Configuration is in `backend/app/config.py`; production fails fast
 without built `index.html`. API docs/OpenAPI live under `/api/docs` and
 `/api/openapi.json`. The container uses a non-root user and one Uvicorn worker.
 

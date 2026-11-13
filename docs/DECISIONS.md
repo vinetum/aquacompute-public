@@ -64,3 +64,25 @@ Codex should append materially significant deviations with date, alternative and
   Overall water-change values require exact completed-ID parity. Intersection
   metrics are explicitly conditional; undefined percentages stay null with
   warnings. Policy/config identity is versioned separately from fixture identity.
+
+## Stage 04 additions — 2026-11-13
+
+- ADR-019: Preserve the documented baseline/water_aware/comparison response
+  shape and mandatory pair. A validated algorithms list may add multi_objective;
+  single-policy-only requests conflict with the comparison contract and are 422.
+  Weights require multi_objective. Undefined percentages remain null as required
+  by MODEL_SPEC, despite conceptual API examples containing initial placeholders.
+- ADR-020: Validate strict typed finite JSON, reject extra fields/duplicate keys,
+  bound actual streamed bytes before FastAPI parsing; 16 KiB ingress, 2,000 jobs,
+  50 trace previews/policy, 4 MiB egress, 5 s body and 10 s cooperative compute
+  ceilings. Keep full job inputs once and complete compact outcomes/policy so
+  future exports reconcile. No persistence or regeneration endpoint needed.
+- ADR-021: One active computation per process, busy 429, async health remains
+  available. Keep a shielded worker task/permit alive through caller cancellation;
+  release only after actual completion/error. Optional policy-loop checkpoint
+  provides cancellation-by-budget without changing formulas/ranking or returning
+  partial schedules. Cooperative checks do not prove a hard CPU time ceiling.
+- ADR-022: Source OpenAPI from Pydantic/FastAPI, commit its snapshot and generated
+  TypeScript declarations. Update only the existing health client/message for
+  the v1 health contract; no dashboard controls. Save a real local API example,
+  not illustrative numerical response placeholders. Revalidate in Stage 07/09.

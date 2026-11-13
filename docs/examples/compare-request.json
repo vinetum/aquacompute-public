@@ -1,0 +1,6 @@
+{
+  "seed": 42,
+  "job_count": 50,
+  "scenario": "typical",
+  "decision_limit": 1
+}

@@ -1,6 +1,6 @@
 # AquaCompute
 
-## Current implementation: Stage 03 scheduling library
+## Current implementation: Stage 04 backend API
 
 FastAPI serves a React/TypeScript shell and `GET /api/health` on one origin.
 The shell checks the real backend connection and explicitly says **Not yet simulated**.
@@ -8,10 +8,11 @@ The Python library now has immutable synthetic workloads/facilities, a
 policy-neutral capacity/feasibility engine and direct/indirect water, energy,
 carbon and modeled cost accounting. It also implements local-first, water-aware
 and a user-requested normalized multi-objective greedy policy with independent
-capacity state and controlled comparisons. The comparison API, charts and exports
-are not implemented yet. The web health/shell contract still
-reports the foundation comparison service as unavailable; it is not a discovery
-endpoint for this new internal library. There is no deployed demo URL.
+capacity state and controlled comparisons. FastAPI now exposes validated
+metadata and comparison endpoints with complete bounded outcomes and sampled
+traces. Charts/dashboard controls and export buttons are not implemented yet.
+The existing shell health indicator reports API readiness; no Stage 05 dashboard
+was added. There is no deployed demo URL.
 
 See [docs/MODEL_SPEC.md](docs/MODEL_SPEC.md#9-stage-02-implemented-synthetic-assumptions-synthetic-v1)
 for exact distributions, four preset transformations, units and limitations.
@@ -30,6 +31,43 @@ and latency; [MODEL_SPEC section 10](docs/MODEL_SPEC.md#10-stage-03-policies-and
 defines scaling and caveats. Overall water-change values are suppressed when
 completed job IDs differ; matched changes cover shared jobs only. Greedy policies
 can use more water. No global optimality or real-world savings are claimed.
+
+### API v1
+
+- `GET /api/health`: cheap process/API availability, model_version=v1.
+- `GET /api/metadata`: actual defaults/ranges, algorithm choices, weights, units
+  and synthetic assumptions.
+- `POST /api/compare`: defaults to the documented baseline + water-aware pair;
+  optionally include multi_objective with validated weights. All requested
+  policies share one frozen scenario and execute independently.
+
+With the server running at port 10000:
+
+```bash
+curl -sS http://127.0.0.1:10000/api/metadata
+curl -sS -H 'Content-Type: application/json' --data-binary @docs/examples/compare-request.json http://127.0.0.1:10000/api/compare
+```
+
+See [docs/API_SPEC.md](docs/API_SPEC.md) for the authoritative contract,
+[OpenAPI snapshot](docs/openapi.json) and [actual local response example](docs/examples/compare-response.json).
+Both required policies must remain selected. Invalid inputs return safe 4xx;
+valid but infeasible jobs are reported as rejected within HTTP 200 results.
+Complete job inputs/outcomes support later client exports; trace previews are
+limited and marked. Scientific results replay identically; timing is observational.
+
+One comparison per process, no waiting queue (429/Retry-After when busy), 16 KiB
+request cap, 2,000 jobs, 50 detailed decisions/policy, 4 MiB response cap, 5 s
+body receive and 10 s cooperative compute budgets. Oversized/timed-out results
+return safe errors rather than partial science. The worker retains its permit
+after caller cancellation until it finishes. These are local safeguards, not
+proven Render performance. Limits can be lowered in the trusted app factory;
+request clients cannot change them. No database or persistent experiment storage.
+
+`make api-contract` regenerates docs/openapi.json and the checked-in
+frontend/src/api/schema.d.ts using pinned openapi-typescript 7.13.0. This developer
+command needs npm registry access; running the app does not. Check drift with
+`.venv/bin/python scripts/export_openapi.py --check`. The existing health client
+uses generated types; comparison UI implementation remains Stage 05.
 
 The project now lives directly at repository root. Specifications, prompts and
 Stage 00 planning were retained; the original one-line root README is preserved
@@ -67,7 +105,8 @@ make serve
 
 `make serve` uses the compiled `frontend/dist` with a production configuration.
 In another terminal: `python3 scripts/smoke_foundation.py` verifies health, HTML,
-compiled assets and JSON 404s. No comparison is expected at this stage.
+compiled assets and JSON 404s. The comparison endpoint can then be exercised
+with the documented curl command above.
 
 ```bash
 docker build -t aquacompute:local .
@@ -92,7 +131,8 @@ or `production`; `LOG_LEVEL` defaults to `info`; `PORT` is read by the start
 command; optional `STATIC_DIR` points to compiled assets. Development finds
 `frontend/dist` automatically, while production defaults to `backend/app/static`
 inside Docker and fails startup if `index.html` is missing. `make serve` sets
-`STATIC_DIR` to the local build. Health reports `model_version=not_implemented`.
+`STATIC_DIR` to the local build. Health reports `model_version=v1`,
+`stage=api`, `simulation_available=true` without running a simulation.
 
 Python `.in` files describe source constraints; `.txt` files pin every resolved
 dependency. Regenerate using `uv pip compile backend/requirements.in

@@ -1,7 +1,7 @@
 PYTHON ?= python3
 VENV_PYTHON := .venv/bin/python
 
-.PHONY: setup setup-backend setup-frontend dev-backend dev-frontend test typecheck build serve docker-build docker-run
+.PHONY: setup setup-backend setup-frontend dev-backend dev-frontend test typecheck build serve docker-build docker-run api-contract
 setup: setup-backend setup-frontend
 
 setup-backend:
@@ -34,3 +34,7 @@ docker-build:
 
 docker-run:
 	docker run --rm -p 10000:10000 -e PORT=10000 aquacompute:local
+
+api-contract:
+	$(VENV_PYTHON) scripts/export_openapi.py
+	npx --yes openapi-typescript@7.13.0 docs/openapi.json --output frontend/src/api/schema.d.ts

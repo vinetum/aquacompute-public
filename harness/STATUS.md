@@ -1,12 +1,13 @@
 # AquaCompute implementation status
 
-**Overall state:** SCHEDULING_LIBRARY_VERIFIED_LOCALLY — simulation API/UI NOT_IMPLEMENTED
-**Current phase:** 03 complete; 04 next, not invoked
-**Last actual verification:** 2026-11-12, 185 backend tests, backend/new-code lint, TypeScript typecheck and frontend build.
+**Overall state:** API_VERIFIED_LOCALLY — Stage 05 dashboard NOT_IMPLEMENTED
+**Current phase:** 04 complete; 05 next, not invoked
+**Last actual verification:** 2026-11-13, 247 backend tests, backend lint, OpenAPI/types generation, TypeScript check, frontend build, final-source Docker/HTTP and Chromium smoke.
 **Stage 00 gate:** PASS for orientation/planning only; no application readiness implied.
 **Stage 01 gate:** PASS for the web foundation; full simulator/release gates remain open.
 **Stage 02 gate:** PASS for immutable inputs, capacity/feasibility primitives and scientific accounting only.
 **Stage 03 gate:** PASS for three greedy policies, decision traces and workload-controlled comparisons.
+**Stage 04 gate:** PASS for typed health/metadata/compare, scientific integration, safe failures and bounded work/output; Render NOT_VERIFIED.
 **Live deployment URL:** Not yet deployed.
 
 **Stage 00 source (historical):** `vinetum/aquacompute`, `main` at `43ee1ac0f5e82ab3b4c6e44b809d383414d59890`.
@@ -168,9 +169,9 @@ host wake-up. Explain this in README; measure the actual service before speed cl
 
 ## Current blockers and next action
 
-- No blocker to beginning stage 04. The library implements local-first,
-  water-aware and normalized multi-objective greedy policies with controlled
-  comparisons; simulation HTTP/UI integration remains intentionally absent.
+- No blocker to beginning stage 05 when explicitly invoked. The typed comparison
+  API now exposes the scientific library; dashboard/visualization/export UI
+  remains intentionally absent.
   No measured water savings or global optimality are claimed.
 - Release is blocked until stages 01–09 pass; public verification additionally
   requires the user's Render deployment and an actual URL. No URL is known.
@@ -179,7 +180,7 @@ host wake-up. Explain this in README; measure the actual service before speed cl
   user request explicitly authorizes committing and synchronizing this planning
   work for a pull request. See the preservation follow-up below.
 - Exact next prompt from the normalized repository root:
-  `prompts/04_API.md`. Do not execute Stage 04 during Stage 03.
+  `prompts/05_FRONTEND.md`. Do not execute Stage 05 automatically.
 
 ## Stage results
 
@@ -189,7 +190,7 @@ host wake-up. Explain this in README; measure the actual service before speed cl
 | 01 | PASS (foundation only) | 12 tests; npm clean install/typecheck/build; Docker build/default+custom PORT/restart HTTP smoke; Chromium shell/proxy/error-state checks | Render deployment/schema/resource limits NOT_VERIFIED; simulation intentionally absent |
 | 02 | PASS (model core only) | 141 backend tests; input identity across Python hash seeds; arithmetic/interval oracles; 2,000-job cases; isolated core lint and unchanged frontend TS/build | Policies, fairness comparisons, simulation API/UI and actual Render behavior remain future/unverified |
 | 03 | PASS (library only) | 185 backend tests; independent score/interval oracles; counterexamples; canonical hash-seed reproducibility; backend lint, TS typecheck and frontend build | No HTTP/UI comparison or production-load/deployment verification |
-| 04 | NOT_STARTED | None | None |
+| 04 | PASS (API only) | 247 tests; strict schemas, replay and parity integration, stream/output limits, concurrency/cancellation/deadline checks, generated OpenAPI/TS, lint and frontend build | Stage 05 dashboard and actual Render behavior remain unverified |
 | 05 | NOT_STARTED | None | None |
 | 06 | NOT_STARTED | None | None |
 | 07 | NOT_STARTED | None | None |
@@ -209,6 +210,145 @@ host wake-up. Explain this in README; measure the actual service before speed cl
 - Render Free spins down and has limited compute; load testing must be bounded.
 
 ## Evidence log
+
+### Phase 04 — 2026-11-13: bounded typed backend API
+
+- Verified GitHub PR #4 is merged; main points to
+  `e5e8df2710d737d64fb0976576ef238528150c61`, tree
+  `2d7808bdbd00f44fa27db3c1b56a1b658ab297ce`, exactly matching the clean local
+  Stage 03 tree. Imported the SHA-verified merge object, updated origin/main and
+  local main safely, verified db322e6 is an ancestor, then created `stage04-api`.
+  Existing branches/work/history retained. The feature PR targets main.
+- Read required guidance, specifications, status/implementation plan and complete
+  Stage 04 prompt before implementation. Contract decision: default mandatory
+  local_first + water_aware comparison retains baseline/water_aware/comparison
+  response keys. Validated algorithms may add multi_objective; single-policy-only
+  requests conflict with that contract and are 422. MODEL_SPEC null/strict-parity
+  requirements override conceptual API null placeholders; no fabricated counts.
+- Added errors.py, limits.py, service.py; expanded api.py/main.py/schemas.py.
+  Added test_api_compare.py and test_limits.py; adjusted only foundation API
+  health/unknown-route expectations to reflect newly implemented routes. All
+  Stage 02/03 scientific tests remain byte-for-byte unchanged.
+- Library change is only optional `checkpoint` in run_policy, called between
+  jobs and surrounding final accounting. Without it, existing behavior is
+  unchanged (checked against unguarded output). No scientific formula, ranking,
+  input generation, model constant or fixture changed.
+
+#### Actual API and resource behavior
+
+- GET /api/health: cheap v1/api/available response, no simulation. GET
+  /api/metadata: actual caps/defaults/presets/algorithms/weights/units/versions,
+  synthetic model boundary. POST /api/compare: strict typed request and validated
+  response projection over existing generation, run_policy and compare_runs.
+- Same immutable snapshot generated once for the selected policies; isolated
+  capacity state. Typed output includes direct/indirect/total water, IT/facility
+  energy, carbon/cost, latency, accepted/rejected/completed/deadline counts/rates,
+  per-site allocations, complete jobs once, full compact outcomes per policy.
+- Detailed decision previews are first-N in deterministic arrival order, default
+  10, max 50, disclosed by counts/truncation flags. No outcome truncation.
+  Export guidance defines a join on job_id for future CSV/JSON clients; no
+  stored experiment or export endpoint. Raw validated parameters permit exact
+  replay, including raw objective weights rather than re-normalized guesses.
+- Strict completed-ID parity gates overall difference/percent. Exact shared-job
+  totals remain conditional and labeled with warnings. Nulls for undefined and
+  suppressed values; negative/zero changes preserved. Timing is measured but
+  excluded from scientific comparisons/experiment identity.
+- 16 KiB ingress checked on Content-Length and actual streamed bytes before
+  excess buffering; UTF-8 finite JSON/unique keys required. Unsupported media/
+  encoding rejected. Body deadline 5 s. Count max 2,000. Egress max 4 MiB;
+  oversized complete results return 503 with guidance, never silent dropping.
+- One active comparison per process, no waiting queue; busy 429 + Retry-After:1.
+  Worker is off the async health path and retains its permit through caller
+  cancellation until actually finished. 10 s cooperative budget checks between
+  jobs and report phases. Timeouts discard partial work; all exception paths
+  release permits. No hard CPU preemption claim or real Render measurement.
+- Safe JSON 400/408/413/415/422/429/500/503; JSON 404/405 cannot become SPA HTML.
+  Validation errors return at most eight clipped field/message details without
+  raw values. Internal errors are sanitized for clients and logged server-side.
+
+#### Executed verification and evidence
+
+- Final `make test` / `.venv/bin/python -m pytest backend/tests -q`:
+  **247 passed, 1 warning in 5.82s** (185 prior cases +62 new). Existing
+  Starlette/httpx deprecation warning remains, not suppressed. Test duration is
+  not a simulation or production benchmark.
+- Before final raw-parameter test, targeted
+  `.venv/bin/python -m pytest backend/tests/test_api_compare.py backend/tests/test_limits.py -q`:
+  **61 passed, 1 warning in 3.33s**; final full run includes the additional
+  exact weighted-parameter replay test.
+- `uvx ruff check --isolated --select E4,E7,E9,F backend scripts/export_openapi.py`:
+  All checks passed. Changed Python files formatted with isolated Ruff.
+- `make api-contract`: actual FastAPI/Pydantic OpenAPI exported to
+  docs/openapi.json; pinned openapi-typescript 7.13.0 generated
+  frontend/src/api/schema.d.ts. `.venv/bin/python scripts/export_openapi.py --check`:
+  PASS, current snapshot. Runtime response schema and saved actual response
+  example validate; no TypeScript/API shape invented separately.
+- `make typecheck && make build`: exit 0; no TypeScript errors, 17 modules,
+  JS 222.11 kB (69.66 kB gzip), CSS 1.56 kB (0.77 kB gzip). Type checks are
+  TypeScript; no Python static checker is configured or claimed. Frontend changes
+  are generated declarations and minimal existing-health compatibility/message,
+  not dashboard functionality. Developer type regeneration uses npm; running
+  the API has no required external service/API or new runtime dependency.
+- Endpoint tests: defaults/all presets, exact deterministic replay excluding
+  timing, optional policy/weight order, parameter replay, strict bounds and wrong
+  types, NaN/Inf/duplicate keys, unknown algorithms, invalid/zero weights, extras,
+  malformed JSON, complete outcome/site reconciliation and typed error envelopes.
+- Real scientific integration fixtures (padded with explicit infeasible jobs to
+  satisfy the public 50-job minimum) run the unmocked engine/policies/accounting
+  through HTTP. Verify hand-derived 2 IT kWh -> 3 facility kWh, .8/.6/1.4 L,
+  .9 kg CO2e, $.3; compare to lower-level reports. Verify zero/negative change,
+  unequal completed sets with suppressed headlines, all rejected work, exact
+  matched totals, and input/config hashes.
+- Limits tests: max 2,000 jobs/all three policies/50 traces with full outcomes
+  under 4 MiB; declared and streamed oversized input; receive/compute deadlines;
+  response overflow, internal failure and recovery; busy 429; responsive health/
+  metadata; raw request-task cancellation holds permit until worker completion;
+  optional checkpoint stops work without mutating inputs or changing valid runs.
+- Actual local response example generated via TestClient and saved in
+  docs/examples/compare-request.json and compare-response.json (seed42/count50/
+  typical/one trace). No fabricated response measurements or numerical promises.
+- Final-source Docker build with the managed proxy CA secret:
+  `docker build --secret id=proxy_ca,src=/etc/ssl/certs/ca-certificates.crt -t aquacompute:stage04-api .`:
+  exit 0, image `sha256:fb8bd1bf44569662ae5c76c54bf3c1ccff8c3fdb1442e1703188309391221c0a`.
+  Ran that image as a single service on custom PORT=10004. Actual HTTP responses
+  validated against CompareResponse: repeated 50-job results equal excluding
+  timing; 2,000 jobs/all three policies/50 traces returned all 2,000 outcomes
+  per policy in 3,578,274 bytes, below the 4 MiB cap. These are local payload
+  checks, not production performance or Render memory measurements.
+- `python3 scripts/smoke_foundation.py --base-url http://127.0.0.1:10004`:
+  PASS health, compiled HTML/assets and API/asset 404s. Chromium/Playwright
+  `/workspace/work/stage04-browser.cjs`: PASS existing shell health readiness,
+  metadata and real compare over HTTP; no page errors; no dashboard implemented.
+  Container restart was also checked: an immediate request preceded startup
+  and disconnected; after readiness, the full HTTP foundation smoke passed.
+- `git diff --check`: exit 0. Scope audit retained every original path and
+  unchanged scientific tests/formulas, fixture/generator/accounting/compare,
+  prompts and dependency locks. Acceptance mappings include new API-05/06/07.
+
+#### Findings and limitations
+
+- Initial full integration run: 245 passed/1 failed. Known API wrong-method
+  request returned 404 due to FastAPI's grouped _IncludedRouter not exposing
+  paths on app.routes. Include the actual API router in lookup; retained the
+  405 assertion and reran. Another run caught a lowered-cap assertion placed in
+  a default-cap fixture; moved it to the intended lowered-cap fixture. Final
+  full suite passes without weakening any Stage 02/03 test.
+- Final Docker rebuild initially failed with no space left on device. Inspected
+  Docker/df and removed only unused build cache (`docker builder prune --force`),
+  preserving source, running container and images. Freed root filesystem from
+  100% used to 59% (3.1 GiB available). Retry succeeded and the final-source
+  image passed packaged HTTP/browser checks above.
+- Cooperative deadlines can pass within a single generation/projection/serialize
+  step before the next checkpoint; no forced thread killing. Whole results are
+  validated and byte-capped after serialization; peak memory/load on Render is
+  NOT_VERIFIED. One-process admission is not a multi-replica global rate limiter.
+- Synthetic constant intensities, coarse latency, greedy/non-optimal policy
+  behavior and matched-subset bias remain explicit. Generated contract/examples
+  require regeneration when API schemas change. No full dashboard, export UI,
+  accessibility audit or Render schema/plan/deployment verification claimed.
+- Gate: PASS for Stage 04 API criteria; no unresolved high API/scientific defect
+  in executed tests. Exact next stage: `prompts/05_FRONTEND.md`, only on explicit
+  invocation. Feature commit/PR are published and verified after this log update.
 
 ### Phase 03 — 2026-11-12: three deterministic greedy policies and comparison
 

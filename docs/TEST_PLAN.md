@@ -18,6 +18,9 @@ This is a release contract. Codex must write runnable tests and record actual co
 | API-02 | Wrong inputs, NaN/infinity, excessive size, wrong types get 4xx | tests |
 | API-03 | Unknown API route remains JSON 404 | tests |
 | API-04 | Repeated comparisons equivalent aside from timing | JSON equality canonicalization |
+| API-05 | Streamed input, full-outcome output and trace budgets enforced | test_limits.py/test_api_compare.py maximum/oversize cases |
+| API-06 | One compute task, responsive health, cancellation-safe permit cleanup | test_limits.py concurrent/cancel/failure/deadline cases |
+| API-07 | Generated OpenAPI/TypeScript contract and actual example validate | scripts/export_openapi.py --check, schema/example test, TS build |
 | WEB-01 | `npm run build` and TypeScript type-check pass | command output |
 | WEB-02 | Controls run API comparison, not mocked charts | browser/manual smoke or UI test |
 | WEB-03 | Error, loading, empty, nonparity and negative difference states correct | UI tests/manual screenshots |

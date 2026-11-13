@@ -1,0 +1,1661 @@
+{
+  "components": {
+    "schemas": {
+      "AlgorithmInfo": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "enum": [
+              "local_first",
+              "water_aware",
+              "multi_objective"
+            ],
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "objective": {
+            "title": "Objective",
+            "type": "string"
+          },
+          "required": {
+            "title": "Required",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "required",
+          "objective"
+        ],
+        "title": "AlgorithmInfo",
+        "type": "object"
+      },
+      "AssumptionsResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "data_provenance": {
+            "const": "synthetic_illustrative",
+            "title": "Data Provenance",
+            "type": "string"
+          },
+          "model_boundary": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Model Boundary",
+            "type": "array"
+          }
+        },
+        "required": [
+          "data_provenance",
+          "model_boundary"
+        ],
+        "title": "AssumptionsResponse",
+        "type": "object"
+      },
+      "CandidateResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "available_slots": {
+            "title": "Available Slots",
+            "type": "integer"
+          },
+          "completion_min": {
+            "title": "Completion Min",
+            "type": "number"
+          },
+          "facility_id": {
+            "title": "Facility Id",
+            "type": "string"
+          },
+          "failures": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Failures",
+            "type": "array"
+          },
+          "feasible": {
+            "title": "Feasible",
+            "type": "boolean"
+          },
+          "latency_ms": {
+            "title": "Latency Ms",
+            "type": "number"
+          },
+          "normalized_objectives": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Normalized Objectives"
+          },
+          "predicted_resources": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResourcesResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          }
+        },
+        "required": [
+          "facility_id",
+          "feasible",
+          "available_slots",
+          "latency_ms",
+          "completion_min",
+          "failures",
+          "predicted_resources",
+          "score",
+          "normalized_objectives"
+        ],
+        "title": "CandidateResponse",
+        "type": "object"
+      },
+      "CompareRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "algorithms": {
+            "items": {
+              "enum": [
+                "local_first",
+                "water_aware",
+                "multi_objective"
+              ],
+              "type": "string"
+            },
+            "maxItems": 3,
+            "minItems": 2,
+            "title": "Algorithms",
+            "type": "array"
+          },
+          "decision_limit": {
+            "default": 10,
+            "maximum": 50.0,
+            "minimum": 0.0,
+            "title": "Decision Limit",
+            "type": "integer"
+          },
+          "job_count": {
+            "default": 300,
+            "maximum": 2000.0,
+            "minimum": 50.0,
+            "title": "Job Count",
+            "type": "integer"
+          },
+          "objective_weights": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WeightRequest"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "scenario": {
+            "default": "typical",
+            "enum": [
+              "typical",
+              "heatwave",
+              "scarcity",
+              "capacity"
+            ],
+            "title": "Scenario",
+            "type": "string"
+          },
+          "seed": {
+            "default": 42,
+            "maximum": 4294967295.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "type": "integer"
+          }
+        },
+        "title": "CompareRequest",
+        "type": "object"
+      },
+      "CompareResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "algorithms": {
+            "items": {
+              "enum": [
+                "local_first",
+                "water_aware",
+                "multi_objective"
+              ],
+              "type": "string"
+            },
+            "title": "Algorithms",
+            "type": "array"
+          },
+          "assumptions": {
+            "$ref": "#/components/schemas/AssumptionsResponse"
+          },
+          "baseline": {
+            "$ref": "#/components/schemas/PolicyResponse"
+          },
+          "comparison": {
+            "$ref": "#/components/schemas/ComparisonResponse"
+          },
+          "experiment_hash": {
+            "title": "Experiment Hash",
+            "type": "string"
+          },
+          "export": {
+            "$ref": "#/components/schemas/ExportDescription"
+          },
+          "facilities": {
+            "items": {
+              "$ref": "#/components/schemas/FacilityResponse"
+            },
+            "title": "Facilities",
+            "type": "array"
+          },
+          "job_count": {
+            "title": "Job Count",
+            "type": "integer"
+          },
+          "jobs": {
+            "items": {
+              "$ref": "#/components/schemas/JobResponse"
+            },
+            "title": "Jobs",
+            "type": "array"
+          },
+          "model_version": {
+            "const": "v1",
+            "default": "v1",
+            "title": "Model Version",
+            "type": "string"
+          },
+          "multi_objective": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PolicyResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "multi_objective_comparison": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ComparisonResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/CompareRequest"
+          },
+          "policy_version": {
+            "title": "Policy Version",
+            "type": "string"
+          },
+          "scenario": {
+            "enum": [
+              "typical",
+              "heatwave",
+              "scarcity",
+              "capacity"
+            ],
+            "title": "Scenario",
+            "type": "string"
+          },
+          "scenario_hash": {
+            "title": "Scenario Hash",
+            "type": "string"
+          },
+          "scenario_version": {
+            "title": "Scenario Version",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": "1.0",
+            "default": "1.0",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "seed": {
+            "title": "Seed",
+            "type": "integer"
+          },
+          "source_disclaimer": {
+            "title": "Source Disclaimer",
+            "type": "string"
+          },
+          "synthetic": {
+            "const": true,
+            "default": true,
+            "title": "Synthetic",
+            "type": "boolean"
+          },
+          "timing": {
+            "$ref": "#/components/schemas/TimingResponse"
+          },
+          "units": {
+            "$ref": "#/components/schemas/Units"
+          },
+          "water_aware": {
+            "$ref": "#/components/schemas/PolicyResponse"
+          }
+        },
+        "required": [
+          "parameters",
+          "scenario",
+          "scenario_version",
+          "policy_version",
+          "scenario_hash",
+          "experiment_hash",
+          "seed",
+          "job_count",
+          "algorithms",
+          "source_disclaimer",
+          "facilities",
+          "jobs",
+          "baseline",
+          "water_aware",
+          "multi_objective",
+          "comparison",
+          "multi_objective_comparison",
+          "assumptions",
+          "timing"
+        ],
+        "title": "CompareResponse",
+        "type": "object"
+      },
+      "ComparisonResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "baseline_jobs_completed": {
+            "title": "Baseline Jobs Completed",
+            "type": "integer"
+          },
+          "baseline_policy": {
+            "enum": [
+              "local_first",
+              "water_aware",
+              "multi_objective"
+            ],
+            "title": "Baseline Policy",
+            "type": "string"
+          },
+          "candidate_jobs_completed": {
+            "title": "Candidate Jobs Completed",
+            "type": "integer"
+          },
+          "candidate_policy": {
+            "enum": [
+              "local_first",
+              "water_aware",
+              "multi_objective"
+            ],
+            "title": "Candidate Policy",
+            "type": "string"
+          },
+          "headline_total_water_change_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Headline Total Water Change Pct"
+          },
+          "matched_basis": {
+            "const": "shared completed jobs only",
+            "title": "Matched Basis",
+            "type": "string"
+          },
+          "matched_job_totals": {
+            "$ref": "#/components/schemas/MatchedTotalsResponse"
+          },
+          "matched_water_change_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Matched Water Change Pct"
+          },
+          "matched_water_difference_l": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Matched Water Difference L"
+          },
+          "service_parity": {
+            "title": "Service Parity",
+            "type": "boolean"
+          },
+          "shared_job_count": {
+            "title": "Shared Job Count",
+            "type": "integer"
+          },
+          "shared_job_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Shared Job Ids",
+            "type": "array"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          },
+          "water_difference_l": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Water Difference L"
+          }
+        },
+        "required": [
+          "baseline_policy",
+          "candidate_policy",
+          "service_parity",
+          "baseline_jobs_completed",
+          "candidate_jobs_completed",
+          "shared_job_ids",
+          "shared_job_count",
+          "matched_job_totals",
+          "water_difference_l",
+          "headline_total_water_change_pct",
+          "matched_water_difference_l",
+          "matched_water_change_pct",
+          "matched_basis",
+          "warnings"
+        ],
+        "title": "ComparisonResponse",
+        "type": "object"
+      },
+      "DecisionResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/CandidateResponse"
+            },
+            "title": "Candidates",
+            "type": "array"
+          },
+          "chosen_facility_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chosen Facility Id"
+          },
+          "explanation": {
+            "title": "Explanation",
+            "type": "string"
+          },
+          "job_id": {
+            "title": "Job Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "job_id",
+          "chosen_facility_id",
+          "explanation",
+          "candidates"
+        ],
+        "title": "DecisionResponse",
+        "type": "object"
+      },
+      "ErrorDetail": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/FieldIssue"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Details"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ErrorDetail",
+        "type": "object"
+      },
+      "ErrorEnvelope": {
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorDetail"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "title": "ErrorEnvelope",
+        "type": "object"
+      },
+      "ExportDescription": {
+        "additionalProperties": false,
+        "properties": {
+          "complete_job_inputs": {
+            "const": true,
+            "default": true,
+            "title": "Complete Job Inputs",
+            "type": "boolean"
+          },
+          "complete_policy_outcomes": {
+            "const": true,
+            "default": true,
+            "title": "Complete Policy Outcomes",
+            "type": "boolean"
+          },
+          "csv_strategy": {
+            "default": "Join each policy outcome to jobs on job_id; one row per job and policy, include versions/units/provenance/parity",
+            "title": "Csv Strategy",
+            "type": "string"
+          },
+          "decision_preview": {
+            "default": "First decision_limit jobs in deterministic arrival order; all outcomes retained",
+            "title": "Decision Preview",
+            "type": "string"
+          }
+        },
+        "title": "ExportDescription",
+        "type": "object"
+      },
+      "FacilityResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "capacity_slots": {
+            "title": "Capacity Slots",
+            "type": "integer"
+          },
+          "carbon_kg_per_kwh_facility": {
+            "title": "Carbon Kg Per Kwh Facility",
+            "type": "number"
+          },
+          "data_provenance": {
+            "const": "synthetic_illustrative",
+            "title": "Data Provenance",
+            "type": "string"
+          },
+          "grid_water_l_per_kwh_facility": {
+            "title": "Grid Water L Per Kwh Facility",
+            "type": "number"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "location": {
+            "$ref": "#/components/schemas/LocationResponse"
+          },
+          "pue": {
+            "title": "Pue",
+            "type": "number"
+          },
+          "region_label": {
+            "title": "Region Label",
+            "type": "string"
+          },
+          "usd_per_kwh_facility": {
+            "title": "Usd Per Kwh Facility",
+            "type": "number"
+          },
+          "wue_l_per_kwh_it": {
+            "title": "Wue L Per Kwh It",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "region_label",
+          "location",
+          "capacity_slots",
+          "pue",
+          "wue_l_per_kwh_it",
+          "grid_water_l_per_kwh_facility",
+          "carbon_kg_per_kwh_facility",
+          "usd_per_kwh_facility",
+          "data_provenance"
+        ],
+        "title": "FacilityResponse",
+        "type": "object"
+      },
+      "FacilityTotalsResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "facility_id": {
+            "title": "Facility Id",
+            "type": "string"
+          },
+          "jobs_accepted": {
+            "title": "Jobs Accepted",
+            "type": "integer"
+          },
+          "resources": {
+            "$ref": "#/components/schemas/ResourcesResponse"
+          }
+        },
+        "required": [
+          "facility_id",
+          "jobs_accepted",
+          "resources"
+        ],
+        "title": "FacilityTotalsResponse",
+        "type": "object"
+      },
+      "FieldIssue": {
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "title": "Field",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "field",
+          "message"
+        ],
+        "title": "FieldIssue",
+        "type": "object"
+      },
+      "HealthResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "model_version": {
+            "const": "v1",
+            "default": "v1",
+            "title": "Model Version",
+            "type": "string"
+          },
+          "service": {
+            "const": "aquacompute",
+            "default": "aquacompute",
+            "title": "Service",
+            "type": "string"
+          },
+          "simulation_available": {
+            "const": true,
+            "default": true,
+            "title": "Simulation Available",
+            "type": "boolean"
+          },
+          "stage": {
+            "const": "api",
+            "default": "api",
+            "title": "Stage",
+            "type": "string"
+          },
+          "status": {
+            "const": "ok",
+            "default": "ok",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "title": "HealthResponse",
+        "type": "object"
+      },
+      "InputRanges": {
+        "additionalProperties": false,
+        "properties": {
+          "active_comparisons_max": {
+            "const": 1,
+            "default": 1,
+            "title": "Active Comparisons Max",
+            "type": "integer"
+          },
+          "body_seconds_max": {
+            "title": "Body Seconds Max",
+            "type": "number"
+          },
+          "compute_seconds_max": {
+            "title": "Compute Seconds Max",
+            "type": "number"
+          },
+          "decision_limit_max": {
+            "default": 50,
+            "title": "Decision Limit Max",
+            "type": "integer"
+          },
+          "decision_limit_min": {
+            "default": 0,
+            "title": "Decision Limit Min",
+            "type": "integer"
+          },
+          "job_count_max": {
+            "title": "Job Count Max",
+            "type": "integer"
+          },
+          "job_count_min": {
+            "default": 50,
+            "title": "Job Count Min",
+            "type": "integer"
+          },
+          "request_bytes_max": {
+            "title": "Request Bytes Max",
+            "type": "integer"
+          },
+          "response_bytes_max": {
+            "title": "Response Bytes Max",
+            "type": "integer"
+          },
+          "seed_max": {
+            "default": 4294967295,
+            "title": "Seed Max",
+            "type": "integer"
+          },
+          "seed_min": {
+            "default": 0,
+            "title": "Seed Min",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "job_count_max",
+          "request_bytes_max",
+          "response_bytes_max",
+          "compute_seconds_max",
+          "body_seconds_max"
+        ],
+        "title": "InputRanges",
+        "type": "object"
+      },
+      "JobResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "arrival_min": {
+            "title": "Arrival Min",
+            "type": "number"
+          },
+          "data_provenance": {
+            "const": "synthetic_illustrative",
+            "title": "Data Provenance",
+            "type": "string"
+          },
+          "deadline_min": {
+            "title": "Deadline Min",
+            "type": "number"
+          },
+          "duration_min": {
+            "title": "Duration Min",
+            "type": "number"
+          },
+          "eligible_facility_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eligible Facility Ids"
+          },
+          "energy_it_kwh": {
+            "title": "Energy It Kwh",
+            "type": "number"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "max_network_latency_ms": {
+            "title": "Max Network Latency Ms",
+            "type": "number"
+          },
+          "origin": {
+            "$ref": "#/components/schemas/LocationResponse"
+          },
+          "slots_required": {
+            "title": "Slots Required",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "origin",
+          "arrival_min",
+          "duration_min",
+          "deadline_min",
+          "energy_it_kwh",
+          "slots_required",
+          "max_network_latency_ms",
+          "eligible_facility_ids",
+          "data_provenance"
+        ],
+        "title": "JobResponse",
+        "type": "object"
+      },
+      "LocationResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "latitude": {
+            "title": "Latitude",
+            "type": "number"
+          },
+          "longitude": {
+            "title": "Longitude",
+            "type": "number"
+          }
+        },
+        "required": [
+          "latitude",
+          "longitude"
+        ],
+        "title": "LocationResponse",
+        "type": "object"
+      },
+      "MatchedTotalsResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "baseline": {
+            "$ref": "#/components/schemas/ResourcesResponse"
+          },
+          "candidate": {
+            "$ref": "#/components/schemas/ResourcesResponse"
+          }
+        },
+        "required": [
+          "baseline",
+          "candidate"
+        ],
+        "title": "MatchedTotalsResponse",
+        "type": "object"
+      },
+      "MetadataResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "algorithms": {
+            "items": {
+              "$ref": "#/components/schemas/AlgorithmInfo"
+            },
+            "title": "Algorithms",
+            "type": "array"
+          },
+          "default_normalized_weights": {
+            "maxItems": 4,
+            "minItems": 4,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Default Normalized Weights",
+            "type": "array"
+          },
+          "default_objective_weights": {
+            "$ref": "#/components/schemas/WeightRequest"
+          },
+          "defaults": {
+            "$ref": "#/components/schemas/CompareRequest"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/InputRanges"
+          },
+          "model_boundary": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Model Boundary",
+            "type": "array"
+          },
+          "model_version": {
+            "const": "v1",
+            "default": "v1",
+            "title": "Model Version",
+            "type": "string"
+          },
+          "objective_order": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Objective Order",
+            "type": "array"
+          },
+          "policy_version": {
+            "default": "online-greedy-v1",
+            "title": "Policy Version",
+            "type": "string"
+          },
+          "scenario_version": {
+            "default": "synthetic-v1",
+            "title": "Scenario Version",
+            "type": "string"
+          },
+          "scenarios": {
+            "items": {
+              "$ref": "#/components/schemas/ScenarioInfo"
+            },
+            "title": "Scenarios",
+            "type": "array"
+          },
+          "schema_version": {
+            "const": "1.0",
+            "default": "1.0",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "source_disclaimer": {
+            "title": "Source Disclaimer",
+            "type": "string"
+          },
+          "synthetic": {
+            "const": true,
+            "default": true,
+            "title": "Synthetic",
+            "type": "boolean"
+          },
+          "units": {
+            "$ref": "#/components/schemas/Units"
+          }
+        },
+        "required": [
+          "source_disclaimer",
+          "scenarios",
+          "algorithms",
+          "objective_order",
+          "default_objective_weights",
+          "default_normalized_weights",
+          "limits",
+          "defaults",
+          "model_boundary"
+        ],
+        "title": "MetadataResponse",
+        "type": "object"
+      },
+      "OutcomeResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "completion_min": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completion Min"
+          },
+          "facility_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Facility Id"
+          },
+          "job_id": {
+            "title": "Job Id",
+            "type": "string"
+          },
+          "latency_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latency Ms"
+          },
+          "rejection_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rejection Reason"
+          },
+          "resources": {
+            "$ref": "#/components/schemas/ResourcesResponse"
+          },
+          "status": {
+            "enum": [
+              "accepted",
+              "rejected"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "job_id",
+          "status",
+          "facility_id",
+          "latency_ms",
+          "completion_min",
+          "resources",
+          "rejection_reason"
+        ],
+        "title": "OutcomeResponse",
+        "type": "object"
+      },
+      "PolicyResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "algorithm": {
+            "enum": [
+              "local_first",
+              "water_aware",
+              "multi_objective"
+            ],
+            "title": "Algorithm",
+            "type": "string"
+          },
+          "by_facility": {
+            "items": {
+              "$ref": "#/components/schemas/FacilityTotalsResponse"
+            },
+            "title": "By Facility",
+            "type": "array"
+          },
+          "decisions": {
+            "items": {
+              "$ref": "#/components/schemas/DecisionResponse"
+            },
+            "title": "Decisions",
+            "type": "array"
+          },
+          "decisions_available": {
+            "title": "Decisions Available",
+            "type": "integer"
+          },
+          "decisions_returned": {
+            "title": "Decisions Returned",
+            "type": "integer"
+          },
+          "decisions_truncated": {
+            "title": "Decisions Truncated",
+            "type": "boolean"
+          },
+          "normalized_weights": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Normalized Weights"
+          },
+          "outcomes": {
+            "items": {
+              "$ref": "#/components/schemas/OutcomeResponse"
+            },
+            "title": "Outcomes",
+            "type": "array"
+          },
+          "policy_version": {
+            "title": "Policy Version",
+            "type": "string"
+          },
+          "scenario_hash": {
+            "title": "Scenario Hash",
+            "type": "string"
+          },
+          "scenario_version": {
+            "title": "Scenario Version",
+            "type": "string"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/SummaryResponse"
+          }
+        },
+        "required": [
+          "algorithm",
+          "scenario_hash",
+          "scenario_version",
+          "policy_version",
+          "normalized_weights",
+          "summary",
+          "by_facility",
+          "outcomes",
+          "decisions",
+          "decisions_available",
+          "decisions_returned",
+          "decisions_truncated"
+        ],
+        "title": "PolicyResponse",
+        "type": "object"
+      },
+      "ResourcesResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "carbon_kg_co2e": {
+            "minimum": 0.0,
+            "title": "Carbon Kg Co2E",
+            "type": "number"
+          },
+          "direct_water_l": {
+            "minimum": 0.0,
+            "title": "Direct Water L",
+            "type": "number"
+          },
+          "electricity_cost_usd": {
+            "minimum": 0.0,
+            "title": "Electricity Cost Usd",
+            "type": "number"
+          },
+          "facility_energy_kwh": {
+            "minimum": 0.0,
+            "title": "Facility Energy Kwh",
+            "type": "number"
+          },
+          "indirect_water_l": {
+            "minimum": 0.0,
+            "title": "Indirect Water L",
+            "type": "number"
+          },
+          "it_energy_kwh": {
+            "minimum": 0.0,
+            "title": "It Energy Kwh",
+            "type": "number"
+          },
+          "total_water_l": {
+            "minimum": 0.0,
+            "title": "Total Water L",
+            "type": "number"
+          }
+        },
+        "required": [
+          "it_energy_kwh",
+          "facility_energy_kwh",
+          "direct_water_l",
+          "indirect_water_l",
+          "total_water_l",
+          "carbon_kg_co2e",
+          "electricity_cost_usd"
+        ],
+        "title": "ResourcesResponse",
+        "type": "object"
+      },
+      "ScenarioInfo": {
+        "additionalProperties": false,
+        "properties": {
+          "assumption": {
+            "title": "Assumption",
+            "type": "string"
+          },
+          "id": {
+            "enum": [
+              "typical",
+              "heatwave",
+              "scarcity",
+              "capacity"
+            ],
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "assumption"
+        ],
+        "title": "ScenarioInfo",
+        "type": "object"
+      },
+      "SummaryResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "acceptance_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acceptance Rate"
+          },
+          "deadline_compliance_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deadline Compliance Rate"
+          },
+          "deadline_compliant_jobs": {
+            "title": "Deadline Compliant Jobs",
+            "type": "integer"
+          },
+          "deadline_missed_jobs": {
+            "title": "Deadline Missed Jobs",
+            "type": "integer"
+          },
+          "deadline_service_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deadline Service Rate"
+          },
+          "it_energy_served_kwh": {
+            "minimum": 0.0,
+            "title": "It Energy Served Kwh",
+            "type": "number"
+          },
+          "jobs_accepted": {
+            "title": "Jobs Accepted",
+            "type": "integer"
+          },
+          "jobs_completed": {
+            "title": "Jobs Completed",
+            "type": "integer"
+          },
+          "jobs_generated": {
+            "title": "Jobs Generated",
+            "type": "integer"
+          },
+          "jobs_rejected": {
+            "title": "Jobs Rejected",
+            "type": "integer"
+          },
+          "max_latency_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Latency Ms"
+          },
+          "mean_latency_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mean Latency Ms"
+          },
+          "p95_latency_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P95 Latency Ms"
+          },
+          "resources": {
+            "$ref": "#/components/schemas/ResourcesResponse"
+          },
+          "water_per_it_kwh": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Water Per It Kwh"
+          }
+        },
+        "required": [
+          "jobs_generated",
+          "jobs_accepted",
+          "jobs_rejected",
+          "jobs_completed",
+          "it_energy_served_kwh",
+          "acceptance_rate",
+          "deadline_compliant_jobs",
+          "deadline_missed_jobs",
+          "deadline_compliance_rate",
+          "deadline_service_rate",
+          "resources",
+          "water_per_it_kwh",
+          "mean_latency_ms",
+          "p95_latency_ms",
+          "max_latency_ms"
+        ],
+        "title": "SummaryResponse",
+        "type": "object"
+      },
+      "TimingResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "elapsed_ms": {
+            "minimum": 0.0,
+            "title": "Elapsed Ms",
+            "type": "number"
+          }
+        },
+        "required": [
+          "elapsed_ms"
+        ],
+        "title": "TimingResponse",
+        "type": "object"
+      },
+      "Units": {
+        "additionalProperties": false,
+        "properties": {
+          "carbon": {
+            "const": "kgCO2e",
+            "default": "kgCO2e",
+            "title": "Carbon",
+            "type": "string"
+          },
+          "cost": {
+            "const": "USD",
+            "default": "USD",
+            "title": "Cost",
+            "type": "string"
+          },
+          "direct_water": {
+            "const": "L",
+            "default": "L",
+            "title": "Direct Water",
+            "type": "string"
+          },
+          "facility_energy": {
+            "const": "kWh",
+            "default": "kWh",
+            "title": "Facility Energy",
+            "type": "string"
+          },
+          "indirect_water": {
+            "const": "L",
+            "default": "L",
+            "title": "Indirect Water",
+            "type": "string"
+          },
+          "it_energy": {
+            "const": "kWh",
+            "default": "kWh",
+            "title": "It Energy",
+            "type": "string"
+          },
+          "latency": {
+            "const": "ms",
+            "default": "ms",
+            "title": "Latency",
+            "type": "string"
+          },
+          "multi_objective_score": {
+            "const": "dimensionless",
+            "default": "dimensionless",
+            "title": "Multi Objective Score",
+            "type": "string"
+          },
+          "timeline": {
+            "const": "min",
+            "default": "min",
+            "title": "Timeline",
+            "type": "string"
+          },
+          "total_water": {
+            "const": "L",
+            "default": "L",
+            "title": "Total Water",
+            "type": "string"
+          }
+        },
+        "title": "Units",
+        "type": "object"
+      },
+      "WeightRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "carbon": {
+            "default": 1.0,
+            "minimum": 0.0,
+            "title": "Carbon",
+            "type": "number"
+          },
+          "cost": {
+            "default": 1.0,
+            "minimum": 0.0,
+            "title": "Cost",
+            "type": "number"
+          },
+          "latency": {
+            "default": 1.0,
+            "minimum": 0.0,
+            "title": "Latency",
+            "type": "number"
+          },
+          "water": {
+            "default": 1.0,
+            "minimum": 0.0,
+            "title": "Water",
+            "type": "number"
+          }
+        },
+        "title": "WeightRequest",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "title": "AquaCompute",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/compare": {
+      "post": {
+        "operationId": "compare_api_compare_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompareRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompareResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "408": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Request Timeout"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Compare"
+      }
+    },
+    "/api/health": {
+      "get": {
+        "description": "Cheap process health, without running a simulation.",
+        "operationId": "health_api_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health"
+      }
+    },
+    "/api/metadata": {
+      "get": {
+        "operationId": "metadata_api_metadata_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetadataResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Metadata"
+      }
+    }
+  }
+}
