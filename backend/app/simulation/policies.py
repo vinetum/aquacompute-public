@@ -1,6 +1,7 @@
 """Deterministic online greedy policies. No policy sees future arrivals."""
 
 import math
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Literal
 
@@ -97,7 +98,11 @@ def _objectives(row: CandidateScore) -> tuple[float, ...]:
 
 
 def run_policy(
-    scenario: Scenario, policy: PolicyName, weights: ObjectiveWeights | None = None
+    scenario: Scenario,
+    policy: PolicyName,
+    weights: ObjectiveWeights | None = None,
+    *,
+    checkpoint: Callable[[], None] | None = None,
 ) -> PolicyRun:
     if policy not in POLICIES:
         raise ValueError("Unknown scheduling policy")
@@ -114,6 +119,8 @@ def run_policy(
     sites = {site.id: site for site in scenario.facilities}
     decisions = []
     while (job := engine.next_job) is not None:
+        if checkpoint is not None:
+            checkpoint()
         candidates = engine.evaluate_next()
         predictions = tuple(
             CandidateScore(
@@ -178,6 +185,8 @@ def run_policy(
         else:
             explanation = "No feasible facility; rejected without queue or resource consumption. Candidate failures are recorded."
         decisions.append(Decision(job.id, chosen, tuple(scored), explanation))
+    if checkpoint is not None:
+        checkpoint()
     outcomes = engine.finish()
     completed = sum(engine.job_status(row.job.id) == "completed" for row in outcomes)
     compliant = sum(
@@ -185,6 +194,8 @@ def run_policy(
         for row in outcomes
     )
     totals = aggregate_outcomes(outcomes, scenario)
+    if checkpoint is not None:
+        checkpoint()
     if completed != totals.jobs_accepted or compliant != completed:
         raise ValueError(
             "A finished policy run must complete every admitted job within its deadline"

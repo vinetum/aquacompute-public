@@ -1,10 +1,6 @@
-export interface HealthResponse {
-  status: 'ok';
-  service: 'aquacompute';
-  model_version: 'not_implemented';
-  stage: 'foundation';
-  simulation_available: false;
-}
+import type { components } from './schema';
+
+export type HealthResponse = components['schemas']['HealthResponse'];
 
 export async function getHealth(signal: AbortSignal): Promise<HealthResponse> {
   const response = await fetch('/api/health', { signal, headers: { Accept: 'application/json' } });
@@ -14,9 +10,9 @@ export async function getHealth(signal: AbortSignal): Promise<HealthResponse> {
     typeof body !== 'object' || body === null ||
     !('status' in body) || body.status !== 'ok' ||
     !('service' in body) || body.service !== 'aquacompute' ||
-    !('stage' in body) || body.stage !== 'foundation' ||
-    !('model_version' in body) || body.model_version !== 'not_implemented' ||
-    !('simulation_available' in body) || body.simulation_available !== false
+    !('stage' in body) || body.stage !== 'api' ||
+    !('model_version' in body) || body.model_version !== 'v1' ||
+    !('simulation_available' in body) || body.simulation_available !== true
   ) throw new Error('The backend returned an unexpected health response.');
   return body as HealthResponse;
 }

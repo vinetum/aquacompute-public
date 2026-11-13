@@ -20,8 +20,8 @@ def get(path):
 headers, raw = get("/api/health")
 health = json.loads(raw)
 assert health["status"] == "ok"
-assert health["simulation_available"] is False
-assert health["model_version"] == "not_implemented"
+assert health["simulation_available"] is True
+assert health["model_version"] == "v1"
 headers, html = get("/")
 assert "text/html" in headers["Content-Type"]
 assert '<div id="root">' in html
