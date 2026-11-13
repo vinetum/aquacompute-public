@@ -1,13 +1,15 @@
 # AquaCompute
 
-## Current implementation: Stage 02 scientific core
+## Current implementation: Stage 03 scheduling library
 
 FastAPI serves a React/TypeScript shell and `GET /api/health` on one origin.
 The shell checks the real backend connection and explicitly says **Not yet simulated**.
 The Python library now has immutable synthetic workloads/facilities, a
 policy-neutral capacity/feasibility engine and direct/indirect water, energy,
-carbon and modeled cost accounting. Scheduling policies, the comparison API,
-charts and exports are not implemented yet. The web health/shell contract still
+carbon and modeled cost accounting. It also implements local-first, water-aware
+and a user-requested normalized multi-objective greedy policy with independent
+capacity state and controlled comparisons. The comparison API, charts and exports
+are not implemented yet. The web health/shell contract still
 reports the foundation comparison service as unavailable; it is not a discovery
 endpoint for this new internal library. There is no deployed demo URL.
 
@@ -16,8 +18,18 @@ for exact distributions, four preset transformations, units and limitations.
 `generate_scenario()` uses a local seeded RNG and creates a frozen, versioned
 input snapshot. `CapacityEngine.evaluate_next()` reports feasibility; a caller
 must supply a site to `decide()`—no scheduler is selected automatically in this
-stage. `finish()` drains completion events, and `aggregate_outcomes()` validates
-complete job/site resource totals. `make test` exercises the model and foundation.
+engine. Stage 03 `run_policy()` supplies that choice. `finish()` drains completion
+events, and `aggregate_outcomes()` validates complete job/site resource totals.
+`make test` exercises the model and foundation.
+
+`app.simulation.compare.run_comparison()` generates one immutable scenario and
+runs all three heuristics. Reports include resources, latency, completed jobs,
+deadline compliance/service rates, decision traces and comparisons to local-first.
+Normalized multi-objective weights default equally across water, carbon, cost
+and latency; [MODEL_SPEC section 10](docs/MODEL_SPEC.md#10-stage-03-policies-and-fair-comparison-online-greedy-v1)
+defines scaling and caveats. Overall water-change values are suppressed when
+completed job IDs differ; matched changes cover shared jobs only. Greedy policies
+can use more water. No global optimality or real-world savings are claimed.
 
 The project now lives directly at repository root. Specifications, prompts and
 Stage 00 planning were retained; the original one-line root README is preserved

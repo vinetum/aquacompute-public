@@ -48,3 +48,19 @@ Codex should append materially significant deviations with date, alternative and
   undefined ratios/empty latency as None; nearest-rank p95. Full-run resources
   are booked at admission, with idle/network/embodied impacts excluded. Reject
   arithmetic overflow before reserving capacity instead of outputting infinity.
+
+## Stage 03 additions — 2026-11-12
+
+- ADR-016: Implement a third normalized multi-objective greedy policy now, as
+  explicitly requested by the user. This overrides earlier deferral of that
+  backend policy; it does not authorize Pareto research, API or UI functionality.
+- ADR-017: Per-arrival min/max normalization over feasible candidates only;
+  water/carbon/cost/latency weights default equally and normalize to sum one.
+  Constant ranges contribute zero. Subjective, set-dependent scores are
+  dimensionless and not comparable across arrivals; no global optimality claim.
+  Existing scientific accounting and hard feasibility rules are reused unchanged.
+- ADR-018: Separate engines on one immutable snapshot, complete decision traces,
+  conditional deadline compliance plus generated-work deadline service rate.
+  Overall water-change values require exact completed-ID parity. Intersection
+  metrics are explicitly conditional; undefined percentages stay null with
+  warnings. Policy/config identity is versioned separately from fixture identity.

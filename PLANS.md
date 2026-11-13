@@ -7,7 +7,7 @@ The user manually invokes the prompts in `prompts/` in numeric order; these file
 - **00 Discovery:** inspect repository, map requirements to modules and tests; detect contradictions; create implementation plan and risk register in `harness/STATUS.md`.
 - **01 Foundation:** Python/TypeScript buildable scaffolding and local commands; pass dependency/hello-world build checks.
 - **02 Model:** dataclasses/Pydantic models, seed generation, time-slot capacity, facility conditions, equations; pass invariant tests.
-- **03 Policies:** parity-controlled locality-first and water-aware scheduling; pass deterministic and matched-set comparison tests.
+- **03 Policies:** parity-controlled locality-first, water-aware and user-authorized normalized multi-objective greedy scheduling; pass deterministic, adversarial and matched-set comparison tests. No API/UI implementation in this stage.
 - **04 API:** validated versioned API with error semantics; pass FastAPI integration tests.
 - **05 UI:** functional dashboard consuming API; pass TS build and interface checks.
 - **06 Integration:** real end-to-end scenario, exports, methodology, README; pass smoke test.
