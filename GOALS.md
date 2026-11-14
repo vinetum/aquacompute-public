@@ -11,7 +11,8 @@ A stranger can visit a public AquaCompute URL, understand the simulated environm
 - Baseline locality-first vs water-aware (operational direct + indirect) scheduling using **the same workload**.
 - Stage 03 user-authorized extension: also implement a normalized water/carbon/
   cost/latency greedy policy in the backend library, using the same inputs and
-  fairness safeguards. Equal normalized weights are illustrative, not optimal.
+  fairness safeguards. Equal normalized weights are illustrative, not optimal. The Stage 05 user
+  request also exposes that existing policy through optional dashboard controls.
 - Honest accounting for IT energy, PUE-based facility energy, site WUE water, indirect grid-water consumption, carbon, optional estimated energy cost, throughput and latency.
 - React/TypeScript UI with scenario presets, sliders, facility list/map-style schematic, chart comparisons, job-level explanations, synthetic labeling, downloads and readable methodology.
 - Responsive, accessible, clean dark dashboard with useful loading/error/empty states.

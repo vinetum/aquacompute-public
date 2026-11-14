@@ -1,18 +1,20 @@
 # AquaCompute
 
-## Current implementation: Stage 04 backend API
+## Current implementation: Stage 05 frontend dashboard
 
-FastAPI serves a React/TypeScript shell and `GET /api/health` on one origin.
-The shell checks the real backend connection and explicitly says **Not yet simulated**.
-The Python library now has immutable synthetic workloads/facilities, a
-policy-neutral capacity/feasibility engine and direct/indirect water, energy,
-carbon and modeled cost accounting. It also implements local-first, water-aware
-and a user-requested normalized multi-objective greedy policy with independent
-capacity state and controlled comparisons. FastAPI now exposes validated
-metadata and comparison endpoints with complete bounded outcomes and sampled
-traces. Charts/dashboard controls and export buttons are not implemented yet.
-The existing shell health indicator reports API readiness; no Stage 05 dashboard
-was added. There is no deployed demo URL.
+AquaCompute is a working local React/TypeScript dashboard over the Stage 04
+FastAPI API. Configure a synthetic scenario, seed and workload; compare the
+required local-first and water-aware policies, optionally adding a weighted
+multi-objective heuristic. Inspect actual water/resource/service metrics,
+fictional facilities and per-job feasibility traces, then download the displayed
+run as JSON or CSV. No simulation runs automatically and no pre-run numbers are
+invented. The model, scheduling behavior and API contract are unchanged.
+
+All results are illustrative synthetic operational estimates. Exact completed-job
+ID parity gates overall water changes; conditional matched-job comparisons are
+qualified, and negative/zero results remain honest. This is not evidence of real
+facility savings or a global optimum. Stage 06 integration review and later
+release/deployment audits have not been invoked. There is no deployed demo URL.
 
 See [docs/MODEL_SPEC.md](docs/MODEL_SPEC.md#9-stage-02-implemented-synthetic-assumptions-synthetic-v1)
 for exact distributions, four preset transformations, units and limitations.
@@ -52,7 +54,7 @@ See [docs/API_SPEC.md](docs/API_SPEC.md) for the authoritative contract,
 [OpenAPI snapshot](docs/openapi.json) and [actual local response example](docs/examples/compare-response.json).
 Both required policies must remain selected. Invalid inputs return safe 4xx;
 valid but infeasible jobs are reported as rejected within HTTP 200 results.
-Complete job inputs/outcomes support later client exports; trace previews are
+Complete job inputs/outcomes support the client downloads; trace previews are
 limited and marked. Scientific results replay identically; timing is observational.
 
 One comparison per process, no waiting queue (429/Retry-After when busy), 16 KiB
@@ -66,8 +68,9 @@ request clients cannot change them. No database or persistent experiment storage
 `make api-contract` regenerates docs/openapi.json and the checked-in
 frontend/src/api/schema.d.ts using pinned openapi-typescript 7.13.0. This developer
 command needs npm registry access; running the app does not. Check drift with
-`.venv/bin/python scripts/export_openapi.py --check`. The existing health client
-uses generated types; comparison UI implementation remains Stage 05.
+`.venv/bin/python scripts/export_openapi.py --check`. The frontend aliases these generated types and validates responses against the
+same OpenAPI snapshot using Ajv. No parallel wire schemas or frontend scientific
+calculations are used.
 
 The project now lives directly at repository root. Specifications, prompts and
 Stage 00 planning were retained; the original one-line root README is preserved
@@ -94,10 +97,12 @@ run `npm --prefix frontend ci`, then run
 `cd backend && ../.venv/bin/python -m uvicorn app.main:app --reload --port 8000`
 and `npm --prefix frontend run dev` in separate terminals.
 
-### Verify and run the production foundation locally
+### Verify and run the production app locally
 
 ```bash
 make test
+npm --prefix frontend run lint
+npm --prefix frontend test
 make typecheck
 make build
 make serve
@@ -122,6 +127,41 @@ If a managed development proxy requires an extra certificate, use
 `docker build --secret id=proxy_ca,src=/path/to/combined-ca-bundle -t aquacompute:local .`.
 The certificate is mounted only during dependency installation, never copied
 into the image. Normal builds and Render require no session-specific secret.
+
+### Dashboard behavior and browser checks
+
+The dashboard gets presets, defaults and limits from `/api/metadata`; the baseline
+and water-aware pair stays selected as required by the API contract. Optional
+multi-objective weights are nonnegative, finite and not all zero. Changing
+settings does not relabel earlier results: their seed, preset, hashes and exact
+request remain visible. Run applies the new settings; Reset clears results and
+restores server defaults. Errors offer manual retry, including safe 422/429/503
+messages. Bootstrap and comparison waits are bounded at 20/30 seconds; aborting a
+request does not guarantee immediate server cancellation.
+
+JSON retains the full API response and precision. CSV contains one complete job
+outcome row per policy with unit-named fields, request parameters, input identity,
+facility assumptions, provenance, comparison basis and preview counts. Neither
+export regenerates a run. See [docs/UX_SPEC.md](docs/UX_SPEC.md#stage-05-implemented-dashboard)
+for presentation, scientific interpretation and export limitations.
+
+After `make setup` and `make build`, install a Playwright browser once with
+`cd frontend && npx playwright install chromium`, then run from the root:
+
+```bash
+npm --prefix frontend run test:browser
+```
+
+The runner starts the actual production-mode FastAPI/static application on
+127.0.0.1:10005. An already-installed compatible Chromium can be selected with
+`PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium`. Checks cover actual API-driven
+results, KPI/accounting trace, decisions, JSON/CSV, responsive layouts, keyboard
+operation, reduced motion, error recovery and axe checks of initial/result
+states. This is Stage 05 smoke coverage, not the complete Stage 06/07 integration
+or accessibility audit. Browser traces/screenshots are ignored local artifacts.
+Test-only adversarial responses can be recaptured with
+`.venv/bin/python scripts/generate_ui_fixtures.py`; they use the real Python
+engine and are never bundled as dashboard results.
 
 ### Configuration and dependency updates
 

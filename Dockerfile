@@ -3,12 +3,16 @@
 # without embedding session certificates in the image or requiring them on Render.
 FROM node:22-alpine AS frontend-build
 WORKDIR /build/frontend
-COPY frontend/package.json frontend/package-lock.json ./
+COPY frontend/ ./
+# The frontend validates wire payloads against the generated API contract.
+# The saved API example is imported only by tests checked during TypeScript build.
+COPY docs/openapi.json /build/docs/openapi.json
+COPY docs/examples/compare-response.json /build/docs/examples/compare-response.json
+# Install after the source copies to avoid duplicating a large node_modules
+# tree across COPY layers on storage-constrained VFS builders.
 RUN --mount=type=secret,id=proxy_ca \
     if [ -f /run/secrets/proxy_ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/proxy_ca; fi; \
-    npm ci --include=dev
-COPY frontend/ ./
-RUN npm run build
+    npm ci --include=dev && npm run build
 
 FROM python:3.12-slim AS runtime
 ENV PYTHONDONTWRITEBYTECODE=1 \

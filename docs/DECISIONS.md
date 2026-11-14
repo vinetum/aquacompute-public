@@ -86,3 +86,22 @@ Codex should append materially significant deviations with date, alternative and
   TypeScript declarations. Update only the existing health client/message for
   the v1 health contract; no dashboard controls. Save a real local API example,
   not illustrative numerical response placeholders. Revalidate in Stage 07/09.
+
+## Stage 05 additions — 2026-11-13
+
+- ADR-023: Preserve the mandatory comparison pair, exposing only the existing
+  optional multi-objective policy/weights. The user's Stage 05 request extends
+  earlier backend-only UI deferral; no standalone scheduler route is invented.
+- ADR-024: Alias generated TypeScript declarations and use the same OpenAPI
+  schema for Ajv response checks. Fail closed on incomplete outcomes, false
+  completed-ID parity or inconsistent policy/shared-ID identity. Backend results
+  remain the sole source of scientific quantities and comparison percentages.
+- ADR-025: Separate draft inputs, in-flight request, last successful run and
+  failed-request retry state. Preserve result labels/provenance/downloads through
+  edits and errors; no automatic rerun, fake progress, or persisted experiment.
+- ADR-026: Lightweight HTML/CSS bars with table alternatives, conceptual facility
+  nodes and paginated complete outcomes avoid a map/chart runtime dependency.
+  First-N candidate traces remain explicitly bounded. JSON is the full archive;
+  CSV is a precise flat outcome export with provenance and conditional basis.
+  Neutral visual treatment for zero/negative/undefined changes prevents policy
+  identity colors from implying a favorable outcome.

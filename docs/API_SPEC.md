@@ -203,3 +203,21 @@ declarations. Stage 02/03 scientific tests are retained unchanged.
 - Response totals reconcile with detailed assignments and matched-work metrics.
 - Invalid inputs are rejected before expensive simulation.
 - OpenAPI schema remains consistent with generated TypeScript interfaces or explicit hand-maintained matching tests.
+
+## Stage 05 consumer (contract unchanged)
+
+The dashboard calls health/metadata before enabling controls and sends a single
+compare request for all selected policies. Required policies cannot be deselected;
+optional multi-objective weights follow the documented request fields. The
+browser uses generated aliases and validates incoming JSON against this same
+OpenAPI snapshot. No scientific formula or percentage is calculated in the UI.
+State is run-specific: exports and provenance refer to the last successful
+response, while edited settings are clearly marked pending a new run.
+
+Job outcomes are complete; only decision traces are previewed. The inspector
+explicitly states when a selected job has no detailed candidate trace. JSON
+preserves every response field; CSV uses one row/job/policy and unit-suffixed
+columns, unrounded resource values, raw request/normalized weights, chosen
+facility assumptions, provenance and parity basis. CSV is a flat outcome view,
+not a replacement for the full JSON assumptions/candidate records. No additional
+API endpoint or backend schema change is made by Stage 05.
