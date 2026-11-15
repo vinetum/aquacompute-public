@@ -63,6 +63,33 @@ for (const viewport of [
         number(data.multi_objective!.summary.resources.total_water_l) + "L",
       );
       await expect(page.getByText(/Settings have changed/)).toHaveCount(0);
+      const metrics = page.getByRole("region", {
+        name: "Policy metric comparison",
+        exact: true,
+      });
+      if (viewport.width <= 650) {
+        await expect(metrics).toHaveAttribute("aria-describedby", /.+/);
+        const hint = metrics.locator("..").locator(".table-scroll-hint");
+        await expect(hint).toContainText("swipe or scroll horizontally");
+        expect(
+          await page
+            .locator(".water-card .field-note")
+            .first()
+            .evaluate((el) => parseFloat(getComputedStyle(el).fontSize)),
+        ).toBeGreaterThanOrEqual(13);
+        expect(
+          await page
+            .locator(".run-caption .tag")
+            .evaluate((el) => parseFloat(getComputedStyle(el).fontSize)),
+        ).toBeGreaterThanOrEqual(12);
+        await metrics.focus();
+        await page.keyboard.press("ArrowRight");
+        await expect
+          .poll(() => metrics.evaluate((el) => el.scrollLeft))
+          .toBeGreaterThan(0);
+      } else if (viewport.width === 1440) {
+        await expect(metrics).not.toHaveAttribute("aria-describedby");
+      }
       if (!data.comparison.service_parity)
         await expect(
           page
@@ -182,4 +209,54 @@ test("failure recovery, reduced motion and complete CSV download", async ({
   );
   expect(csv).toContain(data.scenario_hash);
   expect(csv).toContain("synthetic_illustrative");
+});
+
+test("real unequal-workload caveats stay readable and raw identifiers remain in technical details", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await expect(page.getByLabel("Synthetic preset")).toBeVisible();
+  const responsePromise = page.waitForResponse((response) =>
+    response.url().endsWith("/api/compare"),
+  );
+  await page
+    .getByRole("button", { name: "Run comparison", exact: true })
+    .click();
+  const data = (await (await responsePromise).json()) as CompareResponse;
+  expect(data.comparison.service_parity).toBe(false);
+  const panel = page.locator(".interpretation").first();
+  await expect(panel.locator(".interpretation-summary")).toContainText(
+    "different job sets",
+  );
+  await expect(panel.locator(".interpretation-summary")).toContainText(
+    String(data.comparison.baseline_jobs_completed),
+  );
+  await expect(panel.locator(".interpretation-summary")).toContainText(
+    String(data.comparison.candidate_jobs_completed),
+  );
+  await expect(
+    panel.getByText(
+      /their total water use is not an equal-workload comparison/,
+    ),
+  ).toBeVisible();
+  for (const warning of data.comparison.warnings)
+    await expect(panel.getByText(warning, { exact: true })).not.toBeVisible();
+  await panel
+    .getByText("Technical warning identifiers", { exact: true })
+    .click();
+  for (const warning of data.comparison.warnings)
+    await expect(panel.getByText(warning, { exact: true })).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  const audit = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+    .analyze();
+  expect(audit.violations).toEqual([]);
+  await panel
+    .getByText("Technical warning identifiers", { exact: true })
+    .click();
 });

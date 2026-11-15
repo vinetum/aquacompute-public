@@ -1,3 +1,4 @@
+import TableScroll from "./TableScroll";
 import type { CompareResponse, Comparison as Pair, Policy } from "../api/types";
 import {
   integer,
@@ -8,9 +9,60 @@ import {
   rate,
 } from "../presentation";
 
+const WARNING_MESSAGES: Readonly<Record<string, string>> = {
+  different_completed_jobs_compare_with_care:
+    "The policies completed different job sets, so their total water use is not an equal-workload comparison.",
+  matched_subset_is_not_an_unbiased_full_service_counterfactual:
+    "Shared-job results describe only the jobs both policies completed. This selected subset may not represent the full workload.",
+  no_shared_completed_jobs:
+    "The policies have no completed jobs in common, so a shared-job comparison is unavailable.",
+  no_completed_jobs:
+    "Neither policy completed any jobs. Zero resource use does not demonstrate improved efficiency.",
+  baseline_water_zero_percentage_undefined:
+    "Baseline modeled water is zero, so a percentage change cannot be calculated.",
+  headline_percentage_outside_finite_range:
+    "The overall percentage change cannot be represented reliably and is not shown.",
+  matched_baseline_water_zero_percentage_undefined:
+    "Baseline modeled water for shared jobs is zero, so their percentage change cannot be calculated.",
+  matched_percentage_outside_finite_range:
+    "The shared-job percentage change cannot be represented reliably and is not shown.",
+};
+
+function comparisonSummary(pair: Pair): string {
+  const label = POLICY_LABELS[pair.candidate_policy];
+  if (!pair.service_parity) {
+    return (
+      "Baseline completed " +
+      integer(pair.baseline_jobs_completed) +
+      " jobs; " +
+      label +
+      " completed " +
+      integer(pair.candidate_jobs_completed) +
+      ". Because these are different job sets, lower total water alone does not establish an equal-workload improvement."
+    );
+  }
+  if (
+    pair.baseline_jobs_completed === 0 &&
+    pair.candidate_jobs_completed === 0
+  ) {
+    return "Neither policy completed a job. Zero modeled water here reflects no completed work, not improved efficiency.";
+  }
+  if (pair.water_difference_l === 0) {
+    return "The policies completed the same jobs and used the same modeled total water. This run shows no modeled water advantage.";
+  }
+  if (pair.water_difference_l !== null) {
+    return pair.water_difference_l < 0
+      ? label +
+          " used more modeled water while completing the same jobs as baseline. This run shows a water increase, not a saving."
+      : label +
+          " used less modeled water while completing the same jobs as baseline. This is an equal-workload comparison under synthetic assumptions, not measured real-world savings.";
+  }
+  return "The policies completed the same jobs, but an overall modeled water change is unavailable. Check the comparison notes below.";
+}
+
 function Interpretation({ pair }: { pair: Pair }) {
   const pct = pair.headline_total_water_change_pct;
-  let headline = "Overall water change unavailable";
+  let headline = "Water change percentage unavailable";
   if (!pair.service_parity)
     headline = "Different jobs completed — compare with care";
   else if (pct === 0) headline = "No modeled water difference";
@@ -42,11 +94,7 @@ function Interpretation({ pair }: { pair: Pair }) {
         </span>
       </div>
       <h3>{headline}</h3>
-      <p>
-        {pair.service_parity
-          ? "Strict service parity compares the exact completed-job sets, not just their counts."
-          : "Overall water savings are suppressed. Lower total water may reflect different work being served."}
-      </p>
+      <p className="interpretation-summary">{comparisonSummary(pair)}</p>
       {pair.service_parity && pair.water_difference_l !== null && (
         <p className="field-note">
           Baseline minus candidate: {number(pair.water_difference_l)} L.
@@ -77,11 +125,27 @@ function Interpretation({ pair }: { pair: Pair }) {
         </div>
       )}
       {pair.warnings.length > 0 && (
-        <ul className="warning-list">
-          {pair.warnings.map((warning, i) => (
-            <li key={i}>{warning}</li>
-          ))}
-        </ul>
+        <>
+          <ul className="warning-list">
+            {pair.warnings.map((warning, i) => (
+              <li key={i}>
+                {Object.hasOwn(WARNING_MESSAGES, warning)
+                  ? WARNING_MESSAGES[warning]
+                  : "An additional comparison caveat applies. Open the technical details for its identifier."}
+              </li>
+            ))}
+          </ul>
+          <details className="comparison-technical">
+            <summary>Technical warning identifiers</summary>
+            <ul>
+              {pair.warnings.map((warning, i) => (
+                <li key={i}>
+                  <code>{warning}</code>
+                </li>
+              ))}
+            </ul>
+          </details>
+        </>
       )}
     </div>
   );
@@ -222,12 +286,7 @@ export default function Comparison({ result }: { result: CompareResponse }) {
           conditional deadline rate does not mean every generated job was
           served.
         </p>
-        <div
-          className="table-scroll"
-          role="region"
-          aria-label="Policy metric comparison"
-          tabIndex={0}
-        >
+        <TableScroll label="Policy metric comparison">
           <table>
             <caption className="sr-only">
               Resource use and service quality, by policy
@@ -253,7 +312,7 @@ export default function Comparison({ result }: { result: CompareResponse }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </TableScroll>
         {result.multi_objective && (
           <p className="field-note">
             Server-normalized water / carbon / cost / latency weights:{" "}

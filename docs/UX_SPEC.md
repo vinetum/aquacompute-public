@@ -84,3 +84,19 @@ Layout stacks at narrow widths; wide data tables scroll inside named focusable
 regions. Native controls, labels, visible focus, skip link, text alternatives and
 reduced-motion CSS are included. Automated axe/browser checks are bounded evidence;
 manual screen-reader/cross-browser and full accessibility audits remain later work.
+
+### Stage 05 final UX refinement — 2026-11-15
+
+Comparison caveats use plain-language explanations, with original warning
+identifiers in collapsed technical details and the unchanged JSON export.
+An interpretation sentence distinguishes different completed-job sets, increased
+water, no change, no completed work and a valid equal-workload modeled decrease.
+It uses the API's flags/counts/change values; no percentage or scientific
+quantity is recalculated. Undefined percentage labels explicitly refer to the
+percentage, even when an absolute difference is available.
+
+Mobile secondary labels are 12–13 px where previously approximately 9–11 px.
+The existing layout/palette and metric formatting remain. Overflowing tables
+show a visible swipe/scroll/keyboard hint, associated with the named focusable
+scroll region; hints disappear when columns fit. Technical identifiers wrap
+when expanded. The mobile introductory sentence also retains its word spacing.

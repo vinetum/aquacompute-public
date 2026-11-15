@@ -289,7 +289,7 @@ describe("scientific presentation and inspection", () => {
   it("handles zero denominators and all-rejected empty service", () => {
     const { unmount } = render(<Comparison result={fixtures.zero} />);
     expect(
-      screen.getAllByText("Overall water change unavailable").length,
+      screen.getAllByText("Water change percentage unavailable").length,
     ).toBeGreaterThan(0);
     unmount();
     render(<Comparison result={fixtures.rejected} />);

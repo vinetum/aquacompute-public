@@ -192,9 +192,8 @@ export default function App() {
             </h1>
             <p className="intro">
               Explore water-aware scheduling in a synthetic data-center network.
-              <br className="desktop-break" />
-              Compare placement policies, examine service trade-offs, and trace
-              each decision.
+              <br className="desktop-break" /> Compare placement policies,
+              examine service trade-offs, and trace each decision.
             </p>
           </div>
           <div className="hero-note">

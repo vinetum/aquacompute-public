@@ -1873,3 +1873,69 @@ footer a {
 .interpretation.neutral p {
   color: #b8c7ca;
 }
+
+/* Presentation-only caveats and scroll affordances; scientific data is unchanged. */
+.comparison-technical {
+  margin-top: 14px;
+}
+.comparison-technical code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: 0.75rem;
+}
+.comparison-technical ul {
+  padding-left: 18px;
+}
+.table-container {
+  min-width: 0;
+}
+.table-scroll-hint {
+  margin: 14px 0 -7px;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+@media (max-width: 650px) {
+  .field-note,
+  .basic-grid .field-note,
+  .water-card > .field-note,
+  .interpretation .field-note,
+  .facility-detail > .field-note,
+  .policy-option small,
+  .config-foot,
+  .decision-explanation,
+  .warning-list {
+    font-size: 0.8125rem;
+  }
+  .tag,
+  .unit,
+  .mini-label,
+  .kpi-label,
+  .card-service,
+  .bar-legend,
+  .chart-row-label,
+  .chart-row-label strong,
+  .data-alternative summary,
+  .inline-legend,
+  .range-labels,
+  .basic-grid .range-labels,
+  .allocation-row > span,
+  .allocation-bar-row > span,
+  .facility-node small,
+  .definition-grid dt,
+  .definition-grid dd,
+  .facility-policy,
+  .facility-policy strong,
+  .job-table small,
+  .job-inputs dt,
+  .job-inputs dd,
+  .pagination,
+  .policy-switch button,
+  .decision-detail th small,
+  thead th,
+  tbody th,
+  td,
+  .job-table td strong {
+    font-size: 0.75rem;
+  }
+}

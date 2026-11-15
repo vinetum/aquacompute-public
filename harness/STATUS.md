@@ -2,7 +2,7 @@
 
 **Overall state:** DASHBOARD_VERIFIED_LOCALLY — integrated release/deployment gates remain open
 **Current phase:** 05 complete; 06 next, not invoked
-**Last actual verification:** 2026-11-13 (America/Chicago), 247 backend tests, 43 frontend tests, 5 production browser checks, lint/type/build, OpenAPI drift and final Docker UI/HTTP checks.
+**Last actual verification:** 2026-11-15 (America/Chicago), Stage 05 UX follow-up: 53 frontend tests, 6 production browser checks, lint/type/build and exact scientific replay; backend/API/export/dependency paths unchanged (prior 247-test evidence below).
 **Stage 00 gate:** PASS for orientation/planning only; no application readiness implied.
 **Stage 01 gate:** PASS for the web foundation; full simulator/release gates remain open.
 **Stage 02 gate:** PASS for immutable inputs, capacity/feasibility primitives and scientific accounting only.
@@ -195,7 +195,7 @@ host wake-up. Explain this in README; measure the actual service before speed cl
 | 02 | PASS (model core only) | 141 backend tests; input identity across Python hash seeds; arithmetic/interval oracles; 2,000-job cases; isolated core lint and unchanged frontend TS/build | Policies, fairness comparisons, simulation API/UI and actual Render behavior remain future/unverified |
 | 03 | PASS (library only) | 185 backend tests; independent score/interval oracles; counterexamples; canonical hash-seed reproducibility; backend lint, TS typecheck and frontend build | No HTTP/UI comparison or production-load/deployment verification |
 | 04 | PASS (API only) | 247 tests; strict schemas, replay and parity integration, stream/output limits, concurrency/cancellation/deadline checks, generated OpenAPI/TS, lint and frontend build | Dashboard verification recorded in Stage 05; actual Render behavior remains unverified |
-| 05 | PASS (dashboard only) | 43 frontend tests, 247 backend tests, 5 real API browser/axe checks, lint/type/build, final Docker/HTTP UI smoke | Stage 06 integration and full cross-browser/manual accessibility/production deployment audits remain open |
+| 05 | PASS (dashboard only) | UX follow-up: 53 frontend tests, 6 API browser/axe checks, lint/type/build; original 247 backend tests and Docker/HTTP smoke preserved below | Stage 06 integration and full cross-browser/manual accessibility/production deployment audits remain open |
 | 06 | NOT_STARTED | None | None |
 | 07 | NOT_STARTED | None | None |
 | 08 | NOT_STARTED | None | None |
@@ -214,6 +214,66 @@ host wake-up. Explain this in README; measure the actual service before speed cl
 - Render Free spins down and has limited compute; load testing must be bounded.
 
 ## Evidence log
+
+### Stage 05 final UX follow-up — 2026-11-15
+
+- User explicitly requests a minimal refinement on the existing Stage 05 branch
+  and PR #6; Stage 06 is not invoked. Verified PR #6 is open, targets main and
+  head matches clean local `089407b2ab2e8b191bb648f9ee9a13f446940549`.
+- Comparison.tsx translates all eight known backend warning IDs, with a safe
+  generic explanation for unfamiliar IDs. Exact original strings appear only
+  in collapsed technical details and the unchanged full JSON export. They wrap
+  when expanded. No API response object or scientific value is modified.
+- Added a concise interpretation based on the API's parity flag, counts and
+  signed water difference: unequal sets (including equal counts/different IDs),
+  higher water, zero difference, no completed work and valid equal-workload lower
+  modeled water. Synthetic/matched-subset caveats remain. Undefined headline
+  copy now explicitly refers to the percentage, not an unavailable absolute value.
+- TableScroll.tsx retains named keyboard-focusable scroll areas and shows a
+  visible, associated swipe/scroll/arrow-key hint only when columns overflow.
+  ResizeObserver handles responsive sizing and expanded chart tables; the
+  existing table data, scrolling and panel layouts stay intact.
+- Mobile secondary labels/help/table text raised from approximately 9–11 px to
+  12–13 px. Existing layout/palette and numeric formatter unchanged. Fixed the
+  missing space between the two introductory sentences on mobile. UX_SPEC records
+  these limited presentation changes; no new control, chart, endpoint or stage.
+- `npm --prefix frontend test`: **53 passed in 4 files, 7.15s**. Original cases
+  retained; undefined-percentage label assertion updated for the clearer copy.
+  Ten added cases cover scientific interpretations, hidden/revealed raw IDs,
+  unknown IDs (including object-prototype names), unchanged input/export data and
+  undefined zero-baseline percentages. Durations are test-run observations.
+- `npm --prefix frontend run lint`: exit 0, no diagnostics.
+  `npm --prefix frontend run typecheck`: exit 0.
+  `npm --prefix frontend run build`: exit 0, 118 modules; JS 428.97 kB
+  (125.52 kB gzip), CSS 25.81 kB (6.75 kB gzip), HTML 0.58 kB.
+- `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium npm --prefix frontend run test:browser`:
+  **6 passed in 32.6s**. All original desktop/tablet/mobile/reduced-motion/
+  failure/export checks retained. Added actual mobile-overflow hints, native
+  arrow-key horizontal scrolling, measured 12–13px secondary text, desktop
+  no-hint-when-fitting, and a real default 300-job unequal-service case with
+  raw-code disclosure. Tested 1440/834/390/320 px; zero page-width overflow and
+  no browser errors. Existing initial/result axe checks plus expanded technical
+  details scan detect zero violations in the tested WCAG tags.
+- `PORT=10008 make serve` launched the fresh production build for screenshots.
+  Actual Chromium captures saved outside the repository under
+  `/workspace/work/aquacompute-ux-refinement/`: desktop overview/comparison/charts/
+  facilities/decision and mobile overview/results/table. Default Typical/seed42/
+  300-job results exactly equal pre-refinement captures after removing timing;
+  both widths agree. Counts remain 284 vs 285, shared IDs 276, overall percentage
+  null. No new savings/benchmark claims. Images inspected, not mockups.
+- `git diff --check`: exit 0. Source audit preserves every prior file and verifies
+  all 58 backend/scientific/API/generated/export/formatting/dependency paths
+  byte-for-byte unchanged. No engine/scheduler/formula/schema/types/pins changed.
+  Backend suite and Docker were not rerun for this presentation-only follow-up;
+  previous Stage 05 results remain dated evidence, not a new container claim.
+- Initial frontend lint noted an unnecessary effect dependency; removed it
+  because the observer tracks the stable table DOM and resize events. Final
+  checks pass; no tests or existing lint rules weakened. Browser runner still
+  reports the inherited local NO_COLOR/FORCE_COLOR environment warning.
+- Gate: PASS for the requested Stage 05 UX refinement. Remaining limits unchanged:
+  synthetic assumptions, manual cross-browser/screen-reader audit and actual
+  Render/production behavior are not verified. Current phase remains 05 complete;
+  exact next stage is `prompts/06_INTEGRATION.md`, only on explicit invocation.
 
 ### Phase 05 — 2026-11-13: real frontend dashboard
 

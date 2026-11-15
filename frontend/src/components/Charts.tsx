@@ -1,3 +1,4 @@
+import TableScroll from "./TableScroll";
 import type { CompareResponse } from "../api/types";
 import { integer, number, policies, POLICY_LABELS } from "../presentation";
 
@@ -69,12 +70,7 @@ export default function Charts({ result }: { result: CompareResponse }) {
           </div>
           <details className="data-alternative">
             <summary>View water chart data</summary>
-            <div
-              className="table-scroll"
-              role="region"
-              aria-label="Water chart data"
-              tabIndex={0}
-            >
+            <TableScroll label="Water chart data">
               <table>
                 <caption className="sr-only">
                   Water consumption in liters
@@ -98,7 +94,7 @@ export default function Charts({ result }: { result: CompareResponse }) {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </TableScroll>
           </details>
         </section>
         <section
@@ -160,12 +156,7 @@ export default function Charts({ result }: { result: CompareResponse }) {
           </div>
           <details className="data-alternative">
             <summary>View workload chart data</summary>
-            <div
-              className="table-scroll"
-              role="region"
-              aria-label="Workload chart data"
-              tabIndex={0}
-            >
+            <TableScroll label="Workload chart data">
               <table>
                 <caption className="sr-only">
                   Completed and rejected jobs
@@ -187,7 +178,7 @@ export default function Charts({ result }: { result: CompareResponse }) {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </TableScroll>
           </details>
         </section>
       </div>
@@ -237,12 +228,7 @@ export default function Charts({ result }: { result: CompareResponse }) {
         </div>
         <details className="data-alternative">
           <summary>View facility allocation data</summary>
-          <div
-            className="table-scroll"
-            role="region"
-            aria-label="Facility allocation data"
-            tabIndex={0}
-          >
+          <TableScroll label="Facility allocation data">
             <table>
               <caption className="sr-only">
                 Completed jobs by fictional region
@@ -272,7 +258,7 @@ export default function Charts({ result }: { result: CompareResponse }) {
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableScroll>
         </details>
       </section>
     </>

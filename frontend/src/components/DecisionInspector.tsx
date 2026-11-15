@@ -1,3 +1,4 @@
+import TableScroll from "./TableScroll";
 import { useMemo, useState } from "react";
 import type { Algorithm, CompareResponse } from "../api/types";
 import {
@@ -94,12 +95,7 @@ export default function DecisionInspector({
         </p>
       ) : (
         <>
-          <div
-            className="table-scroll"
-            role="region"
-            aria-label="Job placements"
-            tabIndex={0}
-          >
+          <TableScroll label="Job placements">
             <table className="job-table">
               <caption className="sr-only">
                 Job placements and modeled water per policy
@@ -165,7 +161,7 @@ export default function DecisionInspector({
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableScroll>
           <div className="pagination">
             <span>
               {page * PAGE_SIZE + 1}–
@@ -254,12 +250,7 @@ export default function DecisionInspector({
           {decision ? (
             <>
               <p className="decision-explanation">{decision.explanation}</p>
-              <div
-                className="table-scroll"
-                role="region"
-                aria-label="Candidate feasibility and scores"
-                tabIndex={0}
-              >
+              <TableScroll label="Candidate feasibility and scores">
                 <table>
                   <caption className="sr-only">
                     Candidate facilities at this job's arrival under{" "}
@@ -316,7 +307,7 @@ export default function DecisionInspector({
                     ))}
                   </tbody>
                 </table>
-              </div>
+              </TableScroll>
               <p className="field-note">
                 Candidate water estimates are hypothetical. Only the selected
                 assignment contributes to totals. Feasible sites can differ
