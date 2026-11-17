@@ -29,3 +29,74 @@ Professional engineering product, not a generic AI landing-page template. Dark c
 ## Content quality
 
 Prefer "estimated operational water under this model" over "actual water used". Prefer "heuristic selected" over "AI predicted" because this v1 is a deterministic scheduler, not trained ML. No invented corporate branding, statistics, press mentions or source endorsements. Explain in plain English why water-efficient regions can be slower or constrained, with actual computed examples.
+
+## Stage 05 implemented dashboard
+
+The single dashboard uses charcoal surfaces, restrained teal, blue baseline and
+muted violet multi-objective identity. These policy colors stay consistent across
+cards, charts, tables and the inspector; they do not encode a guaranteed win.
+Positive comparable change uses restrained teal, zero/negative/undefined change
+uses neutral styling, and unequal completed ID sets use a caution panel.
+
+Controls load real metadata, including defaults and any lowered service cap.
+The API requires baseline + water-aware; those controls remain selected and
+locked. Multi-objective selection and four raw weight inputs implement the user's
+explicit Stage 05 extension of the earlier backend-only scope. Other optional
+sliders/toggles/scatterplots remain omitted. Run and Reset are explicit; no
+simulation or retry occurs automatically. Inputs are disabled during submission.
+
+Draft settings never overwrite the last successful response's caption, hashes or
+downloads. A change notice requests a new run; failure preserves and labels the
+previous successful result. Invalid controls receive text errors and focus. Empty
+service, zero denominators, negative/zero change and conditional matched subsets
+have distinct explanations. The available backend/metadata state never implies a
+verified Render deployment or real-world performance.
+
+All three charts (stacked direct/indirect water, served/rejected jobs and facility
+allocation) include native expandable table alternatives with keyboard-scrollable
+regions. Each policy's metrics table includes IT/facility electricity, carbon,
+USD cost, completion/rejection, conditional deadline compliance and generated-work
+service rate, plus mean/p95/max network latency. Values are server fields; UI
+arithmetic only scales bars, formats units/rates, joins rows and validates identity.
+Two-decimal displays have at most 0.005 native-unit rounding error; small nonzero
+values use <0.01 instead of a false zero. p95 latency remains the API nearest-rank
+quantity. Full precision is preserved in exports.
+
+The conceptual eight-node facility diagram does not claim geographic precision or
+live connections. Region detail shows actual scenario PUE/WUE/grid intensity,
+capacity and per-policy allocations. Job outcomes support ID search, rejection/
+different-placement filters and ten-row pagination. A policy selector opens the
+actual candidate availability, latency, completion, predicted liters, failures
+and score from the bounded first-N trace. Missing previews are disclosed; no
+explanation is invented. Hypothetical unchosen resources are never booked totals.
+
+JSON is the complete displayed API response, including full inputs, all outcomes,
+units, raw request, model/fixture/policy versions, assumptions, comparison basis
+and trace disclosure. CSV is one row/job/policy with full-precision inputs/resources,
+chosen facility assumptions, request parameters, hashes, provenance, service
+parity/shared-job membership and preview counts. CSV omits full candidate traces
+and full unchosen-facility/model-boundary records; retain JSON to archive those.
+RFC 4180 quoting preserves commas/newlines; string cells that might be spreadsheet
+formulas gain a leading apostrophe. Undefined values are blank, not false zeros.
+Download filenames identify scenario, seed and experiment hash. No server storage.
+
+Layout stacks at narrow widths; wide data tables scroll inside named focusable
+regions. Native controls, labels, visible focus, skip link, text alternatives and
+reduced-motion CSS are included. Automated axe/browser checks are bounded evidence;
+manual screen-reader/cross-browser and full accessibility audits remain later work.
+
+### Stage 05 final UX refinement — 2026-11-15
+
+Comparison caveats use plain-language explanations, with original warning
+identifiers in collapsed technical details and the unchanged JSON export.
+An interpretation sentence distinguishes different completed-job sets, increased
+water, no change, no completed work and a valid equal-workload modeled decrease.
+It uses the API's flags/counts/change values; no percentage or scientific
+quantity is recalculated. Undefined percentage labels explicitly refer to the
+percentage, even when an absolute difference is available.
+
+Mobile secondary labels are 12–13 px where previously approximately 9–11 px.
+The existing layout/palette and metric formatting remain. Overflowing tables
+show a visible swipe/scroll/keyboard hint, associated with the named focusable
+scroll region; hints disappear when columns fit. Technical identifiers wrap
+when expanded. The mobile introductory sentence also retains its word spacing.

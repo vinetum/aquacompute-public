@@ -18,7 +18,9 @@ Audience: student recruiters, judges, undergraduate researchers, software engine
 Stage 03 scope update requested by the user: the backend comparison library now
 includes a third normalized multi-objective greedy policy (water/carbon/cost/
 latency). This supersedes its original post-launch deferral for the backend only.
-It does not implement API routes, dashboard controls or a Pareto frontier.
+Stage 04 exposes it through the existing comparison contract. The Stage 05 user
+request explicitly extends the dashboard to optional multi-objective selection
+and weight controls. This does not add a Pareto frontier or research optimization.
 MODEL_SPEC section 10 defines weights, normalization and comparison caveats.
 
 ### Screen 1: Dashboard (may be a single-page app with sections/tabs)

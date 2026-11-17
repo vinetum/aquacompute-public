@@ -1,13 +1,14 @@
 # AquaCompute implementation status
 
-**Overall state:** API_VERIFIED_LOCALLY — Stage 05 dashboard NOT_IMPLEMENTED
-**Current phase:** 04 complete; 05 next, not invoked
-**Last actual verification:** 2026-11-13, 247 backend tests, backend lint, OpenAPI/types generation, TypeScript check, frontend build, final-source Docker/HTTP and Chromium smoke.
+**Overall state:** DASHBOARD_VERIFIED_LOCALLY — integrated release/deployment gates remain open
+**Current phase:** 05 complete; 06 next, not invoked
+**Last actual verification:** 2026-11-15 (America/Chicago), Stage 05 UX follow-up: 53 frontend tests, 6 production browser checks, lint/type/build and exact scientific replay; backend/API/export/dependency paths unchanged (prior 247-test evidence below).
 **Stage 00 gate:** PASS for orientation/planning only; no application readiness implied.
 **Stage 01 gate:** PASS for the web foundation; full simulator/release gates remain open.
 **Stage 02 gate:** PASS for immutable inputs, capacity/feasibility primitives and scientific accounting only.
 **Stage 03 gate:** PASS for three greedy policies, decision traces and workload-controlled comparisons.
 **Stage 04 gate:** PASS for typed health/metadata/compare, scientific integration, safe failures and bounded work/output; Render NOT_VERIFIED.
+**Stage 05 gate:** PASS for API-backed dashboard, scientific presentation, controls/inspection/exports and local verification; Render NOT_VERIFIED.
 **Live deployment URL:** Not yet deployed.
 
 **Stage 00 source (historical):** `vinetum/aquacompute`, `main` at `43ee1ac0f5e82ab3b4c6e44b809d383414d59890`.
@@ -34,7 +35,8 @@ not observable. No remote writes or pushes were performed during Stage 00.
 
 See [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) for file-by-file stages 01–10,
 every acceptance ID, planned commands, and the additional product/model gates.
-Every test named there is FUTURE work, not a passed test.
+The original tables retain planned coverage; dated evidence below records which
+checks have actually executed. A planned test name alone is not a passed test.
 
 | Milestone | Dependency | Completion criterion |
 | --- | --- | --- |
@@ -130,7 +132,9 @@ their relevant gates. Record material decisions in docs/DECISIONS.md when implem
 
 ## Single-service Render assessment
 
-Architecture is compatible in design, NOT runtime-verified. Node 22 builds assets
+Historical Stage 00 design assessment follows; actual Stage 01/04/05 local
+container checks are recorded in the dated evidence log. Render remains unverified.
+Node 22 builds assets
 only; Python runtime uses one Uvicorn worker, `0.0.0.0:${PORT:-10000}`. FastAPI
 serves compiled `backend/app/static/` and same-origin `/api`; this avoids a second
 Node process, CORS setup, paid services and duplicated wake-up paths. API misses
@@ -169,10 +173,10 @@ host wake-up. Explain this in README; measure the actual service before speed cl
 
 ## Current blockers and next action
 
-- No blocker to beginning stage 05 when explicitly invoked. The typed comparison
-  API now exposes the scientific library; dashboard/visualization/export UI
-  remains intentionally absent.
-  No measured water savings or global optimality are claimed.
+- No blocker to beginning stage 06 when explicitly invoked. The dashboard calls
+  the existing API with real controls, results, facility/job inspection and
+  downloads. Stage 06 integration review has not started. No measured savings,
+  global optimality or public deployment are claimed.
 - Release is blocked until stages 01–09 pass; public verification additionally
   requires the user's Render deployment and an actual URL. No URL is known.
 - Stage 00 originally left local changes unpushed, following AGENTS.md:
@@ -180,7 +184,7 @@ host wake-up. Explain this in README; measure the actual service before speed cl
   user request explicitly authorizes committing and synchronizing this planning
   work for a pull request. See the preservation follow-up below.
 - Exact next prompt from the normalized repository root:
-  `prompts/05_FRONTEND.md`. Do not execute Stage 05 automatically.
+  `prompts/06_INTEGRATION.md`. Do not execute Stage 06 automatically.
 
 ## Stage results
 
@@ -190,8 +194,8 @@ host wake-up. Explain this in README; measure the actual service before speed cl
 | 01 | PASS (foundation only) | 12 tests; npm clean install/typecheck/build; Docker build/default+custom PORT/restart HTTP smoke; Chromium shell/proxy/error-state checks | Render deployment/schema/resource limits NOT_VERIFIED; simulation intentionally absent |
 | 02 | PASS (model core only) | 141 backend tests; input identity across Python hash seeds; arithmetic/interval oracles; 2,000-job cases; isolated core lint and unchanged frontend TS/build | Policies, fairness comparisons, simulation API/UI and actual Render behavior remain future/unverified |
 | 03 | PASS (library only) | 185 backend tests; independent score/interval oracles; counterexamples; canonical hash-seed reproducibility; backend lint, TS typecheck and frontend build | No HTTP/UI comparison or production-load/deployment verification |
-| 04 | PASS (API only) | 247 tests; strict schemas, replay and parity integration, stream/output limits, concurrency/cancellation/deadline checks, generated OpenAPI/TS, lint and frontend build | Stage 05 dashboard and actual Render behavior remain unverified |
-| 05 | NOT_STARTED | None | None |
+| 04 | PASS (API only) | 247 tests; strict schemas, replay and parity integration, stream/output limits, concurrency/cancellation/deadline checks, generated OpenAPI/TS, lint and frontend build | Dashboard verification recorded in Stage 05; actual Render behavior remains unverified |
+| 05 | PASS (dashboard only) | UX follow-up: 53 frontend tests, 6 API browser/axe checks, lint/type/build; original 247 backend tests and Docker/HTTP smoke preserved below | Stage 06 integration and full cross-browser/manual accessibility/production deployment audits remain open |
 | 06 | NOT_STARTED | None | None |
 | 07 | NOT_STARTED | None | None |
 | 08 | NOT_STARTED | None | None |
@@ -210,6 +214,211 @@ host wake-up. Explain this in README; measure the actual service before speed cl
 - Render Free spins down and has limited compute; load testing must be bounded.
 
 ## Evidence log
+
+### Stage 05 final UX follow-up — 2026-11-15
+
+- User explicitly requests a minimal refinement on the existing Stage 05 branch
+  and PR #6; Stage 06 is not invoked. Verified PR #6 is open, targets main and
+  head matches clean local `089407b2ab2e8b191bb648f9ee9a13f446940549`.
+- Comparison.tsx translates all eight known backend warning IDs, with a safe
+  generic explanation for unfamiliar IDs. Exact original strings appear only
+  in collapsed technical details and the unchanged full JSON export. They wrap
+  when expanded. No API response object or scientific value is modified.
+- Added a concise interpretation based on the API's parity flag, counts and
+  signed water difference: unequal sets (including equal counts/different IDs),
+  higher water, zero difference, no completed work and valid equal-workload lower
+  modeled water. Synthetic/matched-subset caveats remain. Undefined headline
+  copy now explicitly refers to the percentage, not an unavailable absolute value.
+- TableScroll.tsx retains named keyboard-focusable scroll areas and shows a
+  visible, associated swipe/scroll/arrow-key hint only when columns overflow.
+  ResizeObserver handles responsive sizing and expanded chart tables; the
+  existing table data, scrolling and panel layouts stay intact.
+- Mobile secondary labels/help/table text raised from approximately 9–11 px to
+  12–13 px. Existing layout/palette and numeric formatter unchanged. Fixed the
+  missing space between the two introductory sentences on mobile. UX_SPEC records
+  these limited presentation changes; no new control, chart, endpoint or stage.
+- `npm --prefix frontend test`: **53 passed in 4 files, 7.15s**. Original cases
+  retained; undefined-percentage label assertion updated for the clearer copy.
+  Ten added cases cover scientific interpretations, hidden/revealed raw IDs,
+  unknown IDs (including object-prototype names), unchanged input/export data and
+  undefined zero-baseline percentages. Durations are test-run observations.
+- `npm --prefix frontend run lint`: exit 0, no diagnostics.
+  `npm --prefix frontend run typecheck`: exit 0.
+  `npm --prefix frontend run build`: exit 0, 118 modules; JS 428.97 kB
+  (125.52 kB gzip), CSS 25.81 kB (6.75 kB gzip), HTML 0.58 kB.
+- `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium npm --prefix frontend run test:browser`:
+  **6 passed in 32.6s**. All original desktop/tablet/mobile/reduced-motion/
+  failure/export checks retained. Added actual mobile-overflow hints, native
+  arrow-key horizontal scrolling, measured 12–13px secondary text, desktop
+  no-hint-when-fitting, and a real default 300-job unequal-service case with
+  raw-code disclosure. Tested 1440/834/390/320 px; zero page-width overflow and
+  no browser errors. Existing initial/result axe checks plus expanded technical
+  details scan detect zero violations in the tested WCAG tags.
+- `PORT=10008 make serve` launched the fresh production build for screenshots.
+  Actual Chromium captures saved outside the repository under
+  `/workspace/work/aquacompute-ux-refinement/`: desktop overview/comparison/charts/
+  facilities/decision and mobile overview/results/table. Default Typical/seed42/
+  300-job results exactly equal pre-refinement captures after removing timing;
+  both widths agree. Counts remain 284 vs 285, shared IDs 276, overall percentage
+  null. No new savings/benchmark claims. Images inspected, not mockups.
+- `git diff --check`: exit 0. Source audit preserves every prior file and verifies
+  all 58 backend/scientific/API/generated/export/formatting/dependency paths
+  byte-for-byte unchanged. No engine/scheduler/formula/schema/types/pins changed.
+  Backend suite and Docker were not rerun for this presentation-only follow-up;
+  previous Stage 05 results remain dated evidence, not a new container claim.
+- Initial frontend lint noted an unnecessary effect dependency; removed it
+  because the observer tracks the stable table DOM and resize events. Final
+  checks pass; no tests or existing lint rules weakened. Browser runner still
+  reports the inherited local NO_COLOR/FORCE_COLOR environment warning.
+- Gate: PASS for the requested Stage 05 UX refinement. Remaining limits unchanged:
+  synthetic assumptions, manual cross-browser/screen-reader audit and actual
+  Render/production behavior are not verified. Current phase remains 05 complete;
+  exact next stage is `prompts/06_INTEGRATION.md`, only on explicit invocation.
+
+### Phase 05 — 2026-11-13: real frontend dashboard
+
+- Synced safely to GitHub main `257ccb782e2351bd6a825449d0f023714383c76e`,
+  including merged PR #5 / Stage 04 `df94c8699fecb2e983cd4541e93f2cb46fcfeb8d`.
+  Clean prior checkout had the same tree. Imported the exact SHA-verified signed
+  merge object, advanced local main/origin/main only as descendants and created
+  `stage05-frontend` from main. Preserved every existing branch/file/history.
+- Read AGENTS/GOALS/PLANS, product/model, full status/plan, API contract/generated
+  declarations, complete Stage 05 prompt, UX, test plan and actual payload/tests.
+  Contract resolution: baseline + water-aware are required and cannot be
+  deselected. User's Stage 05 request now adds optional multi-objective UI/weights,
+  superseding only the earlier backend-only deferral. No single-policy endpoint,
+  indirect-water toggle, queue, new metric or optimization algorithm invented.
+
+#### Implemented files and behavior
+
+- Replaced the foundation shell with a responsive charcoal/teal research
+  dashboard. Added Controls, Comparison, Charts, FacilityDiagram,
+  DecisionInspector, Methodology and ExportButtons; api/types.ts aliases the
+  generated declarations. App separates metadata/connection, editable draft,
+  in-flight request, failed-request retry and last successful result.
+- api/client.ts and validate.ts call only existing health/metadata/compare;
+  Ajv uses the unchanged OpenAPI schemas, finite validation and fail-closed
+  checks of complete job IDs, policy identity, shared IDs and strict parity.
+  No accounting, scientific percentages or ranking is recomputed in UI code.
+- Metadata drives defaults, presets and limits; job count slider/number, strict
+  seed, optional third-policy checkbox, four finite nonnegative weights (not
+  all zero), and 0..50 decision preview control map to actual request fields.
+  Required pair stays selected. Duplicate submissions/inputs disabled while
+  busy; loading has no fake percent. 20 s bootstrap / 30 s comparison abort
+  bounds browser waiting; retry is manual and uses the exact failed request.
+- Results retain their own seed/preset/hashes/parameters through edits/failures.
+  Changed drafts request another run; errors explicitly label previous results.
+  Reset clears data and restores server defaults; exports disabled pre-run.
+- API water KPIs include direct/indirect/total L; metrics expose completed,
+  accepted/rejected/generated counts, IT/facility kWh, kg CO2e, USD, mean/p95/max
+  ms, deadline counts, completion-conditional compliance and all-generated-work
+  service rate. Zero/negative/undefined changes are neutral. Unequal completed
+  ID sets suppress overall changes; matched totals/change have selected-subset
+  labels and bias caveats. Equal counts alone never establish parity.
+- Actual stacked-water and served/rejected charts plus facility allocation bars
+  have expandable text tables. Named focusable scrolling regions preserve
+  keyboard access to wide tables. Policy colors remain consistent. Eight-node
+  conceptual facility explorer shows actual scenario PUE/WUE/grid/carbon/price,
+  slots and per-policy allocation, with explicit fictional provenance.
+- All job outcomes are searchable/filterable with ten-row pagination. Candidate
+  trace shows real feasibility failures, available slots, modeled latency and
+  completion, hypothetical liters and per-policy score/explanation. Missing
+  first-N previews are disclosed, never guessed. Methodology covers equations,
+  boundaries, synthetic assumptions, greedy limits, scarcity and matched bias.
+- export.ts preserves the complete response in JSON. CSV joins complete job/
+  policy outcomes with raw parameters, units in headers, full numeric precision,
+  chosen facility assumptions, versions/hashes/provenance, comparison basis and
+  preview counts. Undefined is blank, never false zero. RFC 4180 quotes and
+  spreadsheet-string protection tested. CSV omits full traces/unchosen input
+  records; JSON is the full archival representation. No storage/rerun endpoint.
+- Updated README, GOALS/product/UX/API/architecture/decisions and this plan/status;
+  added pinned test/lint/schema-validation dependencies and Make aliases. Docker
+  includes required schema/test-example inputs only in its Node build stage;
+  Python-only non-root single-worker runtime remains unchanged in architecture.
+
+#### Executed verification (actual outcomes)
+
+- `make test`: **247 passed, 1 warning in 5.74s**. All Stage 02/03/04 tests
+  unchanged. Existing Starlette/httpx deprecation warning remains unsuppressed.
+- `npm --prefix frontend test`: **43 passed, 3 files**, last complete run 15.29s.
+  Test duration is not a simulation benchmark. Covers metadata defaults, every
+  control/request field, strict bounds/weights, no automatic simulation, busy,
+  bootstrap/compare timeouts, 422/429/500/503/retry, malformed/inconsistent data,
+  last-result preservation, reset, empty/all rejected, zero baseline, zero/
+  negative differences, equal counts/different IDs, chart alternatives, actual
+  facility/candidate fields, complete exports, precision and safe CSV quoting.
+- Real test-only responses generated with
+  `.venv/bin/python scripts/generate_ui_fixtures.py`: health/metadata and seven
+  invented adversarial input cases use actual engine/policies/API projection.
+  Capture timing is observational only. No fixture is a runtime dashboard input.
+- `npm --prefix frontend run lint`: Oxlint 1.93.0, exit 0, no diagnostics.
+  Automatic JSX transform and keyboard-scroll regions are explicitly configured;
+  no inherited test/rule was weakened. `npm --prefix frontend run typecheck`:
+  exit 0. `npm --prefix frontend run build`: exit 0, 117 modules, JS 426.15 kB
+  (124.61 kB gzip), CSS 24.82 kB (6.54 kB gzip), HTML 0.58 kB. No CDN/fonts,
+  heavyweight chart/map package or runtime external service. No Python static
+  checker is configured or claimed; TypeScript includes new test/config files.
+- `uvx ruff check --isolated --select E4,E7,E9,F backend scripts/generate_ui_fixtures.py`:
+  all checks passed. New Python helper formatted with isolated Ruff.
+  `.venv/bin/python scripts/export_openapi.py --check`: PASS, no contract drift.
+- `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium npm --prefix frontend run test:browser`:
+  **5 passed in 48.6s** against actual production FastAPI/static build. Desktop
+  1440x1000, tablet 834x1112, mobile 390x844 and 320x740; all three selected
+  policies, keyboard submit, actual request/response KPI equality, facility/job
+  selection, chart data, full JSON download, CSV row completeness, safe failure/
+  retry and reduced motion. Zero page errors; no page-width overflow, including
+  expanded tables. Axe WCAG2A/AA + 2.1AA scans of initial and result states at
+  all four widths: zero detected violations. This is bounded evidence, not a
+  full manual screen-reader/cross-browser accessibility audit.
+- Cross-check in browser: one accepted outcome's direct water equals IT kWh *
+  selected site's WUE; facility kWh equals IT kWh * PUE; indirect water equals
+  facility kWh * GWI (1e-12 tolerance). KPI text equals API totals rounded to
+  two decimals. Fixture tests verify 2 IT kWh -> 3 facility kWh / 0.8 direct L /
+  0.6 indirect L / 1.4 total L and selected candidate's actual 1.4 L record.
+  These are arithmetic/model checks, never measured facility outcomes.
+- Final Docker command:
+  `docker build --secret id=proxy_ca,src=/etc/ssl/certs/ca-certificates.crt -t aquacompute:stage05-frontend .`:
+  exit 0, image `sha256:967654cf4d291d888b7f30473a7788353a129a1ac0fe299777712bd5cb1d1c14`,
+  136,546,733 bytes. Actual custom PORT=10007 container HTTP smoke passed;
+  Chromium `/workspace/work/stage05-container.cjs` ran default seed42/300 jobs
+  through the packaged UI, received both required policies, 8 facilities and
+  300 complete outcomes/policy, with no page errors. No Render deployment claim.
+- `git diff --check`: exit 0. Source retention audit: every prior path exists;
+  all 53 backend/scientific/prompt/generated-contract/saved-example paths are
+  byte-for-byte unchanged. No backend source, model formula, policy behavior,
+  scientific test, endpoint, schema snapshot or generated declaration changed.
+
+#### Findings, fixes and remaining limits
+
+- Initial UI suite had two failures: the test capture omitted raw default
+  weights while UI sent them explicitly, and the selected first rejected job
+  still had a preview. Recaptured real requests with explicit weights; selected
+  an actually unpreviewed job. Retained assertions and reran. Object-key order
+  comparison was replaced with field-based configuration identity before final
+  checks. Typed Blob mock corrected; lint catches and removes shadowed names.
+- First browser run passed 4/5: opening chart tables expanded a 320px grid track.
+  Set panel min-width:0; retained the overflow assertion and reran all widths.
+  Visual inspection also corrected a floated legend/hidden baseline row, moved
+  Run nearer the basic inputs, grouped job/seed fields, replaced unsupported
+  decorative glyphs and made the skip link fully clipped until focus.
+- First Docker attempt exhausted this environment's VFS disk while copying
+  node_modules layers. Removed only unused build cache, retaining images/source;
+  install+compile now runs after the source copies to avoid repeated large VFS
+  snapshots. This trades dependency-layer reuse for a simpler bounded build.
+  Retry passed. An early container smoke preceded startup and refused connection;
+  bounded readiness polling followed by HTTP/UI smoke passed.
+- Low known warnings: inherited Starlette/httpx deprecation; Playwright's local
+  NO_COLOR/FORCE_COLOR environment warning. No unresolved high frontend defect
+  found in executed checks. Manual screen-reader/other browser engines, full
+  Stage 06 integration/replay/preset sweep, Stage 07 independent QA/CI/load and
+  actual Render memory/CPU/plan/schema/public deployment remain NOT_VERIFIED.
+- No global-optimality, real-world savings, calibrated facility, production speed
+  or uncertainty claim. Synthetic assumptions, matched-subset bias, coarse
+  latency and static intensities remain scientific limits. Browser abort is
+  not hard server preemption; API cooperative deadlines/caps remain authoritative.
+- Gate: PASS for Stage 05 dashboard acceptance. Exact next stage:
+  `prompts/06_INTEGRATION.md`, only on explicit invocation. Actual publication
+  identifiers are reported after verifying the feature commit and PR to main.
 
 ### Phase 04 — 2026-11-13: bounded typed backend API
 

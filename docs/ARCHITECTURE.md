@@ -91,6 +91,28 @@ Use pragmatic structure; rename with justification but update Docker and docs to
 - Return policy outputs, summaries, samples of individual explanations and aggregate facility allocation; cap returned per-job records if needed. Include complete dataset in download export only if reasonable under payload limits.
 - Consider an HTTP request body size cap, global maximum job count 2,000, and one bounded simulation per request. Enforce size and timeout safeguards without relying only on frontend controls.
 
+## Stage 05 frontend implementation
+
+`api/types.ts` only aliases the generated `api/schema.d.ts`; wire types are not
+maintained separately. `api/validate.ts` uses Ajv 2020 with the committed backend
+OpenAPI schemas and strict finite numbers, followed by ID/parity cross-checks.
+It performs no scientific accounting or scheduler ranking. `configuration.ts`
+validates draft inputs against server metadata. App state retains the displayed
+run separately from draft settings and failed-request retry parameters.
+
+`Comparison`, `Charts`, `FacilityDiagram`, `DecisionInspector` and `Methodology`
+project server fields into accessible HTML/CSS. Bars have tabular alternatives;
+job views render ten rows per page, not thousands of DOM rows. `export.ts` joins
+complete input/outcome records without rerunning calculations. JSON is complete;
+CSV is full precision with provenance, parameters, units and scientific basis.
+No CDN, tiles, web fonts, chart library, runtime external API or persistence.
+
+Docker copies the OpenAPI snapshot and saved test example into the build stage
+because TypeScript checks the response validators and test imports. They and all
+Node/test tooling are excluded from the Python runtime stage; only compiled
+assets are copied. Native frontend lint tooling is development-only. No new
+service, backend equation, scheduler or endpoint is introduced.
+
 ## API and frontend interaction
 
 See `docs/API_SPEC.md` for exact routes and response shape. Typed client maps Pydantic response to TypeScript. Prefer one `/api/compare` request for fairness and simplicity, rather than calling each scheduler with potentially different generated jobs. Export data from actual response, including schema/version and assumptions. Show a useful error message on 422, 429 and 500.
