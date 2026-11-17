@@ -1,7 +1,7 @@
 PYTHON ?= python3
 VENV_PYTHON := .venv/bin/python
 
-.PHONY: setup setup-backend setup-frontend dev-backend dev-frontend test typecheck build serve docker-build docker-run api-contract test-frontend lint-frontend test-browser
+.PHONY: setup setup-backend setup-frontend dev-backend dev-frontend test typecheck build serve docker-build docker-run api-contract test-frontend lint-frontend test-browser test-integration
 setup: setup-backend setup-frontend
 
 setup-backend:
@@ -31,6 +31,9 @@ lint-frontend:
 
 test-browser:
 	npm --prefix frontend run test:browser
+
+test-integration:
+	npm --prefix frontend run test:integration
 
 build:
 	npm --prefix frontend run build

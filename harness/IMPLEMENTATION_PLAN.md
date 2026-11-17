@@ -33,11 +33,31 @@ regression (247), frontend lint/type/build, OpenAPI drift and final Docker/HTTP
 checks. UI fixtures are real engine/API captures generated only for tests by
 scripts/generate_ui_fixtures.py; no canned response feeds the functioning app.
 WEB-01/03/04/05 and Stage 05's bounded WEB-02 smoke now have evidence in STATUS.md.
-Stage 06's comprehensive integration/replay/preset sweep and walkthrough, Stage
-07 full QA/CI/performance/manual accessibility and actual Render verification
-remain future work. Exact next prompt: prompts/06_INTEGRATION.md, not automatic.
+At the original Stage 05 handoff, the Stage 06 integration sweep and later QA /
+deployment gates remained future work. The dated addendum below supersedes that
+handoff; historical stage plans and acceptance mappings are retained.
 
-Nothing below asserts runnable code or a passing application test. Resolve
+Stage 06 implementation addendum, 2026-11-17: branch `stage06-integration` starts
+from main `9990b660a1fb38fa3440d5bd67f0f1e37d9b3967`, including merged PR #6.
+`backend/tests/test_integration_contract.py` observes the actual HTTP service to
+prove one frozen input and fresh engines per policy/request across all presets.
+`frontend/tests/e2e/{comparison.spec,helpers}.ts` and
+`playwright.integration.config.ts` exercise the production API/static app, real
+downloads, replay/changed/draft runs, weights, presets, maximum output, errors,
+offline recovery, mobile and accessibility. Counterexamples use a separate
+`frontend/tests/support/scenario_app.py` test process, never a production hook.
+Both browser configurations accept a real container URL; original smoke
+assertions remain intact. TypeScript now checks browser/integration sources too.
+`scripts/verify_integration.py` adds the user's requested bounded live HTTP,
+accounting/capacity/replay and local resource observations. It is not the later
+Stage 07 benchmark/CI/QA audit. Docker sets its final workdir before copying files,
+avoiding a redundant VFS snapshot while preserving paths, non-root startup and
+one worker. README documents the actual architecture, equations, export columns,
+setup, limitations and demo. See INTEGRATION_REPORT.md and STATUS.md for actual
+commands/results and remaining gates. No engine, scheduler, API schema, dashboard
+design or dependencies changed. Next: `prompts/07_VERIFICATION.md`, not automatic.
+
+The original planning tables below are not themselves passing test evidence. Resolve
 conflicts in order MODEL_SPEC -> TEST_PLAN -> GOALS -> product/architecture/UX
 -> prompts. Status, decisions, numerical example and risks are in STATUS.md.
 

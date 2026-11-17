@@ -1,14 +1,15 @@
 # AquaCompute implementation status
 
-**Overall state:** DASHBOARD_VERIFIED_LOCALLY — integrated release/deployment gates remain open
-**Current phase:** 05 complete; 06 next, not invoked
-**Last actual verification:** 2026-11-15 (America/Chicago), Stage 05 UX follow-up: 53 frontend tests, 6 production browser checks, lint/type/build and exact scientific replay; backend/API/export/dependency paths unchanged (prior 247-test evidence below).
+**Overall state:** INTEGRATED_DEMO_VERIFIED_LOCALLY — independent QA/release/deployment gates remain open
+**Current phase:** 06 complete; 07 next, not invoked
+**Last actual verification:** 2026-11-17 (America/Chicago), Stage 06: 251 backend tests; 53 frontend tests; 15 integration + 6 preserved browser checks; lint/type/build/API regeneration; real production Docker/SPA/restart; 36 measured comparisons with scientific audits. Render NOT_VERIFIED.
 **Stage 00 gate:** PASS for orientation/planning only; no application readiness implied.
 **Stage 01 gate:** PASS for the web foundation; full simulator/release gates remain open.
 **Stage 02 gate:** PASS for immutable inputs, capacity/feasibility primitives and scientific accounting only.
 **Stage 03 gate:** PASS for three greedy policies, decision traces and workload-controlled comparisons.
 **Stage 04 gate:** PASS for typed health/metadata/compare, scientific integration, safe failures and bounded work/output; Render NOT_VERIFIED.
 **Stage 05 gate:** PASS for API-backed dashboard, scientific presentation, controls/inspection/exports and local verification; Render NOT_VERIFIED.
+**Stage 06 gate:** PASS for local checkpoints A–D, full-stack journeys, exports, replay and production Docker evidence; independent QA/deployment gates remain open.
 **Live deployment URL:** Not yet deployed.
 
 **Stage 00 source (historical):** `vinetum/aquacompute`, `main` at `43ee1ac0f5e82ab3b4c6e44b809d383414d59890`.
@@ -17,6 +18,75 @@ and materialized locally; their Git blob hashes are checked against the recursiv
 Local branch `orientation-plan`, snapshot baseline `699ce6b3f91fc810f2d4903f81ebd8af2c46baec`
 is a local snapshot commit, NOT an upstream commit. Upstream uncommitted changes are
 not observable. No remote writes or pushes were performed during Stage 00.
+
+## Phase 06 — 2026-11-17: full-stack integration
+
+- **Gate: PASS** for Stage 06 only. Exact next prompt:
+  `prompts/07_VERIFICATION.md`; Stage 07 has not been invoked.
+- Safe sync: clean Stage 05 work and merged PR #6 verified against latest GitHub
+  main `9990b660a1fb38fa3440d5bd67f0f1e37d9b3967`, with the same tree as local
+  `8a220c00111420c9791100ff5ba8a92311d77bf2`. Imported/verified the signed merge
+  object, fast-forwarded main, then created `stage06-integration` from it. Prior
+  files, refs and history preserved; delivery PR targets main.
+- Read all user-required specifications, Stage 04 contract/generated types,
+  Stage 05 UX documentation and complete Stage 06 prompt. No unresolved contract
+  conflict. Arbitrary fixtures remain test-only because the public API accepts
+  four bounded presets. JSON remains the full archive; documented flat CSV is
+  permitted by the prompt and is reconciled exhaustively, not silently replaced.
+- Added actual HTTP immutable-input/fresh-engine proofs (four preset cases),
+  fifteen production/browser integration checks, independent CSV/accounting
+  audits and a bounded live resource/lifecycle verifier. TypeScript now checks
+  browser sources too. Original Stage 02–05 assertions and production scientific,
+  scheduler, API and dashboard code/dependencies are unchanged.
+- Fixed stale README claims; completed architecture, equations, assumptions,
+  policy/fairness definitions, download columns/limits, setup and demo. Docker
+  establishes its final working directory earlier to avoid a redundant VFS
+  filesystem copy, preserving non-root paths and one-worker execution.
+- Initial local builds exhausted the shared VFS disk; recovered disposable
+  build cache/obsolete image tags while preserving Stage 05 image and Git work.
+  New test-harness trace overhead, an ambiguous Reset selector and startup
+  readiness race were corrected; affected checks reran. No production model/API/
+  dashboard defect requiring changed behavior was found.
+- Commands and evidence: [INTEGRATION_REPORT.md](INTEGRATION_REPORT.md) contains
+  every exact command, actual results, scope decisions, defects and limitations.
+  Raw 36-request observations: [INTEGRATION_METRICS.json](INTEGRATION_METRICS.json).
+  Actual focused browser observation:
+  [INTEGRATION_BROWSER_OBSERVATION.json](INTEGRATION_BROWSER_OBSERVATION.json).
+- `make test`: **251 passed**, 10.41 s, one pre-existing Starlette/httpx warning.
+  `npm --prefix frontend test`: **53 passed**, 4 files, 18.43 s.
+  Frontend lint, TypeScript, Vite build and integration-source oxlint: **PASS**.
+  Ruff E4/E7/E9/F checks: **PASS**; no configured Python static type-checker.
+  `make api-contract` regeneration + Git drift check: **PASS**, no wire/type drift.
+- Browser production Docker target: **15 integration checks passed in 1.0 min**;
+  preserved **6 Stage 05 checks passed in 37.6 s**, including 320 px. Desktop /
+  tablet / mobile, keyboard, reduced motion, axe, actual comparisons, repeated /
+  changed / draft runs, facility/job inspection, methodology, JSON/CSV, invalid /
+  loading / offline / safe-failure / empty / zero / negative / unequal-ID cases
+  verified. Adversarial fixtures run only in a separate real-engine test server.
+- Docker build **PASS**: image
+  `sha256:b67af34055673eeb3793e92bd121daa40544783b47da702ddf3413e51e2c7772`,
+  136,554,877 bytes. Actual non-root UID 10001 / one worker / read-only filesystem /
+  injected PORT=10001; root/assets/API/SPA/JSON 404s and restart replay **PASS**.
+- Local measurements: four presets × 50/300/2,000 jobs × three samples, all three
+  policies and 50 previews. All **36 passed** live contract, replay, units,
+  accounting, capacity/eligibility/timeline and strict-parity audits. Across
+  presets median HTTP times were **46.58–51.19 ms / 186.49–218.48 ms /
+  1,040.68–1,142.91 ms** respectively. Largest wire response **3,593,022 bytes**;
+  highest cumulative process VmHWM **99.43 MiB**. These are local observations,
+  not constrained-container/Render measurements. No CPU/RAM ceiling was enforced.
+- Separate maximum browser run: full JSON/6,000-row CSV reconciliation, observed
+  action-to-ready **2,174.48 ms** including automation; JS heap snapshot 9,022,968
+  bytes used (not RSS/peak); JSON 4,968,887 / CSV 6,342,797 bytes. Indented/repeated
+  export metadata can exceed compact API wire size. Downloads retain full rows.
+- Actual restart preserved complete scientific output excluding timing. Concurrent
+  maximum requests returned **200 and 429**, with health **200**. Cooperative
+  limits/admission remain unchanged. No misleading nonparity savings or missing
+  matched-subset caveat was observed.
+- Remaining: no live URL/Render deployment, current Blueprint/Free-plan validation,
+  enforced-instance resource test, full assistive-technology/cross-browser/load/
+  security/independent scientific audit. Synthetic constants, no-queue assumptions
+  and shared-subset bias remain explicit. No critical/high integration blocker;
+  later release gates are not passed by this local integration result.
 
 ## Stage 00 repository inspection (historical)
 

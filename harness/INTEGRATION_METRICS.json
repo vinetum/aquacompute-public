@@ -1,0 +1,456 @@
+{
+  "observed_at_utc": "2026-11-17T20:53:04.557655+00:00",
+  "source_base_commit": "9990b660a1fb38fa3440d5bd67f0f1e37d9b3967",
+  "python": "3.12.14",
+  "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "base_url": "http://127.0.0.1:10001",
+  "container": "aquacompute-integration",
+  "limits": {
+    "seed_min": 0,
+    "seed_max": 4294967295,
+    "job_count_min": 50,
+    "job_count_max": 2000,
+    "decision_limit_min": 0,
+    "decision_limit_max": 50,
+    "request_bytes_max": 16384,
+    "response_bytes_max": 4194304,
+    "active_comparisons_max": 1,
+    "compute_seconds_max": 10.0,
+    "body_seconds_max": 5.0
+  },
+  "notes": [
+    "Local observations only; not Render, production throughput or real-world savings measurements.",
+    "Elapsed samples include HTTP request and complete response read, excluding client JSON validation/audit.",
+    "RSS is a kernel process snapshot; VmHWM is cumulative peak resident memory since service start, not a per-request allocation or container total.",
+    "No forced GC or timing fabricated. Host activity and warm allocator state may affect results."
+  ],
+  "initial_memory": {
+    "VmRSS": 53428224,
+    "VmHWM": 53698560
+  },
+  "cases": [
+    {
+      "request": {
+        "seed": 42,
+        "job_count": 50,
+        "scenario": "typical",
+        "algorithms": [
+          "local_first",
+          "water_aware",
+          "multi_objective"
+        ],
+        "decision_limit": 50
+      },
+      "samples": [
+        {
+          "http_ms": 121.19708399995943,
+          "response_bytes": 600059
+        },
+        {
+          "http_ms": 46.577095000429836,
+          "response_bytes": 600060
+        },
+        {
+          "http_ms": 45.16376699984903,
+          "response_bytes": 600059
+        }
+      ],
+      "median_http_ms": 46.577095000429836,
+      "memory_after": {
+        "VmRSS": 59359232,
+        "VmHWM": 59359232
+      },
+      "scientific_fingerprint": "8cd0bab54c223bbbcf21cebe93f87f69dd20230b28300e86ab83c4c121fcb329"
+    },
+    {
+      "request": {
+        "seed": 42,
+        "job_count": 50,
+        "scenario": "heatwave",
+        "algorithms": [
+          "local_first",
+          "water_aware",
+          "multi_objective"
+        ],
+        "decision_limit": 50
+      },
+      "samples": [
+        {
+          "http_ms": 48.21534199982125,
+          "response_bytes": 600088
+        },
+        {
+          "http_ms": 51.1937780001972,
+          "response_bytes": 600087
+        },
+        {
+          "http_ms": 53.16882700026326,
+          "response_bytes": 600087
+        }
+      ],
+      "median_http_ms": 51.1937780001972,
+      "memory_after": {
+        "VmRSS": 59760640,
+        "VmHWM": 59760640
+      },
+      "scientific_fingerprint": "f8e6e178bea5b7984533b62be5c1d7f1c1417fc6ee773cfe9de0225eed58f4c4"
+    },
+    {
+      "request": {
+        "seed": 42,
+        "job_count": 50,
+        "scenario": "scarcity",
+        "algorithms": [
+          "local_first",
+          "water_aware",
+          "multi_objective"
+        ],
+        "decision_limit": 50
+      },
+      "samples": [
+        {
+          "http_ms": 74.56564300036916,
+          "response_bytes": 600042
+        },
+        {
+          "http_ms": 48.0745670001852,
+          "response_bytes": 600043
+        },
+        {
+          "http_ms": 47.85250799977803,
+          "response_bytes": 600042
+        }
+      ],
+      "median_http_ms": 48.0745670001852,
+      "memory_after": {
+        "VmRSS": 59904000,
+        "VmHWM": 59904000
+      },
+      "scientific_fingerprint": "4c20ca1b7445094ceefa7de48608e87d61938210bc9f95dc9c2d6eb3732b4ecb"
+    },
+    {
+      "request": {
+        "seed": 42,
+        "job_count": 50,
+        "scenario": "capacity",
+        "algorithms": [
+          "local_first",
+          "water_aware",
+          "multi_objective"
+        ],
+        "decision_limit": 50
+      },
+      "samples": [
+        {
+          "http_ms": 52.873872999953164,
+          "response_bytes": 578690
+        },
+        {
+          "http_ms": 49.233616999572405,
+          "response_bytes": 578690
+        },
+        {
+          "http_ms": 47.59085200021218,
+          "response_bytes": 578690
+        }
+      ],
+      "median_http_ms": 49.233616999572405,
+      "memory_after": {
+        "VmRSS": 59940864,
+        "VmHWM": 59940864
+      },
+      "scientific_fingerprint": "2087807dda0b521a8cecb3a754353f294f1ad80ca8aa4c83f7bdd0156d7b6861"
+    },
+    {
+      "request": {
+        "seed": 42,
+        "job_count": 300,
+        "scenario": "typical",
+        "algorithms": [
+          "local_first",
+          "water_aware",
+          "multi_objective"
+        ],
+        "decision_limit": 50
+      },
+      "samples": [
+        {
+          "http_ms": 216.63764000004448,
+          "response_bytes": 1043390
+        },
+        {
+          "http_ms": 187.97344099994007,
+          "response_bytes": 1043389
+        },
+        {
+          "http_ms": 211.27165000007153,
+          "response_bytes": 1043390
+        }
+      ],
+      "median_http_ms": 211.27165000007153,
+      "memory_after": {
+        "VmRSS": 65536000,
+        "VmHWM": 66260992
+      },
+      "scientific_fingerprint": "111931503bd79b10d02d7165d731ca49a315bf0cf529a212a6799f020c076d1d"
+    },
+    {
+      "request": {
+        "seed": 42,
+        "job_count": 300,
+        "scenario": "heatwave",
+        "algorithms": [
+          "local_first",
+          "water_aware",
+          "multi_objective"
+        ],
+        "decision_limit": 50
+      },
+      "samples": [
+        {
+          "http_ms": 198.16741700014973,
+          "response_bytes": 1039900
+        },
+        {
+          "http_ms": 296.02765699974043,
+          "response_bytes": 1039900
+        },
+        {
+          "http_ms": 218.4790870001052,
+          "response_bytes": 1039901
+        }
+      ],
+      "median_http_ms": 218.4790870001052,
+      "memory_after": {
+        "VmRSS": 66600960,
+        "VmHWM": 66600960
+      },
+      "scientific_fingerprint": "3942a4cb60df43206bfb66252d6004c065ea24ca37ae007b2e0ab493fb9725fb"
+    },
+    {
+      "request": {
+        "seed": 42,
+        "job_count": 300,
+        "scenario": "scarcity",
+        "algorithms": [
+          "local_first",
+          "water_aware",
+          "multi_objective"
+        ],
+        "decision_limit": 50
+      },
+      "samples": [
+        {
+          "http_ms": 233.81855700017695,
+          "response_bytes": 1043952
+        },
+        {
+          "http_ms": 185.1914300000317,
+          "response_bytes": 1043952
+        },
+        {
+          "http_ms": 186.4903690002393,
+          "response_bytes": 1043951
+        }
+      ],
+      "median_http_ms": 186.4903690002393,
+      "memory_after": {
+        "VmRSS": 67088384,
+        "VmHWM": 67088384
+      },
+      "scientific_fingerprint": "cf3ee68ba234708e34beb66696ff27e53ca20270db1e451b4b9f511484a0b147"
+    },
+    {
+      "request": {
+        "seed": 42,
+        "job_count": 300,
+        "scenario": "capacity",
+        "algorithms": [
+          "local_first",
+          "water_aware",
+          "multi_objective"
+        ],
+        "decision_limit": 50
+      },
+      "samples": [
+        {
+          "http_ms": 211.9812030000503,
+          "response_bytes": 973076
+        },
+        {
+          "http_ms": 168.99801099998513,
+          "response_bytes": 973076
+        },
+        {
+          "http_ms": 240.09789399997317,
+          "response_bytes": 973075
+        }
+      ],
+      "median_http_ms": 211.9812030000503,
+      "memory_after": {
+        "VmRSS": 67088384,
+        "VmHWM": 67088384
+      },
+      "scientific_fingerprint": "3d3f10e4a4bbfebef65b3da10ddca364f4c5361f7d5aca06feb9d42a92adead0"
+    },
+    {
+      "request": {
+        "seed": 42,
+        "job_count": 2000,
+        "scenario": "typical",
+        "algorithms": [
+          "local_first",
+          "water_aware",
+          "multi_objective"
+        ],
+        "decision_limit": 50
+      },
+      "samples": [
+        {
+          "http_ms": 1123.560826999892,
+          "response_bytes": 3578273
+        },
+        {
+          "http_ms": 1086.14293599976,
+          "response_bytes": 3578274
+        },
+        {
+          "http_ms": 1129.0945509999801,
+          "response_bytes": 3578274
+        }
+      ],
+      "median_http_ms": 1123.560826999892,
+      "memory_after": {
+        "VmRSS": 90263552,
+        "VmHWM": 103845888
+      },
+      "scientific_fingerprint": "946a289e09aa1eb3359844dab809ce79ed60bd8ff8682251de0ecde24580cf13"
+    },
+    {
+      "request": {
+        "seed": 42,
+        "job_count": 2000,
+        "scenario": "heatwave",
+        "algorithms": [
+          "local_first",
+          "water_aware",
+          "multi_objective"
+        ],
+        "decision_limit": 50
+      },
+      "samples": [
+        {
+          "http_ms": 1115.147423000053,
+          "response_bytes": 3581537
+        },
+        {
+          "http_ms": 1197.0522060000803,
+          "response_bytes": 3581537
+        },
+        {
+          "http_ms": 1122.7938360002554,
+          "response_bytes": 3581536
+        }
+      ],
+      "median_http_ms": 1122.7938360002554,
+      "memory_after": {
+        "VmRSS": 100294656,
+        "VmHWM": 104161280
+      },
+      "scientific_fingerprint": "774deff9772974ea94eba5d07526befd7761b0bc217e9d39571075034f151a51"
+    },
+    {
+      "request": {
+        "seed": 42,
+        "job_count": 2000,
+        "scenario": "scarcity",
+        "algorithms": [
+          "local_first",
+          "water_aware",
+          "multi_objective"
+        ],
+        "decision_limit": 50
+      },
+      "samples": [
+        {
+          "http_ms": 1142.9106199998387,
+          "response_bytes": 3593022
+        },
+        {
+          "http_ms": 1156.4894359999016,
+          "response_bytes": 3593021
+        },
+        {
+          "http_ms": 1030.2310440001747,
+          "response_bytes": 3593021
+        }
+      ],
+      "median_http_ms": 1142.9106199998387,
+      "memory_after": {
+        "VmRSS": 102412288,
+        "VmHWM": 104255488
+      },
+      "scientific_fingerprint": "da5ef166746d86fc2180c732568f2c8cf1cd4f4620c0ce04ce6ad484590c96fb"
+    },
+    {
+      "request": {
+        "seed": 42,
+        "job_count": 2000,
+        "scenario": "capacity",
+        "algorithms": [
+          "local_first",
+          "water_aware",
+          "multi_objective"
+        ],
+        "decision_limit": 50
+      },
+      "samples": [
+        {
+          "http_ms": 994.9760880003851,
+          "response_bytes": 3416391
+        },
+        {
+          "http_ms": 1040.6805420002456,
+          "response_bytes": 3416391
+        },
+        {
+          "http_ms": 1081.0197089999747,
+          "response_bytes": 3416392
+        }
+      ],
+      "median_http_ms": 1040.6805420002456,
+      "memory_after": {
+        "VmRSS": 101806080,
+        "VmHWM": 104255488
+      },
+      "scientific_fingerprint": "986d550858f3fd4ad9a2b4ceada3c74df5ff8368ac6192f95e3c8bfb91e21eca"
+    }
+  ],
+  "image_id": "sha256:b67af34055673eeb3793e92bd121daa40544783b47da702ddf3413e51e2c7772",
+  "docker_environment": "29.9.2 vfs cgroup-driver=none [\"WARNING: Running in rootless-mode without cgroups. Systemd is required to enable cgroups in rootless-mode.\"]",
+  "lifecycle": {
+    "restart_to_health_ms": 1649.3790450003871,
+    "scientific_replay": "identical_excluding_timing",
+    "concurrent_requests": [
+      {
+        "path": "/api/compare",
+        "status": 429,
+        "response_bytes": 97,
+        "http_ms": 5.472489000112546
+      },
+      {
+        "path": "/api/compare",
+        "status": 200,
+        "response_bytes": 3416391,
+        "http_ms": 1014.9563929999204
+      },
+      {
+        "path": "/api/health",
+        "status": 200,
+        "response_bytes": 102,
+        "http_ms": 3.9295000001402514
+      }
+    ],
+    "note": "One local observation, not a Render cold start, soak test or throughput measurement."
+  }
+}

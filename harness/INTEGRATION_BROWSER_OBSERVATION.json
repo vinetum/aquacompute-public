@@ -1,0 +1,14 @@
+{
+  "note": "One local browser observation, not a production benchmark. UI-ready time includes automation; JS heap is a snapshot after downloads, not browser RSS or peak memory.",
+  "jobs": 2000,
+  "policies": 3,
+  "decisionLimit": 50,
+  "uiActionToReadyMs": 2174.478945,
+  "jsonExportBytes": 4968887,
+  "csvExportBytes": 6342797,
+  "jsHeapUsedBytes": 9022968,
+  "jsHeapAllocatedBytes": 45420544,
+  "command": "AQUACOMPUTE_TEST_URL=http://127.0.0.1:10001 PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium npm --prefix frontend run test:integration -- --grep 'maximum workload' --reporter=json",
+  "image_id": "sha256:b67af34055673eeb3793e92bd121daa40544783b47da702ddf3413e51e2c7772",
+  "observed_at_utc": "2026-11-17T20:49:26.974Z"
+}
