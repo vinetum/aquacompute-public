@@ -100,3 +100,23 @@ The existing layout/palette and metric formatting remain. Overflowing tables
 show a visible swipe/scroll/keyboard hint, associated with the named focusable
 scroll region; hints disappear when columns fit. Technical identifiers wrap
 when expanded. The mobile introductory sentence also retains its word spacing.
+
+### Stage 06 integration evidence
+
+The layout, colors, interpretation rules and scientific calculations are unchanged.
+`frontend/tests/e2e/comparison.spec.ts` exercises actual production API responses
+through controls, metric tables, facilities, job traces, methodology, downloaded
+JSON/CSV, replay and changed seed/preset/weights at desktop/tablet/mobile widths.
+It verifies every exported resource/assignment row, policy totals, strict parity
+and both sides of matched-job totals against the same response displayed by the UI.
+Draft edits, retries and offline failures must preserve the earlier response's
+downloads; Reset clears them. Maximum-size runs retain all outcomes in downloads
+while the job table renders ten rows at a time.
+
+Special negative/zero/no-service and different-ID cases run through the unchanged
+engine and API in an isolated test-only server with invented inputs. The public
+contract still accepts only the documented presets and bounds. No special fixture
+seeds or failure switches exist in the production application. See
+[INTEGRATION_REPORT.md](../harness/INTEGRATION_REPORT.md) for executed evidence,
+measurement conditions and limitations. Full accessibility/release audits remain
+separate gates.

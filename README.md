@@ -1,6 +1,6 @@
 # AquaCompute
 
-## Current implementation: Stage 05 frontend dashboard
+## Current implementation: Stage 06 integrated local demo
 
 AquaCompute is a working local React/TypeScript dashboard over the Stage 04
 FastAPI API. Configure a synthetic scenario, seed and workload; compare the
@@ -13,8 +13,9 @@ invented. The model, scheduling behavior and API contract are unchanged.
 All results are illustrative synthetic operational estimates. Exact completed-job
 ID parity gates overall water changes; conditional matched-job comparisons are
 qualified, and negative/zero results remain honest. This is not evidence of real
-facility savings or a global optimum. Stage 06 integration review and later
-release/deployment audits have not been invoked. There is no deployed demo URL.
+facility savings or a global optimum. Stage 06 integration evidence is recorded
+in [harness/INTEGRATION_REPORT.md](harness/INTEGRATION_REPORT.md). Later independent
+QA, scientific review and release/deployment gates remain open. There is no deployed demo URL.
 
 See [docs/MODEL_SPEC.md](docs/MODEL_SPEC.md#9-stage-02-implemented-synthetic-assumptions-synthetic-v1)
 for exact distributions, four preset transformations, units and limitations.
@@ -157,11 +158,110 @@ The runner starts the actual production-mode FastAPI/static application on
 `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium`. Checks cover actual API-driven
 results, KPI/accounting trace, decisions, JSON/CSV, responsive layouts, keyboard
 operation, reduced motion, error recovery and axe checks of initial/result
-states. This is Stage 05 smoke coverage, not the complete Stage 06/07 integration
-or accessibility audit. Browser traces/screenshots are ignored local artifacts.
+states. The original Stage 05 checks remain intact. Run the additional Stage 06
+journeys after building:
+
+```bash
+npm --prefix frontend run test:integration
+```
+
+This starts the production app on 127.0.0.1:10006 and a separate **test-only**
+API on 10009. The latter injects invented negative/zero/nonparity/infeasible
+inputs into the real engine and a controlled failure; it is never shipped as
+a production scenario. Both suites accept `AQUACOMPUTE_TEST_URL=http://127.0.0.1:10001`
+to target a running production Docker container for ordinary scenarios. They
+check exports downloaded by the browser, repeated/draft/changed runs and
+responsive use. Browser traces/screenshots are ignored local artifacts.
+Automated Chromium/axe evidence does not replace a full accessibility audit.
 Test-only adversarial responses can be recaptured with
 `.venv/bin/python scripts/generate_ui_fixtures.py`; they use the real Python
 engine and are never bundled as dashboard results.
+
+### Architecture, accounting and comparison basis
+
+The single Python/Uvicorn process serves compiled React assets, SPA fallback and
+the API on the same port. Vite/Node is build-time only in Docker. Each comparison
+generates one frozen scenario; independent capacity engines run the
+requested policies, then the API serializes bounded outcomes and trace previews.
+The browser renders those fields and exports the last successful response.
+There is no runtime weather/service dependency, background queue or shared
+mutable scheduler state.
+
+For an accepted job, using the chosen fictional site's constants:
+
+| Quantity | Equation | Unit |
+| --- | --- | --- |
+| Facility electricity | IT energy × PUE | kWh |
+| Direct consumptive proxy | IT energy × site WUE | L |
+| Indirect electricity-related water | Facility electricity × grid-water intensity | L |
+| Total operational water | Direct + indirect | L |
+| Operational carbon | Facility electricity × carbon intensity | kg CO2e |
+| Electricity cost | Facility electricity × electricity price | USD |
+
+Jobs arrive during a synthetic 60-minute window. The short/batch/long mixture is
+65%/30%/5%, with class-specific durations, slot demands and energy; regional
+origins, deadline slack and latency caps are invented distributions documented
+in MODEL_SPEC section 9. Presets transform facility assumptions while retaining
+the fixed-seed workload. Scarcity changes modeled physical intensity and stress;
+stress scores themselves are never added to liters. Static constants are
+illustrative proxies, not weather predictions or measured facility efficiencies.
+
+Local-first chooses lowest feasible synthetic network latency. Water-aware chooses
+lowest feasible direct + indirect liters. Multi-objective uses per-arrival
+min–max normalization of feasible water/carbon/cost/latency with subjective
+weights. All are online greedy heuristics; deterministic ties use latency/site
+ID. Jobs start on arrival or are rejected, with slots reserved through modeled
+completion. There is no queue, migration or preemption. Idle/network/embodied
+impacts, withdrawals, rebound and real infrastructure are outside the boundary.
+
+Compare completed **IDs**, not just counts. Different completed sets suppress
+overall water change. Shared-job totals describe a selected subset under each
+policy's own assignments and may be biased; they do not restore equal full-workload
+service. Negative changes mean more modeled water; zero means no difference.
+With zero baseline water, percentage change is undefined. Completed-job deadline
+compliance is conditional on admitted work; also inspect rejection and
+generated-work service rates.
+
+### Downloads and a 90-second walkthrough
+
+1. Open the dashboard; leave Typical / 300 jobs / seed 42 and run comparison.
+2. Read each policy's direct/indirect water and completion count. Read the
+   comparison qualification before interpreting any change. Inspect electricity,
+   carbon, cost, deadline service and network latency in the metrics table.
+3. Select a facility, then a job and policy to inspect actual feasibility and
+   placement decisions. Only the first configured N jobs have candidate previews;
+   all outcome rows remain available.
+4. Open the methodology equations and assumptions. Download JSON and CSV.
+5. Run the same settings again for identical scientific results (elapsed timing
+   varies). Change seed, then try Heatwave; the new run replaces the displayed
+   response. Draft edits alone never relabel the earlier download.
+
+JSON is the full archive: raw parameters, versions/hashes, assumptions, units,
+policy summaries, comparisons, all jobs/outcomes and bounded decision traces.
+CSV is the documented flat alternative: **one row per job per policy**, including
+rejections. Resource columns end in `_kwh`, `_l`, `_kg_co2e` or `_usd`; timeline
+columns are minutes and network latency is milliseconds. Rows include input and
+experiment hashes, version/provenance, `run_parameters_json`, chosen facility
+assumptions, service parity, shared-job membership, headline change and warnings.
+Sum resource columns by policy to reconstruct its summary; filter shared IDs to
+reconstruct conditional matched totals. Blank means undefined, never zero by
+default. CSV omits full unchosen-site records, boundary prose and candidate
+traces: retain JSON for those. Exports include all outcomes, independent of
+screen pagination/search, and never rerun the simulation.
+
+For bounded local HTTP/resource observations against a running container:
+
+```bash
+.venv/bin/python scripts/verify_integration.py --base-url http://127.0.0.1:10001 --container aquacompute-integration --samples 3 --output /tmp/aquacompute-integration.json
+```
+
+This validates live OpenAPI, scientific replay, dimensions, capacity intervals and
+job/site/matched conservation at 50/300/2,000 jobs across all presets. It records
+actual HTTP elapsed time/response bytes and, when Docker access is available,
+process RSS and cumulative high-water memory. Local observations do not establish
+Render Free performance or an enforced CPU/RAM limit. Add `--verify-restart`
+only when explicitly ready to restart the named local container after samples;
+this also checks scientific replay and overlapping 200/429 admission.
 
 ### Configuration and dependency updates
 
@@ -248,7 +348,11 @@ No real customer workloads, physical water meters, paid APIs, user accounts, aut
 
 ## Rendering/deployment notes
 
-The Dockerfile builds the Stage 01 foundation; the complete simulator still requires subsequent stages. The Render Free tier can spin down on idle, has limited CPU/RAM and ephemeral filesystem. The planned simulator will export results locally instead of relying on a server database. See `docs/RENDER_GUIDE.md` and the current official documentation linked there.
+The Dockerfile builds the integrated simulator and dashboard as one web service.
+The Render Free tier can spin down on idle, has limited CPU/RAM and ephemeral
+filesystem. Downloads are generated locally in the browser. Actual Render
+deployment, plan/schema currency, sleep/cold-start behavior and resource fitness
+remain NOT_VERIFIED. See `docs/RENDER_GUIDE.md` and the official sources linked there.
 
 ## Source of truth
 
