@@ -3,6 +3,7 @@
 import math
 from dataclasses import dataclass, fields
 
+from .latency import network_latency_ms
 from .models import Facility, Job, JobOutcome, ResourceUsage, Scenario
 
 
@@ -80,6 +81,7 @@ def aggregate_outcomes(
         raise ValueError("Duplicate facility ID")
     accepted = tuple(x for x in outcomes if x.status == "accepted")
     groups: dict[str, list[ResourceUsage]] = {s.id: [] for s in facilities}
+    events = {s.id: [] for s in facilities}
     for outcome in accepted:
         if outcome.facility_id not in sites:
             raise ValueError("Outcome references unknown facility")
@@ -89,7 +91,25 @@ def aggregate_outcomes(
             raise ValueError(
                 "Outcome resources do not match job and facility assumptions"
             )
+        if outcome.latency_ms != network_latency_ms(
+            outcome.job.origin, sites[outcome.facility_id].location
+        ):
+            raise ValueError("Outcome latency does not match the modeled geometry")
         groups[outcome.facility_id].append(outcome.resources)
+        # Independent report validation, including manually constructed rows.
+        # Half-open intervals release completions before simultaneous arrivals.
+        events[outcome.facility_id].extend(
+            (
+                (outcome.job.arrival_min, 1, outcome.job.slots_required),
+                (outcome.completion_min, 0, -outcome.job.slots_required),
+            )
+        )
+    for site_id, timeline in events.items():
+        occupied = 0
+        for _, _, delta in sorted(timeline):
+            occupied += delta
+            if not 0 <= occupied <= sites[site_id].capacity_slots:
+                raise ValueError("Outcome intervals exceed facility capacity")
     by_site = tuple(
         FacilityTotals(s, len(groups[s]), sum_resources(tuple(groups[s])))
         for s in sorted(sites)

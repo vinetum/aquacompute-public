@@ -120,3 +120,14 @@ seeds or failure switches exist in the production application. See
 [INTEGRATION_REPORT.md](../harness/INTEGRATION_REPORT.md) for executed evidence,
 measurement conditions and limitations. Full accessibility/release audits remain
 separate gates.
+
+### Stage 07 response-integrity checks
+
+Echoed parameters must agree internally with top-level run identity; policy
+versions and bounded trace metadata/counts/unique job IDs must be consistent.
+Contradictions fail closed while preserving and labeling the earlier successful
+response and its downloads. Coherent returned-run parameters remain the caption
+source even when editable draft settings differ. No scientific formula, exact
+value, design/layout/color or scheduler behavior changed. New real-API browser
+checks cover keyboard details/filter/paging/policy controls and deliberately
+corrupted typed response recovery; QA_REPORT.md records the overall blocked gate.

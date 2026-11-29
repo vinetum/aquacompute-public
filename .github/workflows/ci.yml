@@ -1,0 +1,97 @@
+name: Verification
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verification-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install locked dependencies
+        run: make setup
+      - name: Python dependency consistency, lint and backend tests
+        run: |
+          .venv/bin/python -m pip check
+          make lint-backend
+          make test
+      - name: Frontend tests, lint, types and production build
+        run: |
+          npm --prefix frontend test
+          npm --prefix frontend run lint
+          npm --prefix frontend run typecheck
+          npm --prefix frontend run build
+      - name: Generated API contract drift
+        run: |
+          .venv/bin/python scripts/export_openapi.py --check
+          make api-contract
+          git diff --exit-code -- docs/openapi.json frontend/src/api/schema.d.ts
+      - name: Install the pinned Playwright Chromium and system dependencies
+        run: cd frontend && npx playwright install --with-deps chromium
+      - name: Real API browser and integration journeys
+        run: |
+          npm --prefix frontend run test:browser
+          npm --prefix frontend run test:integration
+
+  container:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Install verification dependencies
+        run: make setup-backend
+      - name: Build the production image
+        run: docker build -t aquacompute:ci .
+      - name: Assert kernel-enforced small-instance profile and smoke
+        run: >-
+          .venv/bin/python scripts/smoke_container.py --image aquacompute:ci
+          --name aquacompute-ci-qa --port 10001 --request-limits --require-limits
+          --keep-running --output '${{ runner.temp }}/qa-evidence/container.json'
+      - name: Cold/warm observations, replay and accounting
+        run: >-
+          .venv/bin/python scripts/benchmark.py --container aquacompute-ci-qa
+          --base-url http://127.0.0.1:10001
+          --output '${{ runner.temp }}/qa-evidence/benchmark.json'
+      - name: Live slow-body, disconnection and admission recovery
+        run: >-
+          .venv/bin/python scripts/probe_reliability.py --container aquacompute-ci-qa
+          --base-url http://127.0.0.1:10001
+          --output '${{ runner.temp }}/qa-evidence/reliability.json'
+      - name: Retain actual observations, including failures
+        if: always()
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          name: container-observations
+          path: ${{ runner.temp }}/qa-evidence/*.json
+          retention-days: 7
+          if-no-files-found: warn
+      - name: Remove only the test container
+        if: always()
+        run: docker rm -f aquacompute-ci-qa >/dev/null 2>&1 || true

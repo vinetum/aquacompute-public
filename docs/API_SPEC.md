@@ -88,7 +88,7 @@ default raw/normalized weights, units, versions and synthetic model boundary.
 unchanged; MODEL_SPEC section 10 remains authoritative. A dimensionless score
 is never returned as liters or as measured water savings.
 
-Example with all three policies (no frontend controls are implemented yet):
+Example with all three policies (also supported by the dashboard controls):
 
 ```json
 {"seed":42,"job_count":300,"scenario":"capacity","algorithms":["local_first","water_aware","multi_objective"],"objective_weights":{"water":1,"carbon":1,"cost":1,"latency":1},"decision_limit":10}

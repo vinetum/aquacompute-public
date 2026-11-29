@@ -1,6 +1,6 @@
 # AquaCompute
 
-## Current implementation: Stage 06 integrated local demo
+## Current implementation: Stage 07 verification
 
 AquaCompute is a working local React/TypeScript dashboard over the Stage 04
 FastAPI API. Configure a synthetic scenario, seed and workload; compare the
@@ -13,9 +13,11 @@ invented. The model, scheduling behavior and API contract are unchanged.
 All results are illustrative synthetic operational estimates. Exact completed-job
 ID parity gates overall water changes; conditional matched-job comparisons are
 qualified, and negative/zero results remain honest. This is not evidence of real
-facility savings or a global optimum. Stage 06 integration evidence is recorded
-in [harness/INTEGRATION_REPORT.md](harness/INTEGRATION_REPORT.md). Later independent
-QA, scientific review and release/deployment gates remain open. There is no deployed demo URL.
+facility savings or a global optimum. Stage 07 local regression/scientific checks
+pass, but its overall gate is **FAIL** pending unresolved high base-image advisory
+triage. See [harness/QA_REPORT.md](harness/QA_REPORT.md) for findings, fixes, exact
+commands and observations, and [Stage 06 evidence](harness/INTEGRATION_REPORT.md)
+for the predecessor. Scientific review and release/deployment gates remain open. There is no deployed demo URL.
 
 See [docs/MODEL_SPEC.md](docs/MODEL_SPEC.md#9-stage-02-implemented-synthetic-assumptions-synthetic-v1)
 for exact distributions, four preset transformations, units and limitations.
@@ -198,12 +200,12 @@ For an accepted job, using the chosen fictional site's constants:
 | Operational carbon | Facility electricity × carbon intensity | kg CO2e |
 | Electricity cost | Facility electricity × electricity price | USD |
 
-Jobs arrive during a synthetic 60-minute window. The short/batch/long mixture is
+Jobs arrive during a synthetic 120-minute window. The short/batch/long mixture is
 65%/30%/5%, with class-specific durations, slot demands and energy; regional
 origins, deadline slack and latency caps are invented distributions documented
 in MODEL_SPEC section 9. Presets transform facility assumptions while retaining
-the fixed-seed workload. Scarcity changes modeled physical intensity and stress;
-stress scores themselves are never added to liters. Static constants are
+the fixed-seed workload. Scarcity multiplies the Austin/Dallas/Phoenix site WUE proxy by 1.5; no
+water-stress index is modeled or added to physical liters. Static constants are
 illustrative proxies, not weather predictions or measured facility efficiencies.
 
 Local-first chooses lowest feasible synthetic network latency. Water-aware chooses
@@ -262,6 +264,46 @@ process RSS and cumulative high-water memory. Local observations do not establis
 Render Free performance or an enforced CPU/RAM limit. Add `--verify-restart`
 only when explicitly ready to restart the named local container after samples;
 this also checks scientific replay and overlapping 200/429 admission.
+
+### Stage 07 verification commands
+
+`make lint-backend` uses the pinned dev Ruff. The new deterministic property sweep
+uses independent Decimal equations and arrival ledgers; no property-testing
+runtime dependency is required. Original tests remain intact.
+
+```bash
+make test
+make lint-backend
+npm --prefix frontend test
+npm --prefix frontend run lint
+npm --prefix frontend run typecheck
+npm --prefix frontend run build
+make api-contract
+git diff --exit-code -- docs/openapi.json frontend/src/api/schema.d.ts
+```
+
+For a **new explicitly named local test container** after building the image:
+
+```bash
+.venv/bin/python scripts/smoke_container.py --image aquacompute:local --name aquacompute-qa --port 10001 --request-limits --keep-running --output /tmp/aquacompute-container.json
+.venv/bin/python scripts/benchmark.py --base-url http://127.0.0.1:10001 --container aquacompute-qa --output /tmp/aquacompute-benchmark.json
+.venv/bin/python scripts/probe_reliability.py --base-url http://127.0.0.1:10001 --container aquacompute-qa --output /tmp/aquacompute-reliability.json
+docker stop aquacompute-qa
+docker rm aquacompute-qa
+```
+
+The last two probes **restart that named container**. The smoke command preserves
+an existing container instead of replacing it. It requests .5 CPU /512 MiB /no
+swap but reports NOT_VERIFIED when kernel enforcement cannot be established;
+`--require-limits` fails on that condition for capable CI hosts. Docker accepting
+flags is insufficient proof. Cold means first comparison after process restart,
+with host caches retained. Measurements are local/CI observations, not Render or
+real-world savings benchmarks. No runtime Node, pip, database or external API.
+
+The Actions workflow covers backend/frontend/lint/types/contracts/production
+build/browser and a separate enforced-profile container job with raw artifacts.
+A green functional workflow does not waive the open image-advisory gate. Runtime
+base/security package pins require deliberate refresh when repositories change.
 
 ### Configuration and dependency updates
 

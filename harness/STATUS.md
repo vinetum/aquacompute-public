@@ -1,8 +1,8 @@
 # AquaCompute implementation status
 
-**Overall state:** INTEGRATED_DEMO_VERIFIED_LOCALLY — independent QA/release/deployment gates remain open
-**Current phase:** 06 complete; 07 next, not invoked
-**Last actual verification:** 2026-11-17 (America/Chicago), Stage 06: 251 backend tests; 53 frontend tests; 15 integration + 6 preserved browser checks; lint/type/build/API regeneration; real production Docker/SPA/restart; 36 measured comparisons with scientific audits. Render NOT_VERIFIED.
+**Overall state:** QA_AUDITED_BLOCKED — unresolved high base-image advisory triage; release/deployment gates remain open
+**Current phase:** 07 audit complete; gate FAIL; remediate before Stage 08
+**Last actual verification:** 2026-11-29 (America/Chicago): 322 backend tests, 61 frontend tests, 6 +18 browser checks, lint/type/build/contract/Docker/reliability checks and 48 cold/warm comparisons passed. Image scan retains 53 HIGH entries /13 distinct IDs without reported fixes; overall Stage 07 FAIL. Local CPU/RAM enforcement NOT_VERIFIED; Render NOT_VERIFIED.
 **Stage 00 gate:** PASS for orientation/planning only; no application readiness implied.
 **Stage 01 gate:** PASS for the web foundation; full simulator/release gates remain open.
 **Stage 02 gate:** PASS for immutable inputs, capacity/feasibility primitives and scientific accounting only.
@@ -10,6 +10,7 @@
 **Stage 04 gate:** PASS for typed health/metadata/compare, scientific integration, safe failures and bounded work/output; Render NOT_VERIFIED.
 **Stage 05 gate:** PASS for API-backed dashboard, scientific presentation, controls/inspection/exports and local verification; Render NOT_VERIFIED.
 **Stage 06 gate:** PASS for local checkpoints A–D, full-stack journeys, exports, replay and production Docker evidence; independent QA/deployment gates remain open.
+**Stage 07 gate:** FAIL: local application/scientific checks pass, but high-severity runtime-image advisory applicability/patching remains unresolved. See QA_REPORT.md.
 **Live deployment URL:** Not yet deployed.
 
 **Stage 00 source (historical):** `vinetum/aquacompute`, `main` at `43ee1ac0f5e82ab3b4c6e44b809d383414d59890`.
@@ -18,6 +19,80 @@ and materialized locally; their Git blob hashes are checked against the recursiv
 Local branch `orientation-plan`, snapshot baseline `699ce6b3f91fc810f2d4903f81ebd8af2c46baec`
 is a local snapshot commit, NOT an upstream commit. Upstream uncommitted changes are
 not observable. No remote writes or pushes were performed during Stage 00.
+
+## Phase 07 — 2026-11-29: adversarial QA (blocked security gate)
+
+- **Gate: FAIL**, despite passing local application regressions. The final image
+  retains 53 scanner HIGH package/advisory entries representing 13 distinct IDs
+  with no fixed Debian package version reported. No remote exploit is asserted;
+  applicability/patching is unresolved, not waived. Stage 08 was not invoked.
+- Safe source sync: clean fresh clone of main
+  `f9f8082800346a39de1c1b8e1c169145dead737b`, confirmed by GitHub and `git ls-remote`;
+  merged PR #7's `0899d46...` head is an ancestor. New `stage07-verification`
+  branch starts from updated origin/main; delivery PR targets main. All prior
+  specifications, prompts, tests and Git history preserved.
+- Read the complete required specifications/status/plan/API/Stage 06 report and
+  Stage 07 prompt, then audited actual code independently of prior PASS reports.
+  README's 60-minute/stress description contradicted the authoritative generator
+  ([0,120] minutes; three WUE proxies ×1.5); fixed prose, not scientific inputs.
+- Fixed malformed static-path 500s and SPA index-symlink containment; strengthened
+  aggregation against fabricated over-capacity/incorrect-latency records and
+  client validation against internally contradictory parameters/trace metadata.
+  Original tests/assertions and all valid scientific results remain unchanged.
+- Added 71 backend cases: Decimal/analytic hand reference, 25 generated ledger /
+  rank/conservation/replay cases, one-ULP releases, forged records and malformed /
+  extreme HTTP inputs. Added 8 frontend and 3 browser cases. No new algorithm,
+  dataset, product feature or layout/color redesign. Only Ruff 0.17.6 was added
+  as a pinned dev dependency; previous Python/frontend pins remain unchanged.
+- `make test`: **322 passed**, one inherited warning, 18.73 s.
+  `npm --prefix frontend test`: **61 passed /5 files**, 8.20 s. Backend/frontend
+  lint, TypeScript, production build, OpenAPI check/regeneration/drift and
+  actionlint: **PASS**. No Python static type-checker is configured/claimed.
+- Final patched Docker image browser suites: **6 passed /32.3 s** and
+  **18 passed /1.4 min**, including desktop/tablet/mobile/320px, keyboard, reduced
+  motion, axe, all details/filters/paging, real metrics/downloads, prior-run
+  preservation, retries and zero/negative/nonparity/infeasible/empty states.
+  Seven adversarial/failure cases remain in the isolated real-engine test API.
+- Final image `sha256:d59b54f1979bb41e574e8f0c4f095e9a1dd8c08df6d1cdb4710c56f81fa0b59e`
+  built and ran actual HTTP/static/SPA/PORT/restart checks. UID 10001, one worker,
+  read-only filesystem, no Node/pip/build CA. Requested .5 CPU/512 MiB flags were
+  accepted locally, but kernel exposed inherited 2-CPU/8-GiB parent values and
+  no cgroup driver; per-container enforcement is **NOT_VERIFIED**, not inferred.
+- Forty-eight real cold/warm comparisons (all presets, 50/300/2,000 jobs, all
+  policies/50 previews) pass scientific audits and exactly match Stage 06
+  scientific fingerprints. Warm medians across presets: **51.22–55.63 ms**,
+  **184.30–275.12 ms**, **1,192.70–1,614.85 ms**. Highest process VmHWM **98.44 MiB**;
+  largest wire response **3,593,022 bytes**. These are local observations.
+- Historical +25.93% /+55.17% outliers were investigated with serial alternating
+  base/candidate requests on the same interpreter/dependencies/host. Six measured
+  pairs per case retained identical science; median HTTP ratios 1.099 /0.890 /
+  1.023. The largest historical difference was not reproduced; no speed benefit
+  or production/regression guarantee inferred from these short noisy samples.
+- Actual slow-body **408 after 5,011.82 ms**, health **200 /3.01 ms** during receive;
+  disconnected client holds permit (**429**) then recovers; conflicting lengths
+  get transport 400; restart replays exactly; maximum concurrency gives **200 +
+  429**, health **200**. Cooperative compute budgets remain unchanged.
+- pip-audit (23 app/dev packages) and npm audit: no known advisories in those
+  feeds. Bandit: one LOW intentional simulation RNG finding, not suppressed.
+  Trivy initially reported 235 entries, including 54 HIGH. Applied verified
+  zstd/shadow security package pins, pinned the audited runtime base and removed
+  build-only pip: nine package/advisory instances cleared. Final scan still has
+  **226 OS entries: 53 HIGH, 79 MEDIUM, 81 LOW, 13 UNKNOWN**. No available reported
+  fixed versions remain. This does not establish that each is remotely exploitable.
+- Added read-only-token/full-SHA-pinned GitHub Actions for tests/lint/types/API
+  drift/build/browser and a separate container job requiring actual kernel
+  .5 CPU/512 MiB enforcement before measurements. Hosted results are recorded in
+  QA_REPORT.md after publication; local flags alone are never a passed constraint.
+- Reproducible findings, exact commands, failures, numerical checks, risk severity
+  and limits: [QA_REPORT.md](QA_REPORT.md). Raw evidence:
+  [QA_BENCHMARK.json](QA_BENCHMARK.json), [QA_PERFORMANCE_COMPARISON.json](QA_PERFORMANCE_COMPARISON.json),
+  [QA_CONTAINER.json](QA_CONTAINER.json), [QA_RELIABILITY.json](QA_RELIABILITY.json),
+  [QA_DEPENDENCIES.json](QA_DEPENDENCIES.json), [QA_IMAGE_AUDIT.json](QA_IMAGE_AUDIT.json).
+- Remaining: high image advisory resolution; actual Render/public deployment and
+  current plan/schema; constrained production/load and full assistive-technology /
+  cross-browser checks. No runtime external service or account setting changed.
+- Exact next action: `prompts/12_FIX_AND_REVERIFY.md` for remaining image advisories,
+  then repeat Stage 07 before `prompts/08_ADVERSARIAL_REVIEW.md`.
 
 ## Phase 06 — 2026-11-17: full-stack integration
 
@@ -241,7 +316,7 @@ host wake-up. Explain this in README; measure the actual service before speed cl
 | Medium: ephemeral filesystem and cold starts undermine demo | Stateless operation; browser export; restart smoke, clear free-host expectations 06/09/10. |
 | Medium: exports/rounding hide scientific discrepancies | Full compact job records and provenance, underlying precision retained, trace displayed KPI back to API/accounting; reconciliation 06/07. |
 
-## Current blockers and next action
+## Historical blockers and next action at the Stage 05 handoff
 
 - No blocker to beginning stage 06 when explicitly invoked. The dashboard calls
   the existing API with real controls, results, facility/job inspection and
@@ -266,8 +341,8 @@ host wake-up. Explain this in README; measure the actual service before speed cl
 | 03 | PASS (library only) | 185 backend tests; independent score/interval oracles; counterexamples; canonical hash-seed reproducibility; backend lint, TS typecheck and frontend build | No HTTP/UI comparison or production-load/deployment verification |
 | 04 | PASS (API only) | 247 tests; strict schemas, replay and parity integration, stream/output limits, concurrency/cancellation/deadline checks, generated OpenAPI/TS, lint and frontend build | Dashboard verification recorded in Stage 05; actual Render behavior remains unverified |
 | 05 | PASS (dashboard only) | UX follow-up: 53 frontend tests, 6 API browser/axe checks, lint/type/build; original 247 backend tests and Docker/HTTP smoke preserved below | Stage 06 integration and full cross-browser/manual accessibility/production deployment audits remain open |
-| 06 | NOT_STARTED | None | None |
-| 07 | NOT_STARTED | None | None |
+| 06 | PASS (local integration) | 251 backend /53 frontend /15 integration +6 browser; actual Docker, exports and 36 measured comparisons | Historical evidence above; Render unverified |
+| 07 | FAIL (image security gate) | 322 backend /61 frontend /24 browser; actual Docker/audits/48 cold-warm comparisons; QA_REPORT.md | 53 HIGH scanner entries /13 distinct unresolved advisory IDs; no blanket waiver |
 | 08 | NOT_STARTED | None | None |
 | 09 | NOT_STARTED | None | None |
 | 10 | NOT_STARTED | None | None |

@@ -49,6 +49,17 @@ def create_app(
     app.state.active_comparison = None
     app.add_middleware(CompareBodyLimit, limits=app.state.api_limits)
 
+    def static_target(path: str):
+        # Malformed URL paths and mispackaged symlinks are misses, not server
+        # failures. Apply the same containment check to the SPA index fallback.
+        try:
+            target = (static_dir / path).resolve()
+            if target.is_relative_to(static_dir):
+                return target, target.is_file()
+        except (OSError, ValueError, RuntimeError):
+            pass
+        raise HTTPException(404)
+
     @app.exception_handler(HTTPException)
     async def http_error(_: Request, exc: HTTPException):
         messages = {
@@ -107,10 +118,8 @@ def create_app(
             raise HTTPException(404)
         if request.method not in {"GET", "HEAD"}:
             raise HTTPException(405, headers={"Allow": "GET, HEAD"})
-        candidate = (static_dir / path).resolve()
-        if not candidate.is_relative_to(static_dir):
-            raise HTTPException(404)
-        if candidate.is_file():
+        candidate, exists = static_target(path)
+        if exists:
             return FileResponse(candidate)
         if (
             path == "assets"
@@ -118,8 +127,8 @@ def create_app(
             or "." in path.rsplit("/", 1)[-1]
         ):
             raise HTTPException(404)
-        index = static_dir / "index.html"
-        if not index.is_file():
+        index, exists = static_target("index.html")
+        if not exists:
             return error_response(
                 503,
                 "frontend_not_built",

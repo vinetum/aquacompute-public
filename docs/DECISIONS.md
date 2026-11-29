@@ -105,3 +105,21 @@ Codex should append materially significant deviations with date, alternative and
   CSV is a precise flat outcome export with provenance and conditional basis.
   Neutral visual treatment for zero/negative/undefined changes prevents policy
   identity colors from implying a favorable outcome.
+
+## Stage 07 audit additions — 2026-11-29
+
+- ADR-027: Apply containment and filesystem-error handling to every static target,
+  including SPA fallback. Malformed URL paths are 404, not 500; mispackaged
+  symlinks cannot disclose outside files.
+- ADR-028: Independently validate half-open capacity intervals and modeled latency
+  when aggregating reports, including manually constructed rows. Valid engine
+  outputs and formula/tie semantics are unchanged; Stage 06 fingerprints replay.
+- ADR-029: Reject internally contradictory echoed parameters/run versions/trace
+  disclosures before display. Preserve coherent returned-run identity and
+  previous-result/draft behavior; no frontend scientific calculation or redesign.
+- ADR-030: Record kernel evidence for requested resource limits; accepted Docker
+  flags are not proof. Cold/warm and paired-control observations are bounded
+  local evidence, not Render or production predictions.
+- ADR-031: Apply available image fixes, retain full advisory evidence and block the
+  gate on unresolved high-advisory triage. Application lockfile audits and green
+  functional CI do not establish image security. No blanket vulnerability waiver.

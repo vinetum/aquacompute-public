@@ -14,7 +14,9 @@ RUN --mount=type=secret,id=proxy_ca \
     if [ -f /run/secrets/proxy_ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/proxy_ca; fi; \
     npm ci --include=dev && npm run build
 
-FROM python:3.12-slim AS runtime
+# Pin the audited Debian 13 base; refresh this digest and security package pins
+# together when the upstream image/repositories change.
+FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 AS runtime
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     APP_ENV=production
@@ -22,7 +24,14 @@ WORKDIR /app/backend
 COPY backend/requirements.txt ./requirements.txt
 RUN --mount=type=secret,id=proxy_ca \
     if [ -f /run/secrets/proxy_ca ]; then export PIP_CERT=/run/secrets/proxy_ca; fi; \
-    pip install --no-cache-dir -r requirements.txt
+    apt-get update \
+    && apt-get install -y --no-install-recommends --only-upgrade \
+        libzstd1=1.5.7+dfsg-1+deb13u1 \
+        passwd=1:4.17.4-2+deb13u1 \
+        login.defs=1:4.17.4-2+deb13u1 \
+    && rm -rf /var/lib/apt/lists/* \
+    && python -m pip install --no-cache-dir -r requirements.txt \
+    && python -m pip uninstall -y pip
 COPY backend/ ./
 COPY --from=frontend-build /build/frontend/dist/ ./app/static/
 # Normalize restrictive host umasks so the non-root runtime can read source and
