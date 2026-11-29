@@ -70,8 +70,12 @@ pip. Ruff is pinned in dev requirements; previous pins/assertions remain.
 container verification on capable hosted runners. `scripts/{benchmark,
 compare_performance,probe_reliability,smoke_container}.py` and QA_* JSON files retain
 actual cold/warm, paired-control, reliability, image/dependency and kernel evidence.
-`harness/QA_REPORT.md` is the acceptance source: local scientific/application checks
-pass, but Stage 07 is FAIL until remaining high image advisories are patched or
+Hosted run 46237770752 passed both jobs on implementation 03714816; its
+checksum-verified artifact JSON is retained as `harness/QA_HOSTED_*.json` alongside
+job/step outcomes. Kernel-enforced .5 CPU/512 MiB/zero-swap measurements include
+48 replay/accounting checks plus live recovery probes. Draft PR #8 targets main.
+`harness/QA_REPORT.md` is the acceptance source: local and hosted scientific/application
+checks pass, but Stage 07 is FAIL until remaining high image advisories are patched or
 resolved with per-advisory evidence. Actual Render remains unverified. Next is
 `prompts/12_FIX_AND_REVERIFY.md`, then repeat 07; 08 is not started automatically.
 

@@ -2,7 +2,7 @@
 
 **Overall state:** QA_AUDITED_BLOCKED — unresolved high base-image advisory triage; release/deployment gates remain open
 **Current phase:** 07 audit complete; gate FAIL; remediate before Stage 08
-**Last actual verification:** 2026-11-29 (America/Chicago): 322 backend tests, 61 frontend tests, 6 +18 browser checks, lint/type/build/contract/Docker/reliability checks and 48 cold/warm comparisons passed. Image scan retains 53 HIGH entries /13 distinct IDs without reported fixes; overall Stage 07 FAIL. Local CPU/RAM enforcement NOT_VERIFIED; Render NOT_VERIFIED.
+**Last actual verification:** 2026-11-29 (America/Chicago): 322 backend tests, 61 frontend tests, 6 +18 browser checks, lint/type/build/contract/Docker/reliability checks passed locally and in hosted CI. Both local and hosted 48-comparison matrices passed; hosted .5 CPU/512 MiB/zero-swap limits kernel-verified. Image scan retains 53 HIGH entries /13 distinct IDs without reported fixes; overall Stage 07 FAIL. Local CPU/RAM enforcement NOT_VERIFIED; Render NOT_VERIFIED.
 **Stage 00 gate:** PASS for orientation/planning only; no application readiness implied.
 **Stage 01 gate:** PASS for the web foundation; full simulator/release gates remain open.
 **Stage 02 gate:** PASS for immutable inputs, capacity/feasibility primitives and scientific accounting only.
@@ -10,7 +10,7 @@
 **Stage 04 gate:** PASS for typed health/metadata/compare, scientific integration, safe failures and bounded work/output; Render NOT_VERIFIED.
 **Stage 05 gate:** PASS for API-backed dashboard, scientific presentation, controls/inspection/exports and local verification; Render NOT_VERIFIED.
 **Stage 06 gate:** PASS for local checkpoints A–D, full-stack journeys, exports, replay and production Docker evidence; independent QA/deployment gates remain open.
-**Stage 07 gate:** FAIL: local application/scientific checks pass, but high-severity runtime-image advisory applicability/patching remains unresolved. See QA_REPORT.md.
+**Stage 07 gate:** FAIL: local and hosted application/scientific checks pass, but high-severity runtime-image advisory applicability/patching remains unresolved. See QA_REPORT.md.
 **Live deployment URL:** Not yet deployed.
 
 **Stage 00 source (historical):** `vinetum/aquacompute`, `main` at `43ee1ac0f5e82ab3b4c6e44b809d383414d59890`.
@@ -81,13 +81,28 @@ not observable. No remote writes or pushes were performed during Stage 00.
   fixed versions remain. This does not establish that each is remotely exploitable.
 - Added read-only-token/full-SHA-pinned GitHub Actions for tests/lint/types/API
   drift/build/browser and a separate container job requiring actual kernel
-  .5 CPU/512 MiB enforcement before measurements. Hosted results are recorded in
-  QA_REPORT.md after publication; local flags alone are never a passed constraint.
+  .5 CPU/512 MiB enforcement before measurements. Hosted run
+  [46237770752](https://github.com/vinetum/aquacompute/actions/runs/46237770752)
+  passed both jobs, including 322 backend /61 frontend /24 browser checks and
+  48 actual container comparisons. Kernel .5 CPU/512 MiB/zero-swap enforcement
+  is VERIFIED on that runner; local enforcement remains NOT_VERIFIED.
+- Hosted maximum-workload warm medians **1,388.04–1,549.43 ms**, process VmHWM
+  **98.11 MiB**, largest wire response **3,593,022 bytes**. Slow-body 408, retained
+  permit/recovery, restart/replay, maximum 200+429 and responsive health passed
+  under those constraints. Controlled CI observations, not Render/load claims.
+- Implementation commit `03714816bb6a6aa053f3a4922da746c872de7eb6`,
+  [draft PR #8](https://github.com/vinetum/aquacompute/pull/8) targets main. CI tested
+  PR merge `31428a6aef1711004c134899ae2ec826cdf8211c`, whose fetched tree equals
+  the implementation tree exactly. This evidence follow-up preserves downloaded
+  JSON beyond hosted artifact retention; draft status reflects the open gate.
 - Reproducible findings, exact commands, failures, numerical checks, risk severity
   and limits: [QA_REPORT.md](QA_REPORT.md). Raw evidence:
   [QA_BENCHMARK.json](QA_BENCHMARK.json), [QA_PERFORMANCE_COMPARISON.json](QA_PERFORMANCE_COMPARISON.json),
   [QA_CONTAINER.json](QA_CONTAINER.json), [QA_RELIABILITY.json](QA_RELIABILITY.json),
   [QA_DEPENDENCIES.json](QA_DEPENDENCIES.json), [QA_IMAGE_AUDIT.json](QA_IMAGE_AUDIT.json).
+  Hosted job outcomes and checksum-verified artifacts:
+  [QA_HOSTED_CI.json](QA_HOSTED_CI.json), [QA_HOSTED_CONTAINER.json](QA_HOSTED_CONTAINER.json),
+  [QA_HOSTED_BENCHMARK.json](QA_HOSTED_BENCHMARK.json), [QA_HOSTED_RELIABILITY.json](QA_HOSTED_RELIABILITY.json).
 - Remaining: high image advisory resolution; actual Render/public deployment and
   current plan/schema; constrained production/load and full assistive-technology /
   cross-browser checks. No runtime external service or account setting changed.

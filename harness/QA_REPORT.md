@@ -3,7 +3,7 @@
 Observed 2026-11-29 (America/Chicago).
 
 **Stage 07 gate: FAIL — unresolved high-severity base-image advisory triage.**
-Scientific, functional and local regression checks pass. This is not a release,
+Scientific, functional, local and hosted CI regression checks pass. This is not a release,
 Render-readiness or deployment approval. No Stage 08 work was invoked.
 
 ## Source and audit scope
@@ -37,7 +37,7 @@ Render-readiness or deployment approval. No Stage 08 work was invoked.
 | QA-04 | Medium, client validation | Typed but contradictory echoed seed/size/preset, run version, trace count/disclosure or duplicate traces passed client validation | Fail closed on those cross-field contradictions; seven regression mutations plus genuine fixture preservation and actual browser failure/retry/download checks; FIXED |
 | QA-05 | Medium documentation | README contradicted the actual arrival window and scarcity transform; status summaries still called Stage 06 unstarted | Correct current descriptions and label old handoffs as historical; retain logs; FIXED |
 | QA-06 | High, image | Initial Trivy scan: 235 package/advisory entries, including 54 HIGH. Published fixes existed for zstd and shadow; build-only pip also carried advisories | Pin audited runtime base; upgrade libzstd1/passwd/login.defs to verified fixed versions; remove pip after install. Nine package/advisory instances cleared; PARTIALLY FIXED, remaining HIGH triage OPEN |
-| QA-07 | Medium deployment evidence | Docker accepted .5 CPU / 512 MiB flags locally, but kernel files and `CgroupDriver=none` did not prove those limits | Explicit NOT_VERIFIED, no claimed enforcement. CI requires actual kernel enforcement on a capable host; local limitation OPEN |
+| QA-07 | Medium deployment evidence | Docker accepted .5 CPU / 512 MiB flags locally, but kernel files and `CgroupDriver=none` did not prove those limits | Local enforcement remains NOT_VERIFIED. Hosted CI independently verified actual kernel limits and completed 48 comparisons/reliability probes; controlled-profile evidence obtained, Render still NOT_VERIFIED |
 | QA-08 | Low, static-analysis context | Bandit B311 flags `random.Random(seed)` | Intentional non-cryptographic scientific RNG; not authentication/secrets. Reproducibility requires it; no suppression or algorithm change |
 
 New adversarial backend tests initially produced **8 failures / 54 passes**:
@@ -286,10 +286,69 @@ regeneration/drift and real API browser journeys. A separate container job build
 the actual image, **requires** kernel-verified .5 CPU / 512 MiB / zero-swap limits,
 then records cold/warm and reliability observations as downloadable artifacts.
 
-[HOSTED_CI_PENDING] Hosted execution is NOT_VERIFIED at this local-report capture;
-syntax/expressions and all available local commands were executed. Hosted results
-will be recorded after branch/PR publication. CI test success is not an image
-advisory waiver or release approval.
+Published implementation commit
+`03714816bb6a6aa053f3a4922da746c872de7eb6` on `stage07-verification` in
+[draft PR #8](https://github.com/vinetum/aquacompute/pull/8), targeting main.
+[Hosted run 46237770752](https://github.com/vinetum/aquacompute/actions/runs/46237770752)
+completed with both `verify` and `container` jobs **SUCCESS**. It checked out
+synthetic PR merge `31428a6aef1711004c134899ae2ec826cdf8211c`; fetched and verified
+its tree exactly equals the implementation tree
+`2ec4f8d3a8939097feed46b4ec9f474a2e09b301`.
+
+The hosted backend suite passed **322 /9.05 s**, with the same one inherited
+warning; frontend passed **61 /5 files**; browser suites passed **6 /29.5 s** and
+**18 /1.0 min**. Locked installs, dependency consistency, backend/frontend lint,
+types, production build, OpenAPI regeneration/drift and actual Docker build /
+smoke / restart / reliability checks passed. The injected internal-failure test
+logs its expected server exception in the isolated test API. The pinned artifact
+action emits a Node 20 deprecation warning while the runner executes it on Node
+24; artifact upload succeeded. No failure was hidden or test bypassed.
+
+[QA_HOSTED_CI.json](QA_HOSTED_CI.json) retains job/step outcomes and artifact
+identity. Downloaded `container-observations` ZIP, verified SHA-256
+`9305ba70c0828a23221ed2124b7fa49167f6c328bf876b8803500a3e25b20031`, and preserved
+its three JSON members unchanged in
+[QA_HOSTED_CONTAINER.json](QA_HOSTED_CONTAINER.json),
+[QA_HOSTED_BENCHMARK.json](QA_HOSTED_BENCHMARK.json) and
+[QA_HOSTED_RELIABILITY.json](QA_HOSTED_RELIABILITY.json). This preserves evidence
+after the hosted artifact's seven-day retention window.
+
+The Ubuntu 24.04 hosted runner verified cgroup driver `systemd`, `cpu.max=50000
+100000`, `memory.max=536870912`, `memory.swap.max=0`, and read-only rootfs. This
+is an enforced **.5 CPU /512 MiB /zero-swap** controlled test, not a statement
+about current Render plan terms. Hosted runtime image:
+`sha256:46c925f6d18c335d0277718734cb8b58e0ab89ed9e088858e2e3377a1d626fcc`.
+Its separate build is not claimed to have been rescanned by local Trivy.
+
+All **48 hosted responses** passed independent scientific audits and Stage 06
+fingerprints, with no failed responses. Same request matrix/method as the local
+run: 12 process restarts, first comparison cold, three warm samples per case.
+Hosted verifier used Python 3.12.16; cold means process restart with host caches
+retained. VmHWM below is process memory, not total container or parent memory;
+the early kernel `memory.peak` capture predates the matrix and is not its peak.
+
+| Jobs | Preset | Hosted cold HTTP ms | Warm median ms (3) | Process HWM MiB |
+| --- | --- | ---: | ---: | ---: |
+| 50 | typical | 78.03 | 26.12 | 55.27 |
+| 50 | heatwave | 65.55 | 25.19 | 55.00 |
+| 50 | scarcity | 96.21 | 26.67 | 55.36 |
+| 50 | capacity | 50.85 | 36.20 | 55.05 |
+| 300 | typical | 230.33 | 169.00 | 61.70 |
+| 300 | heatwave | 234.73 | 169.13 | 61.50 |
+| 300 | scarcity | 257.84 | 185.26 | 61.88 |
+| 300 | capacity | 159.28 | 160.68 | 60.75 |
+| 2,000 | typical | 1425.53 | 1388.04 | 97.98 |
+| 2,000 | heatwave | 1510.64 | 1549.43 | 97.75 |
+| 2,000 | scarcity | 1569.74 | 1536.86 | 98.11 |
+| 2,000 | capacity | 1526.36 | 1474.62 | 95.87 |
+
+Largest hosted response was **3,593,022 bytes**; highest observed process VmHWM
+**98.11 MiB**. Hosted socket probes observed slow-body **408 /5,001.32 ms** with
+health **1.43 ms**, disconnection-held **429** followed by recovery, replay after
+restart **1,831.63 ms**, maximum concurrency **200 /1,560.77 ms +429 /2.62 ms**
+and health **200 /3.93 ms**. These are short controlled observations, not a soak,
+throughput, real-world saving or Render deployment claim. CI success does not
+resolve the image advisories or override the Stage 07 gate.
 
 | Acceptance scope | Evidence / status |
 | --- | --- |
@@ -299,7 +358,7 @@ advisory waiver or release approval.
 | INF-01–04 | Actual patched image/build/ports/static/API/SPA/restart/non-root/read-only; PASS locally |
 | INF-05 / REL-01 | Current Render Blueprint and actual public deployment: NOT_VERIFIED, later gates |
 | OPS-01 | Source/error/secret/dependency review executed; unresolved HIGH image advisory triage OPEN |
-| OPS-02 | Real local observations and limits recorded; local quota enforcement NOT_VERIFIED, hosted result pending |
+| OPS-02 | Real local and hosted observations recorded; .5 CPU /512 MiB /zero-swap enforcement VERIFIED on hosted runner; local enforcement NOT_VERIFIED |
 | DOC-01 | Formula/assumption/current-state discrepancies corrected; PASS |
 
 ## Remaining risks and exact next action
@@ -318,7 +377,7 @@ advisory waiver or release approval.
   no queue, static grid intensities, excluded idle/embodied/network impacts and
   potentially biased matched subsets. No real-world water savings were measured.
 
-**Overall Stage 07: FAIL (security gate), with local application tests passing.**
+**Overall Stage 07: FAIL (security gate), with local and hosted application tests passing.**
 Next exact action: `prompts/12_FIX_AND_REVERIFY.md` for the remaining runtime-image
 advisories, then repeat Stage 07. `prompts/08_ADVERSARIAL_REVIEW.md` remains blocked
 until the Stage 07 gate passes; Stage 08 was not executed.
