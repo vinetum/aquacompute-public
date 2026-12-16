@@ -67,8 +67,21 @@ jobs:
           python-version: '3.12'
       - name: Install verification dependencies
         run: make setup-backend
+      - name: Full backend suite on the production Python interpreter
+        run: docker build --target backend-tests .
       - name: Build the production image
-        run: docker build -t aquacompute:ci .
+        run: docker build --no-cache --pull -t aquacompute:ci .
+      - name: Install checksum-pinned Trivy 0.77.0
+        run: |
+          curl -fsSL https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz -o "$RUNNER_TEMP/trivy.tar.gz"
+          echo "c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6  $RUNNER_TEMP/trivy.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/trivy.tar.gz" -C "$RUNNER_TEMP" trivy
+      - name: Current image scan, all severities, fail on any HIGH or CRITICAL
+        run: |
+          mkdir -p "$RUNNER_TEMP/qa-evidence"
+          "$RUNNER_TEMP/trivy" image --scanners vuln --list-all-pkgs --format json --output "$RUNNER_TEMP/qa-evidence/image-scan.json" aquacompute:ci
+          "$RUNNER_TEMP/trivy" --version --format json > "$RUNNER_TEMP/qa-evidence/scanner.json"
+          .venv/bin/python scripts/verify_image_scan.py "$RUNNER_TEMP/qa-evidence/image-scan.json" --image-id "$(docker image inspect --format '{{.Id}}' aquacompute:ci)"
       - name: Assert kernel-enforced small-instance profile and smoke
         run: >-
           .venv/bin/python scripts/smoke_container.py --image aquacompute:ci

@@ -13,9 +13,10 @@ invented. The model, scheduling behavior and API contract are unchanged.
 All results are illustrative synthetic operational estimates. Exact completed-job
 ID parity gates overall water changes; conditional matched-job comparisons are
 qualified, and negative/zero results remain honest. This is not evidence of real
-facility savings or a global optimum. Stage 07 local regression/scientific checks
-pass, but its overall gate is **FAIL** pending unresolved high base-image advisory
-triage. See [harness/QA_REPORT.md](harness/QA_REPORT.md) for findings, fixes, exact
+facility savings or a global optimum. Stage 07 security remediation now has zero
+known image findings, with full re-verification still pending; the overall gate
+remains **FAIL** until hosted/performance evidence is reconciled. See
+[harness/QA_REPORT.md](harness/QA_REPORT.md) for findings, fixes, exact
 commands and observations, and [Stage 06 evidence](harness/INTEGRATION_REPORT.md)
 for the predecessor. Scientific review and release/deployment gates remain open. There is no deployed demo URL.
 
@@ -298,12 +299,32 @@ swap but reports NOT_VERIFIED when kernel enforcement cannot be established;
 `--require-limits` fails on that condition for capable CI hosts. Docker accepting
 flags is insufficient proof. Cold means first comparison after process restart,
 with host caches retained. Measurements are local/CI observations, not Render or
-real-world savings benchmarks. No runtime Node, pip, database or external API.
+real-world savings benchmarks. No runtime Node, installed pip CLI/module,
+database service or external API. The vendor includes a current ensurepip
+bootstrap wheel; it remains covered by the image scan.
 
 The Actions workflow covers backend/frontend/lint/types/contracts/production
 build/browser and a separate enforced-profile container job with raw artifacts.
-A green functional workflow does not waive the open image-advisory gate. Runtime
-base/security package pins require deliberate refresh when repositories change.
+That job also runs backend tests on the production Python, rebuilds without
+cache, scans all severities using checksum-pinned Trivy/current DB, and verifies
+image identity plus OS/Python package coverage before rejecting any HIGH/CRITICAL
+finding. `scripts/verify_image_scan.py` accepts the complete JSON scan and
+`--image-id`; it has no advisory waiver or ignore list.
+
+The production runtime now pins a maintained glibc-based Chainguard/Wolfi image
+with Python 3.15; development Python 3.12+ remains supported and tested. Unchanged
+Python locks install as binary wheels using build-only pinned uv. Node is build
+time only, and all three image references use digests. No shell/account-management
+tools enter runtime. The numeric UID remains 10001; Python exec starts one worker
+with the same PORT/LOG_LEVEL settings. Refresh digests deliberately and rerun image
+scans plus scientific fingerprints. See the individual advisory dispositions and
+full evidence in [SECURITY_REMEDIATION.md](harness/SECURITY_REMEDIATION.md).
+
+To verify all backend tests on the actual production interpreter independently:
+
+```bash
+docker build --target backend-tests .
+```
 
 ### Configuration and dependency updates
 

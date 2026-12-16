@@ -1,6 +1,7 @@
 """One FastAPI process serving the API and compiled React assets."""
 
 import logging
+import stat
 import threading
 from contextlib import asynccontextmanager
 
@@ -55,7 +56,13 @@ def create_app(
         try:
             target = (static_dir / path).resolve()
             if target.is_relative_to(static_dir):
-                return target, target.is_file()
+                # Python 3.14+ is_file() hides all OSError values. Only a
+                # missing path may fall back to the SPA; ELOOP/ENAMETOOLONG
+                # must remain 404s on every supported runtime.
+                try:
+                    return target, stat.S_ISREG(target.stat().st_mode)
+                except FileNotFoundError:
+                    return target, False
         except (OSError, ValueError, RuntimeError):
             pass
         raise HTTPException(404)

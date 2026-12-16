@@ -1,5 +1,17 @@
 # Stage 07 verification report
 
+## Security remediation in progress — 2026-12-16
+
+The final replacement image now scans with zero findings at all severities using
+Trivy 0.77.0/current database; all thirteen original HIGH IDs are patched or
+removed. Full Stage 07 re-verification is still in progress, so the overall gate
+remains **FAIL pending hosted/performance evidence**. See
+[SECURITY_REMEDIATION.md](SECURITY_REMEDIATION.md) for individual dispositions,
+complete scans, image/dependency changes, exact commands and current results.
+The original report and historical evidence below are preserved unchanged.
+
+## Original Stage 07 audit — historical 2026-11-29 snapshot
+
 Observed 2026-11-29 (America/Chicago).
 
 **Stage 07 gate: FAIL — unresolved high-severity base-image advisory triage.**

@@ -32,8 +32,18 @@ async def metadata(request: Request) -> MetadataResponse:
     "/compare",
     response_model=CompareResponse,
     responses={
-        code: {"model": ErrorEnvelope}
-        for code in (400, 408, 413, 415, 422, 429, 500, 503)
+        code: {"model": ErrorEnvelope, "description": description}
+        # Keep the published API v1 descriptions stable across Python versions.
+        for code, description in {
+            400: "Bad Request",
+            408: "Request Timeout",
+            413: "Request Entity Too Large",
+            415: "Unsupported Media Type",
+            422: "Unprocessable Entity",
+            429: "Too Many Requests",
+            500: "Internal Server Error",
+            503: "Service Unavailable",
+        }.items()
     },
 )
 async def compare(body: CompareRequest, request: Request):

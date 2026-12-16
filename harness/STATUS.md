@@ -20,6 +20,31 @@ Local branch `orientation-plan`, snapshot baseline `699ce6b3f91fc810f2d4903f81eb
 is a local snapshot commit, NOT an upstream commit. Upstream uncommitted changes are
 not observable. No remote writes or pushes were performed during Stage 00.
 
+## Focused Stage 07 security recovery — 2026-12-16 (re-verification pending)
+
+- Continue `stage07-verification` / existing draft PR #8 targeting main, starting
+  at a7938c1. Preserved all original fixes, tests, locks, prompts and QA evidence.
+- Executed only the security recovery in `prompts/12_FIX_AND_REVERIFY.md`.
+  Root causes: inherited stable-Debian advisories and expired APT version pins.
+- Replaced runtime with digest-pinned maintained Wolfi/glibc Python vendor image;
+  current Python 3.15.3_git20261211 exceeds the documented Python 3.12+ requirement.
+  All 13 original HIGH IDs are individually patched/removed; local final scan
+  Trivy 0.77.0/current Dec 16 DB: zero CRITICAL/HIGH/MEDIUM/LOW/UNKNOWN, covering
+  35 OS packages and 14 exact locked runtime Python distributions.
+- No application dependency pin, scientific formula/input/policy or frontend
+  source changed. New production-Python checks reproduced three failures and
+  fixed filesystem 404 handling/OpenAPI reason text while retaining all tests.
+- Local verification: 333 backend (16.82 s), 333 on production Python (13.28 s),
+  61 frontend (27.24 s), 6 browser (41.0 s) +18 integration (1.5 min) passed.
+  Lint/types/build/API contract/audits/image/non-root/read-only/PORT smoke pass.
+- Added 11 fail-closed scan-gate tests and hosted CI image scan/production-Python
+  suite. Full quiet/reliability/constrained-hosted evidence is pending, therefore
+  overall Stage 07 is not yet marked PASS. Local cgroup enforcement remains
+  NOT_VERIFIED. Render is not deployed/verified; Stage 08 was not invoked.
+- Full findings, all thirteen advisories, sources/commands and evidence:
+  [SECURITY_REMEDIATION.md](SECURITY_REMEDIATION.md). Next: finish the authorized
+  Stage 07 re-verification and reconcile actual outcomes before changing gate.
+
 ## Phase 07 — 2026-11-29: adversarial QA (blocked security gate)
 
 - **Gate: FAIL**, despite passing local application regressions. The final image

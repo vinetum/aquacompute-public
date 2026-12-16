@@ -79,6 +79,18 @@ checks pass, but Stage 07 is FAIL until remaining high image advisories are patc
 resolved with per-advisory evidence. Actual Render remains unverified. Next is
 `prompts/12_FIX_AND_REVERIFY.md`, then repeat 07; 08 is not started automatically.
 
+Security-recovery addendum, 2026-12-16: remain on `stage07-verification` / PR #8.
+The new maintained Wolfi/glibc runtime, pinned build-only uv and Node base remove
+or patch all thirteen original HIGH IDs. Existing dependency locks/scientific/UI
+behavior are preserved. Explicit stat and HTTP descriptions retain Stage 07
+path security and exact API contract across Python 3.12/3.15. An opt-in Docker
+`backend-tests` target runs the full suite on production Python; CI verifies
+checksum-pinned Trivy/current DB, all severities and package coverage before
+constrained smoke/measurements. See SECURITY_REMEDIATION.md and
+security/2026-12-16 for raw evidence. Local regressions pass; hosted/quiet
+performance evidence is pending, so Stage 07 gate remains FAIL until reconciled.
+No Stage 08 or unrelated recovery work is authorized by this addendum.
+
 The original planning tables below are not themselves passing test evidence. Resolve
 conflicts in order MODEL_SPEC -> TEST_PLAN -> GOALS -> product/architecture/UX
 -> prompts. Status, decisions, numerical example and risks are in STATUS.md.
