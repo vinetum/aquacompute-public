@@ -105,3 +105,38 @@ Codex should append materially significant deviations with date, alternative and
   CSV is a precise flat outcome export with provenance and conditional basis.
   Neutral visual treatment for zero/negative/undefined changes prevents policy
   identity colors from implying a favorable outcome.
+
+## Stage 07 audit additions — 2026-11-29
+
+- ADR-027: Apply containment and filesystem-error handling to every static target,
+  including SPA fallback. Malformed URL paths are 404, not 500; mispackaged
+  symlinks cannot disclose outside files.
+- ADR-028: Independently validate half-open capacity intervals and modeled latency
+  when aggregating reports, including manually constructed rows. Valid engine
+  outputs and formula/tie semantics are unchanged; Stage 06 fingerprints replay.
+- ADR-029: Reject internally contradictory echoed parameters/run versions/trace
+  disclosures before display. Preserve coherent returned-run identity and
+  previous-result/draft behavior; no frontend scientific calculation or redesign.
+- ADR-030: Record kernel evidence for requested resource limits; accepted Docker
+  flags are not proof. Cold/warm and paired-control observations are bounded
+  local evidence, not Render or production predictions.
+- ADR-031: Apply available image fixes, retain full advisory evidence and block the
+  gate on unresolved high-advisory triage. Application lockfile audits and green
+  functional CI do not establish image security. No blanket vulnerability waiver.
+
+## Focused Stage 07 security recovery — 2026-12-16
+
+- ADR-032: Replace the vulnerable general-purpose Debian base with the maintained
+  digest-pinned Wolfi/glibc Python runtime. Stable Debian still lacks fixes for
+  eleven original IDs; the old shadow pins also disappeared from live APT.
+  Remove unused admin-package families through the vendor's minimal runtime,
+  retain patched functional stdlib libraries, and install unchanged locked binary
+  wheels with pinned build-only uv. No scanner suppression or source-family waiver.
+- ADR-033: Retain exact scientific fingerprint and API snapshot checks across
+  interpreter changes. Alpine/musl roundoff failed replay, so was not selected.
+  Python 3.15 compatibility uses explicit stat for malformed-path 404s and explicit
+  existing HTTP descriptions; original tests/schemas/formulas remain intact.
+- ADR-034: CI tests the production interpreter and checks the complete actual
+  image against a current vulnerability database. Fail on any HIGH/CRITICAL or
+  missing image/OS/locked-Python coverage. Preserve full raw scans and measurements
+  before accepting remediation; a green functional build alone is insufficient.

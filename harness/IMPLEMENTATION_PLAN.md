@@ -57,6 +57,44 @@ setup, limitations and demo. See INTEGRATION_REPORT.md and STATUS.md for actual
 commands/results and remaining gates. No engine, scheduler, API schema, dashboard
 design or dependencies changed. Next: `prompts/07_VERIFICATION.md`, not automatic.
 
+Stage 07 audit addendum, 2026-11-29: starts from merged PR #7 / main
+`f9f8082800346a39de1c1b8e1c169145dead737b` on `stage07-verification`. Adds
+`test_qa_science.py` (Decimal/analytic/generated ledger and one-ULP/forged-report
+cases), `test_qa_security.py`, frontend `qa-contract.test.ts` and `e2e/qa.spec.ts`.
+Targeted fixes contain malformed/static-index paths, validate physical report
+intervals/geometry and reject internally contradictory frontend payloads. No valid
+scientific input, formula, scheduler or visual design changes. Runtime Docker
+uses the audited pinned base, verified zstd/shadow fixes and removes build-only
+pip. Ruff is pinned in dev requirements; previous pins/assertions remain.
+`.github/workflows/ci.yml` runs local-equivalent checks plus actual enforced-profile
+container verification on capable hosted runners. `scripts/{benchmark,
+compare_performance,probe_reliability,smoke_container}.py` and QA_* JSON files retain
+actual cold/warm, paired-control, reliability, image/dependency and kernel evidence.
+Hosted run 46237770752 passed both jobs on implementation 03714816; its
+checksum-verified artifact JSON is retained as `harness/QA_HOSTED_*.json` alongside
+job/step outcomes. Kernel-enforced .5 CPU/512 MiB/zero-swap measurements include
+48 replay/accounting checks plus live recovery probes. Draft PR #8 targets main.
+`harness/QA_REPORT.md` is the acceptance source: local and hosted scientific/application
+checks pass, but Stage 07 is FAIL until remaining high image advisories are patched or
+resolved with per-advisory evidence. Actual Render remains unverified. Next is
+`prompts/12_FIX_AND_REVERIFY.md`, then repeat 07; 08 is not started automatically.
+
+Security-recovery addendum, 2026-12-16: remain on `stage07-verification` / PR #8.
+The new maintained Wolfi/glibc runtime, pinned build-only uv and Node base remove
+or patch all thirteen original HIGH IDs. Existing dependency locks/scientific/UI
+behavior are preserved. Explicit stat and HTTP descriptions retain Stage 07
+path security and exact API contract across Python 3.12/3.15. An opt-in Docker
+`backend-tests` target runs the full suite on production Python; CI verifies
+checksum-pinned Trivy/current DB, all severities and package coverage before
+constrained smoke/measurements. See SECURITY_REMEDIATION.md and
+security/2026-12-16 for raw evidence. Full local and hosted run 49897173930 pass:
+333 backend on both interpreters, 61 frontend, 24 browser, all contracts/builds,
+zero image findings with current DB and 48 exact scientific replays under enforced
+.5 CPU/512 MiB/no swap. Stage 07 is PASS; process HWM increased 11.88% to 109.76
+MiB, within the tested budget. Retain this measured trade-off and maintenance /
+Render limitations. Exact next prompt is 08_ADVERSARIAL_REVIEW.md on invocation.
+No Stage 08 or unrelated recovery work is authorized by this addendum.
+
 The original planning tables below are not themselves passing test evidence. Resolve
 conflicts in order MODEL_SPEC -> TEST_PLAN -> GOALS -> product/architecture/UX
 -> prompts. Status, decisions, numerical example and risks are in STATUS.md.

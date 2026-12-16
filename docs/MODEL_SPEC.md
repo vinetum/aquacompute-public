@@ -192,6 +192,10 @@ too extreme to represent a positive duration in floating point are also rejected
 `aggregate_outcomes(outcomes, scenario)` requires exactly one outcome for every
 declared job with the original inputs; it rejects partial/mutated/duplicate rows,
 unknown sites and resource values inconsistent with the job/site equations.
+Stage 07 also independently validates per-site half-open capacity intervals and
+requires outcome latency to match the modeled job/site geometry. Manually
+constructed impossible reports are rejected; valid engine-produced results and
+all scientific input constants, equations and policy tie rules are unchanged.
 It returns per-site and overall totals, throughput, water per served IT kWh,
 accepted-job mean/p95/max latency. p95 uses nearest rank (`ceil(0.95*n)`), and
 empty latency/zero-energy ratios are None, never NaN or fabricated zeros.

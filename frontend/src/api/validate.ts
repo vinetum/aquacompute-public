@@ -34,6 +34,12 @@ export function assertConsistent(result: CompareResponse) {
       ),
   );
   if (
+    (result.parameters.seed !== undefined &&
+      result.parameters.seed !== result.seed) ||
+    (result.parameters.job_count !== undefined &&
+      result.parameters.job_count !== result.job_count) ||
+    (result.parameters.scenario !== undefined &&
+      result.parameters.scenario !== result.scenario) ||
     result.job_count !== jobs.size ||
     result.jobs.length !== jobs.size ||
     sites.size !== result.facilities.length ||
@@ -50,6 +56,8 @@ export function assertConsistent(result: CompareResponse) {
       (run) =>
         !result.algorithms.includes(run.algorithm) ||
         run.scenario_hash !== result.scenario_hash ||
+        run.scenario_version !== result.scenario_version ||
+        run.policy_version !== result.policy_version ||
         run.outcomes.length !== jobs.size ||
         new Set(run.outcomes.map((row) => row.job_id)).size !== jobs.size ||
         run.outcomes.some(
@@ -59,6 +67,14 @@ export function assertConsistent(result: CompareResponse) {
             (row.facility_id !== null && !sites.has(row.facility_id)),
         ) ||
         run.decisions.some((row) => !jobs.has(row.job_id)) ||
+        new Set(run.decisions.map((row) => row.job_id)).size !==
+          run.decisions.length ||
+        run.decisions_available !== result.job_count ||
+        run.decisions_returned !== run.decisions.length ||
+        run.decisions_truncated !==
+          run.decisions_returned < run.decisions_available ||
+        (result.parameters.decision_limit !== undefined &&
+          run.decisions_returned > result.parameters.decision_limit) ||
         run.summary.jobs_generated !== jobs.size ||
         run.summary.jobs_completed !==
           run.outcomes.filter((row) => row.status === "accepted").length,

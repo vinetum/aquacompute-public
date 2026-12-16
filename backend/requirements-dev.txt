@@ -60,6 +60,8 @@ pygments==2.21.0
     # via pytest
 pytest==9.2.0
     # via -r backend/requirements-dev.in
+ruff==0.17.6
+    # via -r backend/requirements-dev.in
 starlette==1.10.0
     # via
     #   -r backend/requirements.txt
