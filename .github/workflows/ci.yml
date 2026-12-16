@@ -67,6 +67,11 @@ jobs:
           python-version: '3.12'
       - name: Install verification dependencies
         run: make setup-backend
+      - name: Use an isolated client for anonymous public-image pulls
+        run: |
+          mkdir -p "$RUNNER_TEMP/aquacompute-docker-client"
+          printf '{"auths":{}}\n' > "$RUNNER_TEMP/aquacompute-docker-client/config.json"
+          echo "DOCKER_CONFIG=$RUNNER_TEMP/aquacompute-docker-client" >> "$GITHUB_ENV"
       - name: Full backend suite on the production Python interpreter
         run: docker build --target backend-tests .
       - name: Build the production image
