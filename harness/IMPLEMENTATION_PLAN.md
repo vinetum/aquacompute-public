@@ -101,7 +101,8 @@ New `stage08-adversarial-review` preserves all prior scientific and UI behavior.
 counterexamples. `scripts/review_resources.py` and CI record sustained maximum
 replay, slow readers/recovery and attributable total-container cgroup memory.
 RED_TEAM_REPORT.md owns severity/reproduction/disposition and the actual gate;
-new hosted build/scan/profile results are pending. Extreme weight underflow and
+hosted run49908401801 passes the new build/scan/enforced profile. Stage08 PASS
+for the bounded review; no confirmed CRITICAL/HIGH defect. Extreme weight underflow and
 source/license/provenance limitations are explicit. No Stage09/deployment work.
 
 The original planning tables below are not themselves passing test evidence. Resolve
