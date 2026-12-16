@@ -1,14 +1,23 @@
 # Stage 07 verification report
 
-## Security remediation in progress — 2026-12-16
+## Current Stage 07 gate: PASS — security remediation verified 2026-12-16
 
-The final replacement image now scans with zero findings at all severities using
-Trivy 0.77.0/current database; all thirteen original HIGH IDs are patched or
-removed. Full Stage 07 re-verification is still in progress, so the overall gate
-remains **FAIL pending hosted/performance evidence**. See
-[SECURITY_REMEDIATION.md](SECURITY_REMEDIATION.md) for individual dispositions,
-complete scans, image/dependency changes, exact commands and current results.
-The original report and historical evidence below are preserved unchanged.
+All thirteen original HIGH IDs are patched/replaced or their package families are
+absent. The final local image and independently rebuilt hosted image both report
+zero findings at every severity; hosted Trivy 0.77.0 used the newer Dec 16 19:08 DB.
+Full backend suites pass on Python 3.12 and exact production Python 3.15 (333 each),
+61 frontend and 24 browser checks pass, as do lint/types/build/contracts/Docker /
+reliability and 48 exact scientific replays under enforced .5 CPU/512 MiB/no swap.
+[Hosted run 49897173930](https://github.com/vinetum/aquacompute/actions/runs/49897173930)
+passed both jobs. Observed process HWM rises 11.88% to 109.76 MiB; this measured
+trade-off and the earlier CI registry failures are retained, not concealed.
+
+See [SECURITY_REMEDIATION.md](SECURITY_REMEDIATION.md) for all thirteen individual
+dispositions, versions, complete raw scans, commands/results and resource tables.
+PR #8 remains draft, targeting main. Actual Render/deployment and later release
+checks remain NOT_VERIFIED. Next exact prompt: `prompts/08_ADVERSARIAL_REVIEW.md`,
+on explicit invocation; Stage 08 was not started. The initial report below is an
+unchanged historical failure snapshot, superseded by this current evidence.
 
 ## Original Stage 07 audit — historical 2026-11-29 snapshot
 

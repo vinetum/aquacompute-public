@@ -87,8 +87,12 @@ path security and exact API contract across Python 3.12/3.15. An opt-in Docker
 `backend-tests` target runs the full suite on production Python; CI verifies
 checksum-pinned Trivy/current DB, all severities and package coverage before
 constrained smoke/measurements. See SECURITY_REMEDIATION.md and
-security/2026-12-16 for raw evidence. Local regressions pass; hosted/quiet
-performance evidence is pending, so Stage 07 gate remains FAIL until reconciled.
+security/2026-12-16 for raw evidence. Full local and hosted run 49897173930 pass:
+333 backend on both interpreters, 61 frontend, 24 browser, all contracts/builds,
+zero image findings with current DB and 48 exact scientific replays under enforced
+.5 CPU/512 MiB/no swap. Stage 07 is PASS; process HWM increased 11.88% to 109.76
+MiB, within the tested budget. Retain this measured trade-off and maintenance /
+Render limitations. Exact next prompt is 08_ADVERSARIAL_REVIEW.md on invocation.
 No Stage 08 or unrelated recovery work is authorized by this addendum.
 
 The original planning tables below are not themselves passing test evidence. Resolve

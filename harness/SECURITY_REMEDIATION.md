@@ -6,8 +6,8 @@ Starting commit: `a7938c1e06e4a1457fb415a385767fa689bb5d14`. Fresh selected
 workspace had no checkout or edits; cloned the existing branch and independently
 verified PR head/base/draft state. No new feature branch, merge or deployment.
 
-**Stage 07 acceptance: FAIL pending complete re-verification.** Local image-security
-gate now passes; final performance/reliability and hosted CI evidence are pending.
+**Stage 07 acceptance: PASS for the documented QA scope.** Image-security, full
+local/hosted regression and enforced resource/reliability checks now pass.
 Previous Stage 07 fixes, 322 existing backend cases, 61 frontend cases, 24 browser
 cases and every historical QA evidence file are preserved. Stage 08 is not invoked.
 This executes only the security recovery in `prompts/12_FIX_AND_REVERIFY.md`.
@@ -195,6 +195,7 @@ The optional build CA is used only in this managed proxy environment.
 | Same environment, `npm --prefix frontend run test:integration` | **18 passed /1.5 min**, actual final image plus isolated real-engine adversarial API |
 | `uvx pip-audit --strict --disable-pip --no-deps -r backend/requirements-dev.txt -f json` | 23 packages, no known advisories; version 2.10.1 |
 | `npm --prefix frontend audit --json` | No known advisories |
+| `uvx bandit -r backend/app -f json` | One LOW B311 intentional deterministic RNG; no medium/high findings or suppression |
 | `/workspace/tools/actionlint -shellcheck='' .github/workflows/ci.yml` | PASS, 1.7.12; archive checksum verified; separate ShellCheck not claimed |
 | `git diff --check` | PASS |
 
@@ -207,38 +208,141 @@ The clean retry succeeded. No failed test was skipped, removed or weakened.
 
 ## Resource/reliability and hosted CI
 
-[HOSTED_REVERIFY_PENDING] Quiet final local measurements and hosted CI are still
-pending at this commit. Local rootless Docker reports CgroupDriver=none and
-inherited 2-CPU/8-GiB limits, so .5 CPU/512 MiB/no-swap enforcement is NOT_VERIFIED
-locally. CI requires kernel values 50000/100000, 536870912 and 0 before measuring.
-Neither those limits nor the performance observations establish Render plan terms
-or deployment fitness.
+[Hosted run 49897173930](https://github.com/vinetum/aquacompute/actions/runs/49897173930)
+completed **SUCCESS** for both jobs on source head
+`ecac515abbcb44c3646e7e2e0ffd15517836cff9`. Audited application changes are in
+`22a2ed6963535227cd8ee1b71a3792ae2c56720b`; ecac515 changes only CI isolation and
+retained observations. CI checked out synthetic PR merge
+`e86f2564fea770e145f7e68c256bae1af836ebb9`, fetched and verified its tree equals
+head tree `e2aa5a2d3a28f2388d843c3d9a4f827e1c06395c` exactly.
 
-CI now additionally builds/runs all backend tests on the production interpreter,
-rebuilds with `--no-cache --pull`, downloads checksum-pinned Trivy 0.77.0, refreshes
-its database, scans all packages/severities and fails on any HIGH/CRITICAL finding
-or missing OS/Python coverage. Eleven new tests verify the non-waivable gate,
-malformed coverage, wrong versions/image and original-data preservation. Existing
-functional/browser/contract/constraint/recovery checks remain enabled. Raw scans,
-scanner metadata and measurements are artifacts even when a later step fails.
+Hosted results: **333 backend /5.40 s** on development Python 3.12.16,
+**333 /4.36 s** on exact production Python/libraries, **61 frontend /5.66 s**,
+**6 browser /18.8 s +18 integration /40.8 s**. Both backend runs retain one known
+Starlette/httpx warning. Lint/types/build/contract and production Docker build /
+smoke /restart /recovery pass. Injected test-only internal errors are expected
+and remain in logs. Pinned artifact action's Node deprecation warning remains;
+artifact upload succeeded. No test was skipped or weakened to obtain green.
 
-## Risks and next action
+Hosted final image ID:
+`sha256:305a39953948dc9f2630fcf9ee29df993db28a290b8c76eb899033c215fc73e5`.
+Its **own** complete scan reports zero at every severity, with 35 OS /14 exact
+locked Python packages. Trivy 0.77.0 downloaded a newer available DB snapshot:
+**UpdatedAt 2026-12-16T19:08:46.362651016Z**, downloaded
+**2026-12-16T20:28:58.693958792Z**. This independently confirms the local result
+with newer information; local/candidate scans used the recorded 13:30 snapshot.
+No new HIGH/CRITICAL finding was introduced in either final build.
 
-No original advisory is waived: ten are patched/replaced, three package families
-are absent. Remaining gate blocker at this capture is completion of full hosted
-re-verification and performance/reliability observations, not an unresolved HIGH
-in the final local scan. Keep PR #8 draft until evidence is reconciled.
+The first hosted run failed before container testing: Docker Hub returned 429
+then 401 during an unchanged retry while resolving the public Dockerfile frontend.
+Both attempts and unexecuted checks are preserved in `hosted-attempt1.json` and
+`hosted-attempt2.json`. A **job-local empty Docker client config for anonymous
+public pulls** resolved the failure. Existing credentials/config and external
+accounts were untouched. Subsequent full hosted execution passed; no scan or test
+was bypassed. Local client configuration is unchanged.
 
-Known limitations: public vendor latest channel requires deliberate digest refresh
-and is not a promise of LTS/security support for an immutable digest; new runtime
-interpreter/library versions carry maintenance and memory/performance trade-offs;
-only linux/amd64 is tested. Runtime retains vendor ensurepip bootstrap wheel.
-Pins are unchanged but Python wheel artifacts are not hash-locked. Actual Render,
-full manual/cross-browser accessibility, sustained load/abuse and public-source /
-license release decisions remain unverified. Synthetic/model/matched-subset limits
-are unchanged. Zero known scanner findings is not a vulnerability-free claim.
+Checksum-verified hosted artifact ZIP SHA-256:
+`5bbfc9ab3253f4d39974b76b4be13ae3f183dafccceaf9eceecf588085cff61b`.
+Its five raw JSON members are preserved unchanged as `hosted-*.json` in
+[security/2026-12-16](security/2026-12-16/MANIFEST.json), beyond seven-day artifact
+retention. [hosted-ci.json](security/2026-12-16/hosted-ci.json) retains job/step/
+source identities; `hosted-scan-gate.json` independently rechecks the downloaded
+image report against its actual image ID and locked dependency versions.
 
-Exact pending action: finish the Stage 07 suite already authorized, then update
-this report/status from actual hosted outcomes. Do not start Stage 08, deploy or
-merge PR #8. If the final gate passes, next prompt is `prompts/08_ADVERSARIAL_REVIEW.md`
-on a separate explicit user invocation.
+### Enforced profile and performance
+
+Actual hosted cgroup driver `systemd`: **cpu.max=50000 100000**,
+**memory.max=536870912**, **memory.swap.max=0**. Read-only rootfs, UID 10001,
+one worker, no runtime Node/pip/uv/compiler/shell. These verify **.5 CPU /512 MiB /
+zero swap**; accepted Docker flags alone are not the evidence. This controlled
+profile does not establish Render's current terms, wake-up or deployment fitness.
+
+Both final matrices use seed 42, all three policies, 50 previews and four presets
+×50/300/2,000 jobs. Twelve process restarts: first comparison cold plus three warm
+samples per case, **48/48 HTTP 200**. Independent audit and exact Stage 06/07
+scientific fingerprints pass for every response. Timings include HTTP/full body
+read and exclude client auditing. Cold is process restart with host caches
+retained. No own build/scanner/browser ran alongside the final local matrix;
+hosted container-job stages were sequential on their runner.
+
+| Jobs | Preset | Cold HTTP ms | Warm median ms (3) | Process HWM MiB | Warm delta vs prior hosted Stage 07 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 50 | typical | 93.93 | 22.98 | 66.38 | -12.00% |
+| 50 | heatwave | 79.97 | 23.26 | 66.14 | -7.66% |
+| 50 | scarcity | 99.40 | 21.86 | 65.17 | -18.03% |
+| 50 | capacity | 66.34 | 29.52 | 65.11 | -18.48% |
+| 300 | typical | 201.50 | 150.74 | 71.74 | -10.80% |
+| 300 | heatwave | 275.41 | 151.92 | 71.67 | -10.17% |
+| 300 | scarcity | 259.20 | 148.04 | 71.71 | -20.09% |
+| 300 | capacity | 215.11 | 97.01 | 71.32 | -39.62% |
+| 2,000 | typical | 1183.26 | 973.30 | 109.50 | -29.88% |
+| 2,000 | heatwave | 1032.94 | 954.58 | 109.76 | -38.39% |
+| 2,000 | scarcity | 1036.83 | 960.05 | 109.73 | -37.53% |
+| 2,000 | capacity | 996.87 | 889.35 | 107.73 | -39.69% |
+
+Highest hosted process VmHWM **109.76 MiB**, largest wire response **3,593,021
+bytes** (cap 4,194,304). Local warm medians across presets were **47.72–50.24 ms**,
+**158.16–179.25 ms**, **912.30–1,079.23 ms**, with **109.45 MiB** highest process
+VmHWM and **3,593,022 bytes** largest response. Local cgroup driver remains none;
+its inherited 2-CPU /8-GiB parent settings are **NOT_VERIFIED** per-container caps.
+Raw [benchmark-local.json](security/2026-12-16/benchmark-local.json) and
+[hosted-benchmark.json](security/2026-12-16/hosted-benchmark.json) retain every sample.
+
+**Memory regression/trade-off:** hosted maximum observed process HWM increased
+from 98.11 to 109.76 MiB: **+11.65 MiB /+11.88%**. Each 2,000-job preset rises
+about 11.75–12.38%; default/small cases also increase. This accompanies the new
+Python/vendor/native-library runtime, with unchanged application source/locks and
+identical scientific output. All cases complete under the enforced 512 MiB /no-
+swap profile without OOM or timeout. This is an observed cost, not concealed by
+lower latency. VmHWM is cumulative **process** RSS per case, not total-container
+memory; early kernel memory.peak captures precede the matrix and are not its peak.
+
+No latency increase appears in these historical-profile comparisons; warm medians
+are lower. Hardware/date/interpreter/allocator differ, and each median has only
+three warm observations, so this does **not** isolate code effects or establish a
+production speedup. No throughput/soak/wake-up claim is made. The higher memory
+footprint is accepted as a measured security-runtime trade-off within the tested
+budget, not as a scientific or real-world resource-saving claim.
+
+Hosted reliability: slow-body **408 after 5,002.01 ms**, health during receive
+**200 /1.34 ms**; disconnected caller retains **429** admission until complete,
+then recovers; restart/replay **1,653.41 ms**, scientific results identical;
+concurrent maxima **200 /969.17 ms +429 /3.16 ms**, health **200 /2.86 ms**.
+Local equivalents pass (408 /5,016.50 ms; restart /2,002.04 ms). Raw
+`reliability-local.json` and `hosted-reliability.json` preserve all observations.
+Default PORT=10000 without a PORT env var and injected PORT=10001 both served
+actual frontend/API; read-only restart/framing/containment checks pass.
+
+Exact additional commands: `.venv/bin/python scripts/benchmark.py --container
+aquacompute-security-qa --base-url http://127.0.0.1:10001 --samples 3 --output
+/workspace/security-remediation/benchmark-final.json`;
+`.venv/bin/python scripts/probe_reliability.py --container aquacompute-security-qa
+--base-url http://127.0.0.1:10001 --output
+/workspace/security-remediation/reliability-final.json`. Both exit 0.
+CI runs the same commands with its explicit test container and `--require-limits`
+on smoke, after the actual image scan. No threshold or formula is altered.
+
+## Acceptance and remaining limitations
+
+**Final Stage 07 acceptance: PASS for its documented local/hosted scope.**
+All original security blockers are patched/removed; latest available hosted scan
+has no HIGH/CRITICAL or other findings, all existing and added suites pass, and
+the requested enforced resource/reliability observations are complete. SCI-01–10,
+API-01–07, tested WEB-01–05, INF-01–04, OPS-01–02 and DOC-01 have current evidence.
+INF-05/REL-01 actual Render/Blueprint/public deployment are later gates, explicitly
+**NOT_VERIFIED** here; no deployment/readiness beyond this QA scope is asserted.
+
+Known limitations: the public vendor latest channel requires deliberate digest
+refresh and is not a promise of LTS/security support for an immutable digest;
+production interpreter/library versions and observed higher memory require
+maintenance. Only linux/amd64 is tested. Vendor ensurepip bootstrap wheel remains
+in scan coverage. Python package versions are pinned but wheel artifacts are not
+hash-locked. One inherited TestClient warning and the artifact-action deprecation
+warning remain. Full manual/cross-browser accessibility, sustained load/abuse and
+public-source/license release decisions remain unverified. Synthetic constants,
+heuristic/latency/accounting boundaries and conditional matched-subset limits are
+unchanged. Zero known scanner findings is not a vulnerability-free claim.
+
+Keep existing PR #8 draft for review. No merge, Render deployment or Stage 08 work
+was performed. Exact next prompt: `prompts/08_ADVERSARIAL_REVIEW.md` on a separate
+explicit invocation. Focused Stage 12 recovery ends here.

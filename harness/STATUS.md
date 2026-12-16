@@ -1,8 +1,8 @@
 # AquaCompute implementation status
 
-**Overall state:** QA_AUDITED_BLOCKED — unresolved high base-image advisory triage; release/deployment gates remain open
-**Current phase:** 07 audit complete; gate FAIL; remediate before Stage 08
-**Last actual verification:** 2026-11-29 (America/Chicago): 322 backend tests, 61 frontend tests, 6 +18 browser checks, lint/type/build/contract/Docker/reliability checks passed locally and in hosted CI. Both local and hosted 48-comparison matrices passed; hosted .5 CPU/512 MiB/zero-swap limits kernel-verified. Image scan retains 53 HIGH entries /13 distinct IDs without reported fixes; overall Stage 07 FAIL. Local CPU/RAM enforcement NOT_VERIFIED; Render NOT_VERIFIED.
+**Overall state:** QA_VERIFIED — Stage 07 PASS; skeptical scientific review, deployment and release gates remain open
+**Current phase:** 07 complete after focused security recovery; Stage 08 NOT_STARTED
+**Last actual verification:** 2026-12-16 (America/Chicago): 333 backend tests on development and production interpreters, 61 frontend, 24 browser, lint/types/build/contracts, clean Docker/recovery, current image scans (0 at every severity) and 48 exact scientific comparisons under kernel-enforced .5 CPU/512 MiB/no swap passed in hosted CI. Process HWM 109.76 MiB, +11.88% versus prior hosted QA. Local caps and Render remain NOT_VERIFIED.
 **Stage 00 gate:** PASS for orientation/planning only; no application readiness implied.
 **Stage 01 gate:** PASS for the web foundation; full simulator/release gates remain open.
 **Stage 02 gate:** PASS for immutable inputs, capacity/feasibility primitives and scientific accounting only.
@@ -10,7 +10,7 @@
 **Stage 04 gate:** PASS for typed health/metadata/compare, scientific integration, safe failures and bounded work/output; Render NOT_VERIFIED.
 **Stage 05 gate:** PASS for API-backed dashboard, scientific presentation, controls/inspection/exports and local verification; Render NOT_VERIFIED.
 **Stage 06 gate:** PASS for local checkpoints A–D, full-stack journeys, exports, replay and production Docker evidence; independent QA/deployment gates remain open.
-**Stage 07 gate:** FAIL: local and hosted application/scientific checks pass, but high-severity runtime-image advisory applicability/patching remains unresolved. See QA_REPORT.md.
+**Stage 07 gate:** PASS for documented QA scope; all 13 original HIGH IDs patched/removed, full local/hosted checks pass. See SECURITY_REMEDIATION.md.
 **Live deployment URL:** Not yet deployed.
 
 **Stage 00 source (historical):** `vinetum/aquacompute`, `main` at `43ee1ac0f5e82ab3b4c6e44b809d383414d59890`.
@@ -20,30 +20,55 @@ Local branch `orientation-plan`, snapshot baseline `699ce6b3f91fc810f2d4903f81eb
 is a local snapshot commit, NOT an upstream commit. Upstream uncommitted changes are
 not observable. No remote writes or pushes were performed during Stage 00.
 
-## Focused Stage 07 security recovery — 2026-12-16 (re-verification pending)
+## Focused Stage 07 security recovery — 2026-12-16: PASS
 
 - Continue `stage07-verification` / existing draft PR #8 targeting main, starting
-  at a7938c1. Preserved all original fixes, tests, locks, prompts and QA evidence.
-- Executed only the security recovery in `prompts/12_FIX_AND_REVERIFY.md`.
-  Root causes: inherited stable-Debian advisories and expired APT version pins.
-- Replaced runtime with digest-pinned maintained Wolfi/glibc Python vendor image;
-  current Python 3.15.3_git20261211 exceeds the documented Python 3.12+ requirement.
-  All 13 original HIGH IDs are individually patched/removed; local final scan
-  Trivy 0.77.0/current Dec 16 DB: zero CRITICAL/HIGH/MEDIUM/LOW/UNKNOWN, covering
-  35 OS packages and 14 exact locked runtime Python distributions.
-- No application dependency pin, scientific formula/input/policy or frontend
-  source changed. New production-Python checks reproduced three failures and
-  fixed filesystem 404 handling/OpenAPI reason text while retaining all tests.
-- Local verification: 333 backend (16.82 s), 333 on production Python (13.28 s),
-  61 frontend (27.24 s), 6 browser (41.0 s) +18 integration (1.5 min) passed.
-  Lint/types/build/API contract/audits/image/non-root/read-only/PORT smoke pass.
-- Added 11 fail-closed scan-gate tests and hosted CI image scan/production-Python
-  suite. Full quiet/reliability/constrained-hosted evidence is pending, therefore
-  overall Stage 07 is not yet marked PASS. Local cgroup enforcement remains
-  NOT_VERIFIED. Render is not deployed/verified; Stage 08 was not invoked.
-- Full findings, all thirteen advisories, sources/commands and evidence:
-  [SECURITY_REMEDIATION.md](SECURITY_REMEDIATION.md). Next: finish the authorized
-  Stage 07 re-verification and reconcile actual outcomes before changing gate.
+  at a7938c1. Preserved all original fixes, tests, dependency locks, prompts and
+  QA evidence. Executed only the security recovery in `12_FIX_AND_REVERIFY.md`.
+- Original inherited Debian runtime: 53 HIGH entries /13 IDs. Clean rebuild
+  reproduced obsolete shadow pins; stable Debian still lacks fixes for eleven
+  IDs. Replaced runtime with digest-pinned maintained Wolfi/glibc Python image.
+  Patched/replaced ten IDs; ACL, systemd and Perl package families are absent.
+- Final local image 9afbe4f2... /82,639,229 bytes; hosted image 305a3995....
+  Trivy 0.77.0 scans cover 35 OS and all 14 exact locked Python distributions:
+  **0 CRITICAL/HIGH/MEDIUM/LOW/UNKNOWN**. Hosted DB updated Dec 16 19:08 UTC;
+  complete current scans, versions and individual dispositions are preserved.
+- Production vendor Python 3.15.3_git20261211 and unchanged pins pass 333 tests;
+  development Python 3.12 passes 333 too. Original 322 assertions are preserved;
+  11 new cases enforce a fail-closed, coverage-checked image gate. Compatibility
+  fixes preserve malformed-path JSON 404s and exact API v1 descriptions across
+  interpreters. No formula, input, policy, fairness rule or frontend source changed.
+- Local checks: backend 333 /16.82 s, production 333 /13.28 s, frontend 61 /27.24 s,
+  browser 6 /41.0 s +18 /1.5 min; lint/types/build/contract/audits/actionlint pass.
+  Bandit retains only intentional LOW B311 simulation RNG, no suppression.
+- Hosted [run 49897173930](https://github.com/vinetum/aquacompute/actions/runs/49897173930)
+  passed both jobs on ecac515. Backend 333 /5.40 s; production 333 /4.36 s;
+  frontend 61 /5.66 s; browser 6 /18.8 s +18 /40.8 s. Actual clean Docker build,
+  own latest scan, UID 10001/read-only/one-worker/static/API/PORT/replay all pass.
+- Initial CI attempts failed before container tests with Docker Hub 429 then 401;
+  preserved both failures/unexecuted checks. Job-local anonymous client config
+  resolved pulls without changing existing credentials/accounts or thresholds.
+- Hosted kernel enforces **.5 CPU /512 MiB /zero swap** (50000/100000, 536870912, 0).
+  All 48 comparisons exactly match Stage 06/07 scientific fingerprints. Warm
+  medians **21.86–29.52 /97.01–151.92 /889.35–973.30 ms** for 50/300/2,000 jobs.
+  Highest process HWM **109.76 MiB**, largest response **3,593,021 bytes**.
+- Observed memory increase **11.65 MiB /11.88%** from prior hosted maximum is
+  documented and within the tested cap; lower sampled latency is not a proven
+  code/production speedup. Process RSS is not total-container memory. Local
+  rootless flags still do not verify cgroups. No actual Render claim.
+- Live hosted slow-body 408 /5,002.01 ms; healthy during receive; caller disconnect
+  retains 429 until worker completes; recovery/restart exact replay and concurrent
+  200+429/healthy API pass. Default PORT=10000 and injected 10001 both work.
+- [SECURITY_REMEDIATION.md](SECURITY_REMEDIATION.md) contains complete commands,
+  severity counts, all original HIGH versions/fixes, performance table and limits.
+  [security/2026-12-16/MANIFEST.json](security/2026-12-16/MANIFEST.json) preserves
+  checksum-verified raw scans/artifacts; historical QA_* files remain unchanged.
+- **Gate PASS for Stage 07**, not a release or deployment approval. Known limits:
+  digest/rolling-vendor maintenance, increased RSS, un-hashed Python wheel pins,
+  only tested linux/amd64, manual/cross-browser/soak and actual Render/Blueprint /
+  public-source/license gates. Zero known scanner findings is not a universal
+  vulnerability-free claim. PR #8 stays draft; no merge/deployment/Stage 08.
+- Exact next prompt: `prompts/08_ADVERSARIAL_REVIEW.md`, only on explicit invocation.
 
 ## Phase 07 — 2026-11-29: adversarial QA (blocked security gate)
 
@@ -382,7 +407,7 @@ host wake-up. Explain this in README; measure the actual service before speed cl
 | 04 | PASS (API only) | 247 tests; strict schemas, replay and parity integration, stream/output limits, concurrency/cancellation/deadline checks, generated OpenAPI/TS, lint and frontend build | Dashboard verification recorded in Stage 05; actual Render behavior remains unverified |
 | 05 | PASS (dashboard only) | UX follow-up: 53 frontend tests, 6 API browser/axe checks, lint/type/build; original 247 backend tests and Docker/HTTP smoke preserved below | Stage 06 integration and full cross-browser/manual accessibility/production deployment audits remain open |
 | 06 | PASS (local integration) | 251 backend /53 frontend /15 integration +6 browser; actual Docker, exports and 36 measured comparisons | Historical evidence above; Render unverified |
-| 07 | FAIL (image security gate) | 322 backend /61 frontend /24 browser; actual Docker/audits/48 cold-warm comparisons; QA_REPORT.md | 53 HIGH scanner entries /13 distinct unresolved advisory IDs; no blanket waiver |
+| 07 | PASS after security recovery | 333 backend on both interpreters /61 frontend /24 browser; current image scans zero; 48 enforced-profile scientific replays; SECURITY_REMEDIATION.md | No unresolved HIGH/CRITICAL; later review/deployment gates and documented maintenance/RSS limits remain |
 | 08 | NOT_STARTED | None | None |
 | 09 | NOT_STARTED | None | None |
 | 10 | NOT_STARTED | None | None |

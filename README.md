@@ -13,9 +13,9 @@ invented. The model, scheduling behavior and API contract are unchanged.
 All results are illustrative synthetic operational estimates. Exact completed-job
 ID parity gates overall water changes; conditional matched-job comparisons are
 qualified, and negative/zero results remain honest. This is not evidence of real
-facility savings or a global optimum. Stage 07 security remediation now has zero
-known image findings, with full re-verification still pending; the overall gate
-remains **FAIL** until hosted/performance evidence is reconciled. See
+facility savings or a global optimum. Stage 07 is **PASS** after security
+remediation: current image scans report zero known findings, full local/hosted
+regressions and enforced resource/reliability checks pass. See
 [harness/QA_REPORT.md](harness/QA_REPORT.md) for findings, fixes, exact
 commands and observations, and [Stage 06 evidence](harness/INTEGRATION_REPORT.md)
 for the predecessor. Scientific review and release/deployment gates remain open. There is no deployed demo URL.
