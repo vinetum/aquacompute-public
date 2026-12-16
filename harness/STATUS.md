@@ -1,7 +1,7 @@
 # AquaCompute implementation status
 
-**Overall state:** QA_VERIFIED — Stage 07 PASS; skeptical scientific review, deployment and release gates remain open
-**Current phase:** 07 complete after focused security recovery; Stage 08 NOT_STARTED
+**Overall state:** ADVERSARIAL_REVIEW — Stage 08 local checks complete; new hosted evidence pending
+**Current phase:** 08 adversarial review on `stage08-adversarial-review`, from merged PR #8 / main `d720fc4`
 **Last actual verification:** 2026-12-16 (America/Chicago): 333 backend tests on development and production interpreters, 61 frontend, 24 browser, lint/types/build/contracts, clean Docker/recovery, current image scans (0 at every severity) and 48 exact scientific comparisons under kernel-enforced .5 CPU/512 MiB/no swap passed in hosted CI. Process HWM 109.76 MiB, +11.88% versus prior hosted QA. Local caps and Render remain NOT_VERIFIED.
 **Stage 00 gate:** PASS for orientation/planning only; no application readiness implied.
 **Stage 01 gate:** PASS for the web foundation; full simulator/release gates remain open.
@@ -11,6 +11,7 @@
 **Stage 05 gate:** PASS for API-backed dashboard, scientific presentation, controls/inspection/exports and local verification; Render NOT_VERIFIED.
 **Stage 06 gate:** PASS for local checkpoints A–D, full-stack journeys, exports, replay and production Docker evidence; independent QA/deployment gates remain open.
 **Stage 07 gate:** PASS for documented QA scope; all 13 original HIGH IDs patched/removed, full local/hosted checks pass. See SECURITY_REMEDIATION.md.
+**Stage 08 gate:** NOT_VERIFIED pending new hosted image/scan/enforced total-memory evidence; see RED_TEAM_REPORT.md.
 **Live deployment URL:** Not yet deployed.
 
 **Stage 00 source (historical):** `vinetum/aquacompute`, `main` at `43ee1ac0f5e82ab3b4c6e44b809d383414d59890`.
@@ -19,6 +20,36 @@ and materialized locally; their Git blob hashes are checked against the recursiv
 Local branch `orientation-plan`, snapshot baseline `699ce6b3f91fc810f2d4903f81ebd8af2c46baec`
 is a local snapshot commit, NOT an upstream commit. Upstream uncommitted changes are
 not observable. No remote writes or pushes were performed during Stage 00.
+
+## Phase 08 — 2026-12-16: adversarial scientific/software review
+
+- Safely fetched latest main `d720fc4278d3ccfad78e1fa6b32412297e98d2a6`, independently
+  confirmed merged PR #8 and its final security head47989df/tree equivalence.
+  Clean work preserved; created `stage08-adversarial-review` from updated main.
+- Read the required specifications/reports/source/tests and complete prompt08.
+  Added seven hand/Decimal/exhaustive minimal counterexamples, without changing
+  accounting, policy, synthetic input, API schema, dependencies or frontend.
+- Confirmed thirstier locality, direct/grid-water reversal, equal-count/different-ID
+  suppression, selected-subset bias and worse equal-workload greedy outcomes.
+  Extreme weight-ratio underflow is reproduced/disclosed, not silently changed.
+- Independently verified30 preserved security manifest files, raw OS/Python
+  inventories and source identity; no excluded advisory class or hidden metadata
+  found. Fresh hosted scan is pending; no vulnerability-free guarantee.
+- Local:340 backend /22.96s,61 frontend /18.93s,6+18 Docker browser journeys
+  /39.1s+1.4min, lint/types/build/contracts/dependency consistency pass. Audits:
+  zero known pip/npm advisories; one intentional LOW Bandit simulation RNG.
+  No existing tests removed, skipped or weakened.
+- Added bounded independent resource observer/CI step for20 maximum replays,
+  eight slow readers, subsequent recovery and actual total-cgroup memory.
+  Local inherited cgroups cannot establish .5CPU/512MiB/no-swap enforcement.
+  Hosted results and exact final gate will be recorded after execution.
+- Corrected effective-weight experiment identity and stale current PR #8 status;
+  retained historical QA/recovery evidence. Detailed severities, reproducers,
+  scientific/UX/supply-chain limits are in RED_TEAM_REPORT.md.
+- Public-source/license decision remains an owner prerequisite. No visibility
+  change, merge, Render deployment, Stage09 or later work performed.
+- Next: finish this review's hosted evidence. After PASS, exact next prompt is
+  `prompts/09_RENDER_READINESS.md` on invocation; a failed gate routes to focused12.
 
 ## Focused Stage 07 security recovery — 2026-12-16: PASS
 

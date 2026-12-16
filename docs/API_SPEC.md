@@ -84,6 +84,12 @@ URLs, resource-budget overrides or extra fields are accepted.
 
 Metadata publishes limits/defaults, labels, algorithm objectives, objective order,
 default raw/normalized weights, units, versions and synthetic model boundary.
+Extreme positive weight ratios may round a normalized component to zero in
+binary64; accepted finite input is not an exact-arithmetic preference guarantee.
+Inspect the returned normalized weights and prefer comparable input magnitudes
+(see MODEL_SPEC section 10 and the Stage 08 numerical counterexample).
+No request range or API schema is changed by this disclosure.
+
 `objective_weights` never changes accounting. Library normalization/ranking is
 unchanged; MODEL_SPEC section 10 remains authoritative. A dimensionless score
 is never returned as liters or as measured water savings.

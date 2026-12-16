@@ -95,6 +95,15 @@ MiB, within the tested budget. Retain this measured trade-off and maintenance /
 Render limitations. Exact next prompt is 08_ADVERSARIAL_REVIEW.md on invocation.
 No Stage 08 or unrelated recovery work is authorized by this addendum.
 
+Stage 08 review addendum, 2026-12-16: main `d720fc4` includes merged PR #8.
+New `stage08-adversarial-review` preserves all prior scientific and UI behavior.
+`backend/tests/test_red_team.py` adds seven independent hand/Decimal/exhaustive
+counterexamples. `scripts/review_resources.py` and CI record sustained maximum
+replay, slow readers/recovery and attributable total-container cgroup memory.
+RED_TEAM_REPORT.md owns severity/reproduction/disposition and the actual gate;
+new hosted build/scan/profile results are pending. Extreme weight underflow and
+source/license/provenance limitations are explicit. No Stage09/deployment work.
+
 The original planning tables below are not themselves passing test evidence. Resolve
 conflicts in order MODEL_SPEC -> TEST_PLAN -> GOALS -> product/architecture/UX
 -> prompts. Status, decisions, numerical example and risks are in STATUS.md.
