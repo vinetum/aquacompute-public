@@ -93,3 +93,21 @@ def test_lock_reading_uses_exact_versions_and_normalizes_names(tmp_path):
     path = tmp_path / "requirements.txt"
     path.write_text("# pinned input\ntyping_extensions==1\n    # via x\n")
     assert locked_versions(path) == {"typing-extensions": "1"}
+
+
+def test_hash_continuations_do_not_hide_missing_runtime_inventory(tmp_path):
+    path = tmp_path / "requirements.txt"
+    digest = "--hash=sha256:" + "a" * 64
+    path.write_text(f"typing_extensions==1 {digest}\nmissing==2 \\\n    {digest}\n")
+    with pytest.raises(ValueError, match="every locked runtime"):
+        assess(report(), locked_versions(path), "sha256:test")
+
+
+@pytest.mark.parametrize(
+    "bad", ["unknown>=1", "duplicate==1\nduplicate==2", "bad==2 --hash=sha256:abc"]
+)
+def test_lock_reader_never_silently_drops_unrecognized_pins(tmp_path, bad):
+    path = tmp_path / "requirements.txt"
+    path.write_text("valid==1\n" + bad)
+    with pytest.raises(ValueError, match="lock entry"):
+        locked_versions(path)

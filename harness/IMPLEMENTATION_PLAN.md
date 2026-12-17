@@ -105,6 +105,16 @@ hosted run49908401801 passes the new build/scan/enforced profile. Stage08 PASS
 for the bounded review; no confirmed CRITICAL/HIGH defect. Extreme weight underflow and
 source/license/provenance limitations are explicit. No Stage09/deployment work.
 
+Stage 09 addendum, 2026-12-17 UTC. Merged PR #9 verified at main 7e849ec.
+INF-01 through INF-05 are covered by [the readiness report](RENDER_READINESS.md).
+Keep Stage 07 and 08 controls, require binary Python artifacts matching reviewed
+hashes, authenticate the Chainguard runtime in CI, then validate the production
+container with the existing 0.5 CPU checks and a separate 0.1 CPU cgroup probe
+for default port, cold and warm traffic, shutdown and recovery. Local gate PASS.
+The owner guide controls any future Blueprint setup, billing review and live
+checks. Render remains NOT_VERIFIED. Publication and licensing stay with the
+owner. Next stage on instruction only is prompts/10_RELEASE_AUDIT.md.
+
 The original planning tables below are not themselves passing test evidence. Resolve
 conflicts in order MODEL_SPEC -> TEST_PLAN -> GOALS -> product/architecture/UX
 -> prompts. Status, decisions, numerical example and risks are in STATUS.md.

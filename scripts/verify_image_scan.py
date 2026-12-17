@@ -16,12 +16,20 @@ def normalized(name):
 
 
 def locked_versions(path):
-    return {
-        normalized(name): version
-        for name, version in re.findall(
-            r"^([\w.-]+)==([^\s;]+)\s*$", path.read_text(), re.MULTILINE
+    # Join pip continuations so a hash-bearing requirement cannot disappear
+    # from the set of distributions the runtime scan must cover.
+    pins = {}
+    for line in path.read_text().replace("\\\n", " ").splitlines():
+        line = line.partition("#")[0].strip()
+        if not line:
+            continue
+        match = re.fullmatch(
+            r"([\w.-]+)==([\w.+-]+)(?:\s+--hash=sha256:[0-9a-f]{64})*", line
         )
-    }
+        if not match or normalized(match[1]) in pins:
+            raise ValueError("Unsupported or duplicate runtime lock entry")
+        pins[normalized(match[1])] = match[2]
+    return pins
 
 
 def assess(report, expected, image_id):

@@ -1,72 +1,80 @@
-# Render deployment and cost guide (reviewed 2026-11-07)
+# Run AquaCompute as one Render Free web service
 
-## Why one Docker web service
+Reviewed against Render documentation on 2026-12-17 UTC. **DEPLOYABLE_LOCALLY / RENDER_NOT_VERIFIED**. See the [readiness report](../harness/RENDER_READINESS.md) for Docker and CI results. Only the owner can authorize the public demo. Creating the Blueprint starts deployment and can expose the app even when the GitHub repository is private.
 
-AquaCompute v1 is a Python FastAPI backend and compiled static React frontend in one Docker container. This avoids separate frontend-to-backend CORS, split hosting setup, two sleeping services or mandatory paid storage. `render.yaml` describes one `type: web`, `runtime: docker`, `plan: free` web service. `Dockerfile` compiles frontend using Node in a build stage; the final running image uses Python. Render injects `PORT`, so Uvicorn must bind `0.0.0.0:${PORT}`.
+## Before you click Deploy
 
-Stage 01 provides the expected source directories, pinned dependencies, lockfile
-and static serving for the web foundation. The complete simulation is not yet
-implemented. Current Render account deployment, Blueprint validation and actual
-free-tier performance must still be verified during stages 09–10; the plan facts
-below retain their original review date rather than a new verification claim.
+1. Wait for release review and owner approval. Confirm the intended audited commit is on `main`, its CI is green and its [Blueprint](../render.yaml) is present. Keep a record of the commit and last known good deploy. The current repository is private and lacks a project license. Decide who can read and reuse the source before making public-source claims. The demo needs no accounts or personal data from visitors.
+2. Open [Billing → Monthly Included Usage](https://dashboard.render.com/billing#included-usage). Check your workspace plan, remaining usage, payment method and build pipeline spend limit. Do not accept upgrades, paid compute, a Performance pipeline, extra resources or new payment terms without separate approval. Stop if the preview or pricing is unclear.
+3. Read the [Free limits](https://render.com/docs/free), [compute table](https://render.com/docs/compute-plans), [pricing](https://render.com/pricing) and [build pipeline rules](https://render.com/docs/build-pipeline). Terms can change and your workspace may have different allowances.
 
-## Verified Render Free tier considerations
+| Published limit | What it means for the owner |
+| --- | --- |
+| Free web instance, 0.1 CPU and 512 MB RAM | Use one worker and one service. The 0.5 CPU instance is a different plan. Expect occasional contention. Free is for demonstrations with no uptime promise. |
+| Idle after 15 minutes without inbound traffic | A visit can see a loading page for about a minute during wake-up. Let it finish and retry. Avoid artificial keep-alive traffic. |
+| 750 shared Free instance hours per workspace per calendar month | Sleep consumes no instance hours. Exhaustion suspends Free services until reset. Hours do not roll over. Count other services too. |
+| Hobby includes 5 GB outbound and 500 standard build minutes/month | Listed overages are $0.15/GB and $5/1,000 build minutes. With billing enabled, extra usage can incur charges. A pipeline spend limit covers builds only. With no payment method, bandwidth exhaustion suspends Free services and exhausted minutes disable new builds for the month. A reached pipeline limit also prevents new builds. |
+| Ephemeral disk and no Free shell | Files disappear on restart, sleep or deploy. No database or disk is required. JSON and CSV are generated in your browser. Save them before leaving the page. Use the dashboard logs for diagnostics. |
 
-- Free web services have **512 MB RAM and 0.1 CPU** in the current compute-plan reference. Avoid heavy backend math libraries and excess Gunicorn workers.
-- Free web services **spin down after 15 minutes without inbound traffic** and may take about one minute to start again.
-- Free filesystem data is **ephemeral** across restarts, spin-downs and redeployments. Never rely on local SQLite, permanent saved experiments or mutable files for production persistence.
-- Workspace free instance hours, bandwidth and pipeline build-minute limits apply. Review usage in the Render dashboard; terms can change.
-- Free web services are for hobby/test demos, not uptime-sensitive production. Test cold-start UX for recruiters. They can see a loading page before the site wakes up.
-- Render Free Postgres also has a time-limited free tier; avoid adding a database for v1.
+## Connect GitHub and review the configuration
 
-Official references:
-- https://render.com/docs/free
-- https://render.com/docs/compute-plans
-- https://render.com/docs/blueprint-spec
-- https://render.com/docs/docker
+1. Sign in to the [Render dashboard](https://dashboard.render.com/) in the intended workspace. Under account settings → **Account Security → Git Deployment Credentials → Add credential**, choose GitHub. Authorize the [integration](https://render.com/docs/git-provider) only for the intended account and repository, `vinetum/aquacompute`. If already connected, check that this repo is allowed. There is no need to make the repository public or add a token to the app.
+2. Select **New → Blueprint**. Click **Connect** next to that repository. Give the Blueprint a name, select branch **main** and keep the root **Blueprint Path** at `render.yaml`. Compare the proposed changes with the following table. Stop on errors, a name collision, adoption of an existing service or any extra resources. Resolve a name conflict through a reviewed change to the Blueprint.
+3. Verify [Blueprint settings](https://render.com/docs/blueprint-spec) and a zero-cost Free instance before approval.
 
-## Deployment preparation after phases 01-08
+| Field | Expected value |
+| --- | --- |
+| Service | Exactly one new Web Service, `aquacompute-demo`, **Free**, Git branch `main` |
+| Runtime | Docker, context `.`, Dockerfile `./Dockerfile`, no root directory override |
+| Build and start | Leave custom build, pre-deploy and Docker command fields empty. Docker builds the UI and installs locked wheels. Keep the image entrypoint and CMD. |
+| Health Check Path | `/api/health` |
+| Environment | `APP_ENV=production`, `PYTHONUNBUFFERED=1`, `LOG_LEVEL=info`. Let Render supply `PORT`. Leave `STATIC_DIR` unset. No secrets, registry credentials, proxy CA, storage, CORS settings or separate UI host needed. |
+| Updates | Service Auto-Deploy off. [Blueprint sync](https://render.com/docs/infrastructure-as-code) is a separate control and defaults to automatic. Disable Auto Sync when offered or immediately after creation under Blueprint → Settings → Auto Sync → No. |
 
-1. Confirm `backend/requirements.txt`, `backend/app/main.py`, `frontend/package.json`, `frontend/package-lock.json`, `frontend/dist` build, production static serving, and server dependencies exist.
-2. Run local backend tests; run frontend type-check and production build.
-3. `docker build -t aquacompute:local .`
-4. `docker run --rm -p 10000:10000 -e PORT=10000 aquacompute:local`
-5. Visit `http://localhost:10000/` and request `http://localhost:10000/api/health`.
-6. POST a real request using curl or Python: `{"seed":42,"job_count":300,"scenario":"typical"}` to `/api/compare` and assert valid computed output.
-7. Set nonstandard `PORT=10001` and smoke-test using `-p 10001:10001`; this catches hard-coded port mistakes.
-8. Confirm no server-side user data is required to persist.
-9. Verify Blueprint config with Render CLI/schema validation if tool is installed; otherwise mark validation `NOT_VERIFIED` and examine manually.
+4. **Only with explicit authorization for public deployment**, choose **Deploy Blueprint**. Open the new service → **Events** → the deploy. Compare the commit SHA with the approved commit. Inspect build output for the Node build, locked Python installation and final runtime image. Under **Logs** look for Uvicorn startup, binding to all interfaces and application startup complete. Wait for a successful health check and Live state. Record the real service URL from the dashboard.
+5. For future approved changes review the diff first. Use **Manual sync** for Blueprint changes, which can redeploy affected services. For code alone use service → **Manual Deploy → Deploy latest commit** only after confirming the latest commit is the approved one.
 
-## Deploy from GitHub using Render Blueprint
+## Verify the live service
 
-Only the user initiates these account actions:
+Copy the actual HTTPS origin into the prompt below without a trailing slash. Let the service wake in a browser first. These commands require curl and exercise real synthetic work.
 
-1. Push all code and deployment files to the GitHub repository.
-2. In Render, choose **New -> Blueprint** and connect the GitHub repo/branch.
-3. Select the Blueprint pointing at root `render.yaml` and review the displayed service and **Free** plan before approving. Service names must be available in your workspace.
-4. Deploy and watch build logs. If `npm ci` fails, verify committed lockfile. If Python fails, inspect backend requirement pins. If runtime fails, inspect `/api/health` and static path.
-5. Open the generated `https://<your-service>.onrender.com` URL after it is actually known. Verify healthy API, real comparison response, frontend asset loading, seed reproducibility, exports, mobile layout, and disclaimers.
-6. Copy the real verified URL to the README/resume. Never write an invented URL or claim it is deployed based only on a build.
-7. Confirm cold-start user experience after idle. Consider a short "free demo may take time to wake" note in README.
+```bash
+read -r -p "Render service origin: " BASE
+curl -fsS "$BASE/api/health"
+curl -fsS "$BASE/api/metadata"
+curl -fsS -H 'Content-Type: application/json' \
+  -d '{"seed":42,"job_count":300,"scenario":"typical","algorithms":["local_first","water_aware","multi_objective"]}' \
+  "$BASE/api/compare"
+```
 
-## Troubleshooting checklist
+- [ ] Expect HTTP 200 JSON, healthy API with `simulation_available=true`, metadata for supported presets and computed policy metrics. Record the commit, URL and UTC time privately.
+- [ ] Open `/` on desktop and mobile, reload `/experiment/replay`, check CSS/JS loads in browser Network and confirm unknown API and missing asset URLs return 404.
+- [ ] Run Typical, 300 jobs, seed 42 and all policies twice. Compare job IDs, accounting and decisions across runs, excluding elapsed timing. Inspect feasibility, methodology and synthetic-data labels. Check that different completed-job sets suppress overall savings. Verify downloaded JSON and CSV against displayed units and metrics.
+- [ ] Review **Logs**, **Events** and usage. After 15+ minutes with no traffic, time the next visit and repeat health and one comparison after wake. Record failures as well as successes. Do not publish the URL or claim live verification before the authorized checks pass.
 
-| Problem | Likely cause | Check |
-| --- | --- | --- |
-| Docker copy fails for frontend lockfile | `package-lock.json` not committed | `npm install` and commit lockfile, then `npm ci` |
-| Blank SPA | wrong built-assets directory or fallback route | `/` response, `/assets/*`, browser console, Docker copy path |
-| `/api/compare` 404 | mismatch API route or SPA route order | FastAPI routes and openapi.json |
-| Health fails | wrong `PORT`, binding to localhost or imports | process startup and `/api/health` |
-| 502 / OOM | 512 MB free limit, too-heavy dependencies, runaway job count | memory, logs, lower caps and deps |
-| Changes vanish | ephemeral local filesystem | remove local persistence expectation or use later managed database |
-| App seems down | 15 min idle spin-down | retry after wake; don't promise instant load |
-| Browser fetch fails | cross-origin URL or bad Vite proxy | use same-origin `/api/...` in production |
-| Metrics change on retry | global RNG, mutable scenarios, nondeterministic sorting | seeded/local RNG and stable job ordering |
+## Diagnose or roll back
 
-## Operational hardening
+- **Build failure.** Check the failed step, branch, context, lockfiles and access to Docker Hub, GHCR, cgr.dev, npm and PyPI. [Docker builds](https://render.com/docs/docker) use BuildKit. Service variables can be build args, so never place credentials there. Stop on a digest, signature or hash mismatch. Investigate the artifact and rerun CI instead of removing integrity checks.
+- **Port or health failure.** In [web service settings](https://render.com/docs/web-services) keep `0.0.0.0:$PORT` (default 10000) and avoid reserved ports 18012, 18013 and 19099. Check for an overridden command, missing assets or import failures. [Health checks](https://render.com/docs/health-checks) require 2xx/3xx within five seconds. A new instance has 15 minutes to become healthy. Persistent failures remove a running instance from traffic after 15 seconds and trigger restart after 60 seconds. [Deploy limits](https://render.com/docs/deploys) include 120 minutes to build, 15 minutes to start and a default 30 seconds between SIGTERM and forced termination.
+- **Blank page or 502.** Wait for wake-up, check the deploy event and logs, then verify health, compiled assets and same-origin API. For memory kills check pressure and use fewer jobs. Avoid adding workers.
+- **Request rejected.** See the [API limits](API_SPEC.md#resource-limits-and-safe-execution). Retry a busy 429 after the suggested delay. Reduce payload for 413, correct fields for 422 and reduce jobs/trace length for 503. Repeated 5xx errors merit investigation. Uvicorn access logging is disabled. Keep server error logs private and redact before sharing.
+- **Bad deploy.** Select service → **Events** → a known good previous deploy → **Rollback → Rollback to this deploy**. [Free rollbacks](https://render.com/docs/rollbacks) are restricted to the two most recent previous deploys. Confirm the resulting commit, environment, health and smoke tests. Check that service auto-deploy and Blueprint sync remain disabled. Reconcile configuration and fix or revert the change in Git before the next deploy. If rollback is unavailable, suspend the affected service if necessary and use a reviewed fix with a fresh CI pass.
 
-- Run one Uvicorn worker, log server errors without secret or raw user data.
-- Limit job count, request body sizes and expensive work. Use low dependency footprint.
-- Add a privacy-conscious README note that no accounts or submitted personal data are needed.
-- Do not set up ping monitors only to evade free-tier idle behavior. Respect hosting terms and expectations.
-- A later paid plan or storage service is optional, not a prerequisite for the resume-ready MVP.
+## Maintainer checks before deployment
+
+From the repository root with Docker BuildKit and `make setup` complete, run these checks with localhost ports 10001 and 10002 free.
+
+```bash
+docker build --pull --platform linux/amd64 -t aquacompute:local .
+.venv/bin/python scripts/smoke_container.py --image aquacompute:local --port 10001 --output /tmp/aqua-smoke.json
+.venv/bin/python scripts/probe_deployment.py --image aquacompute:local --require-limits --output /tmp/aqua-deployment.json
+```
+
+The last command requires cgroup v2 with Docker resource enforcement. Omitting `--require-limits` allows a functional check where cgroups are unavailable. Check the report's limits field before interpreting measurements.
+
+For a reviewed lock refresh, regenerate both files with uv and inspect every pin and hash change. To request a specific upgrade use `--upgrade-package` deliberately. Recheck both Python interpreters, scan the rebuilt image and replay the scientific checks. Keep binary-only installation and the CI publisher check enabled.
+
+```bash
+uv pip compile --python-version 3.12 --generate-hashes --no-header --no-annotate backend/requirements.in -o backend/requirements.txt
+uv pip compile --python-version 3.12 --generate-hashes --no-header --no-annotate backend/requirements-dev.in -o backend/requirements-dev.txt
+```

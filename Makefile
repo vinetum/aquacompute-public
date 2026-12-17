@@ -6,7 +6,7 @@ setup: setup-backend setup-frontend
 
 setup-backend:
 	$(PYTHON) -m venv .venv
-	$(VENV_PYTHON) -m pip install -r backend/requirements-dev.txt
+	$(VENV_PYTHON) -m pip install --require-hashes --only-binary=:all: -r backend/requirements-dev.txt
 
 setup-frontend:
 	npm --prefix frontend ci

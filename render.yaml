@@ -1,9 +1,11 @@
-# One-service foundation. Full simulator release requires later stage gates.
+# yaml-language-server: $schema=https://render.com/schema/render.yaml.json
 services:
   - type: web
     name: aquacompute-demo
     runtime: docker
     plan: free
+    branch: main
+    autoDeployTrigger: 'off'
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /api/health

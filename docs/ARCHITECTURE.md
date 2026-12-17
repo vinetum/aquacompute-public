@@ -18,8 +18,8 @@ without built `index.html`. API docs/OpenAPI live under `/api/docs` and
 
 Stage 07 security recovery replaces the general-purpose Debian runtime with a
 digest-pinned, maintained Wolfi/glibc Python image (observed vendor Python 3.15).
-A separate pinned uv build stage installs only binary wheels from the unchanged
-complete locks; it contributes only Python dependencies to runtime. Node builds
+A separate pinned uv build stage installs only binary wheels from complete
+SHA-256 locks; it contributes only Python dependencies to runtime. Node builds
 the frontend and is absent afterward. Final image has no shell/account tools,
 installed pip CLI/module, compiler or uv. Vendor ensurepip bootstrap wheel remains
 in OS scan coverage. UID/GID 10001, root-owned source, PORT/default 10000 and
@@ -27,7 +27,13 @@ LOG_LEVEL are preserved; a shell-free Python exec starts Uvicorn as PID 1.
 The opt-in `backend-tests` target and CI run the full suite on that interpreter;
 development Python 3.12 is also tested. CI checks complete current vulnerability
 evidence and exact scientific replay. See harness/SECURITY_REMEDIATION.md for the
-version/compatibility evidence and maintenance limitations. Render is unverified.
+version/compatibility evidence and maintenance limitations.
+
+Stage 09 CI checks the pinned Python base signature against Chainguard's release
+identity. Uvicorn retains lifecycle and error logs with access logging disabled.
+The Blueprint uses manual service deploys from main. Blueprint auto-sync is an
+independent dashboard setting. The [readiness report](../harness/RENDER_READINESS.md)
+separates Docker observations from unverified Render hosting.
 
 **One Docker web service**, to fit a free-tier Render instance. Node builds the React assets during Docker image creation, then exits. Python FastAPI serves `/api/*`, `/api/health` and compiled React static assets on the same origin. No mandatory database or paid APIs. Frontend dev server proxies `/api` to Python locally.
 

@@ -1,6 +1,6 @@
 # AquaCompute
 
-## Current implementation: Stage 08 adversarial review
+## Stage 09 Render readiness
 
 AquaCompute is a working local React/TypeScript dashboard over the Stage 04
 FastAPI API. Configure a synthetic scenario, seed and workload; compare the
@@ -23,8 +23,12 @@ counterexamples and sustained resource observations preserve the scientific
 invariants. Hosted tests/build/current scan and enforced .5 CPU/512 MiB/no-swap
 checks pass; numerical weight and publication limits remain explicit. See
 [harness/RED_TEAM_REPORT.md](harness/RED_TEAM_REPORT.md) for findings, numerical
-weight limits and publication prerequisites. Release/deployment gates remain
-open. There is no deployed demo URL.
+weight limits and publication prerequisites.
+
+**DEPLOYABLE_LOCALLY / RENDER_NOT_VERIFIED**. The packaged dashboard passes
+local smoke checks. See [Stage 09 evidence](harness/RENDER_READINESS.md)
+and the [owner deployment guide](docs/RENDER_GUIDE.md). Public release
+remains pending. No Render service or verified live URL exists for this stage.
 
 See [docs/MODEL_SPEC.md](docs/MODEL_SPEC.md#9-stage-02-implemented-synthetic-assumptions-synthetic-v1)
 for exact distributions, four preset transformations, units and limitations.
@@ -102,7 +106,7 @@ Vite forwards `/api` to http://127.0.0.1:8000; no CORS configuration or secrets
 are needed. Backend API docs: http://127.0.0.1:8000/api/docs.
 
 Without Make: create `.venv` with `python3 -m venv .venv`, run
-`.venv/bin/python -m pip install -r backend/requirements-dev.txt`,
+`.venv/bin/python -m pip install --require-hashes --only-binary=:all: -r backend/requirements-dev.txt`,
 run `npm --prefix frontend ci`, then run
 `cd backend && ../.venv/bin/python -m uvicorn app.main:app --reload --port 8000`
 and `npm --prefix frontend run dev` in separate terminals.
@@ -318,8 +322,8 @@ finding. `scripts/verify_image_scan.py` accepts the complete JSON scan and
 `--image-id`; it has no advisory waiver or ignore list.
 
 The production runtime now pins a maintained glibc-based Chainguard/Wolfi image
-with Python 3.15; development Python 3.12+ remains supported and tested. Unchanged
-Python locks install as binary wheels using build-only pinned uv. Node is build
+with Python 3.15; development Python 3.12+ remains supported and tested. Hash-locked
+Python packages install as binary wheels using build-only pinned uv. Node is build
 time only, and all three image references use digests. No shell/account-management
 tools enter runtime. The numeric UID remains 10001; Python exec starts one worker
 with the same PORT/LOG_LEVEL settings. Refresh digests deliberately and rerun image
@@ -343,17 +347,14 @@ inside Docker and fails startup if `index.html` is missing. `make serve` sets
 `STATIC_DIR` to the local build. Health reports `model_version=v1`,
 `stage=api`, `simulation_available=true` without running a simulation.
 
-Python `.in` files describe source constraints; `.txt` files pin every resolved
-dependency. Regenerate using `uv pip compile backend/requirements.in
---python-version 3.12 --output-file backend/requirements.txt` and the analogous
-command for `backend/requirements-dev.in`. Commit both resolved files after
-testing. `uv` is needed only to regenerate pins, not to run the app. Frontend
-dependencies use exact versions plus `package-lock.json`; install using `npm ci`.
+Python `.in` files describe source constraints. Both `.txt` locks pin all
+resolved dependencies and SHA-256 hashes. Follow the [refresh procedure](docs/RENDER_GUIDE.md#maintainer-checks-before-deployment).
+Frontend dependencies use exact versions and `package-lock.json` with `npm ci`.
+CI verifies the pinned Chainguard Python base signature before building.
 
 There is no database, login, runtime external API or durable server data.
-`render.yaml` defines one Free Docker web service with `/api/health`. Render
-account setup, current plan/schema checks, real cold-start/resource measurements
-and public deployment remain unverified; release engineering is Stage 09.
+Use synthetic inputs only. No personal information is required. Keep error
+logs private. The production container omits Uvicorn URL access logs.
 
 ## Original launch-kit plan and stage sequence
 
@@ -415,13 +416,34 @@ Open the live dashboard -> choose a scenario and job count -> run the same deter
 
 No real customer workloads, physical water meters, paid APIs, user accounts, authentication system, durable experiment database, ML training, real-time weather, or production data center integration in v1. **No made-up improvements or guaranteed savings.** The initial eight sites and environmental values are synthetic and clearly labeled as such.
 
-## Rendering/deployment notes
+## Render deployment and smoke checklist
 
-The Dockerfile builds the integrated simulator and dashboard as one web service.
-The Render Free tier can spin down on idle, has limited CPU/RAM and ephemeral
-filesystem. Downloads are generated locally in the browser. Actual Render
-deployment, plan/schema currency, sleep/cold-start behavior and resource fitness
-remain NOT_VERIFIED. See `docs/RENDER_GUIDE.md` and the official sources linked there.
+Only after release review and explicit owner approval, use the
+[detailed guide](docs/RENDER_GUIDE.md). Creating the service publishes the app.
+
+1. Confirm the approved commit on `main` and green CI. Check Render **Billing →
+   Monthly Included Usage**, payment settings and build spend limit. Free compute
+   can still incur bandwidth and build overages. Stop on unexpected costs.
+2. In Render **Account Settings → Account Security → Git Deployment Credentials
+   → Add credential**, grant GitHub access to `vinetum/aquacompute` only.
+3. Choose **New → Blueprint → Connect**, name the Blueprint, select `main`
+   and root `render.yaml`. Review one **Free** Docker Web Service,
+   `aquacompute-demo`, context `.`, file `./Dockerfile`, health `/api/health`.
+   Keep `APP_ENV=production`, `PYTHONUNBUFFERED=1`, `LOG_LEVEL=info`.
+   Leave PORT to Render and keep the image command. Add no secrets or disks.
+4. With authorization, choose **Deploy Blueprint**. Disable **Blueprint →
+   Settings → Auto Sync** separately from service auto-deploy, already off.
+   Match the SHA in **Events**, watch **Logs** for startup and wait for Live.
+   Copy the actual HTTPS origin from the dashboard.
+
+- [ ] Check `/api/health` and `/api/metadata` return 200 JSON and the dashboard,
+      JS, CSS and a direct `/experiment/replay` refresh work on desktop and mobile.
+- [ ] Run Typical with 300 jobs, seed 42 and all three policies twice. Check
+      `POST /api/compare`, stable scientific output excluding timing, decision
+      details, methodology, parity caveats, JSON and CSV downloads.
+- [ ] Check usage, errors and recovery after 15+ minutes idle. A wake may take
+      about a minute. Save exports locally. The service disk is ephemeral.
+      For failures see the [rollback guide](docs/RENDER_GUIDE.md#diagnose-or-roll-back).
 
 ## Source of truth
 
