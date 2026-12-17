@@ -265,11 +265,21 @@ comparable across jobs/runs. Weights express subjective preferences, are not
 learned, and equal weights do not establish any scientific optimal trade-off.
 No sum of scores is marketed as an environmental benefit or Pareto frontier.
 
+Binary64 arithmetic does not preserve arbitrarily small relative weights. For
+example, raw water `1e-300` and carbon `1e300` normalize to water `0` and carbon
+`1`. If carbon is constant across candidates, the lost positive water preference
+can change the winner to the latency tie-break. Use weights of comparable scale;
+inspect returned normalized weights. This numerical limitation is reproduced in
+`backend/tests/test_red_team.py`; no exact-arithmetic preference guarantee is made.
+Changing validation or ranking requires an explicit versioned policy decision.
+
 Ranks use full-precision floats and exact tie keys without epsilon-based score
 clamping. Explanations may round a displayed score; full candidate records retain
 actual values. Policy version and normalized weights are recorded; an experiment
-hash combines these with the input scenario hash. Changing weights changes
-experiment identity while preserving scientific input identity.
+hash combines these with the input scenario hash. Changing effective normalized
+weights changes experiment identity while preserving scientific input identity.
+Proportional raw weights, or differences lost to floating-point rounding, may
+share that identity; the API and exports also preserve the raw request weights.
 
 ### Run reports and comparison safeguards
 

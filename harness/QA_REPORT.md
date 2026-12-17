@@ -14,9 +14,9 @@ trade-off and the earlier CI registry failures are retained, not concealed.
 
 See [SECURITY_REMEDIATION.md](SECURITY_REMEDIATION.md) for all thirteen individual
 dispositions, versions, complete raw scans, commands/results and resource tables.
-PR #8 remains draft, targeting main. Actual Render/deployment and later release
-checks remain NOT_VERIFIED. Next exact prompt: `prompts/08_ADVERSARIAL_REVIEW.md`,
-on explicit invocation; Stage 08 was not started. The initial report below is an
+PR #8 merged on 2026-12-16 as `d720fc4`. Stage 08 review proceeds separately
+in [RED_TEAM_REPORT.md](RED_TEAM_REPORT.md). Actual Render/deployment and later
+release checks remain NOT_VERIFIED. The initial report below is an
 unchanged historical failure snapshot, superseded by this current evidence.
 
 ## Original Stage 07 audit — historical 2026-11-29 snapshot

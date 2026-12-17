@@ -102,6 +102,11 @@ jobs:
           .venv/bin/python scripts/probe_reliability.py --container aquacompute-ci-qa
           --base-url http://127.0.0.1:10001
           --output '${{ runner.temp }}/qa-evidence/reliability.json'
+      - name: Independent sustained replay, slow readers and total cgroup memory
+        run: >-
+          .venv/bin/python scripts/review_resources.py --container aquacompute-ci-qa
+          --base-url http://127.0.0.1:10001 --require-limits
+          --output '${{ runner.temp }}/qa-evidence/red-team-resources.json'
       - name: Retain actual observations, including failures
         if: always()
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5

@@ -1,6 +1,6 @@
 # AquaCompute
 
-## Current implementation: Stage 07 verification
+## Current implementation: Stage 08 adversarial review
 
 AquaCompute is a working local React/TypeScript dashboard over the Stage 04
 FastAPI API. Configure a synthetic scenario, seed and workload; compare the
@@ -18,7 +18,13 @@ remediation: current image scans report zero known findings, full local/hosted
 regressions and enforced resource/reliability checks pass. See
 [harness/QA_REPORT.md](harness/QA_REPORT.md) for findings, fixes, exact
 commands and observations, and [Stage 06 evidence](harness/INTEGRATION_REPORT.md)
-for the predecessor. Scientific review and release/deployment gates remain open. There is no deployed demo URL.
+for the predecessor. Stage 08 passes its bounded adversarial review: independently calculated
+counterexamples and sustained resource observations preserve the scientific
+invariants. Hosted tests/build/current scan and enforced .5 CPU/512 MiB/no-swap
+checks pass; numerical weight and publication limits remain explicit. See
+[harness/RED_TEAM_REPORT.md](harness/RED_TEAM_REPORT.md) for findings, numerical
+weight limits and publication prerequisites. Release/deployment gates remain
+open. There is no deployed demo URL.
 
 See [docs/MODEL_SPEC.md](docs/MODEL_SPEC.md#9-stage-02-implemented-synthetic-assumptions-synthetic-v1)
 for exact distributions, four preset transformations, units and limitations.
