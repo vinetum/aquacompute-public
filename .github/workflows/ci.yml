@@ -72,6 +72,17 @@ jobs:
           mkdir -p "$RUNNER_TEMP/aquacompute-docker-client"
           printf '{"auths":{}}\n' > "$RUNNER_TEMP/aquacompute-docker-client/config.json"
           echo "DOCKER_CONFIG=$RUNNER_TEMP/aquacompute-docker-client" >> "$GITHUB_ENV"
+      - name: Verify the pinned Chainguard runtime publisher
+        run: |
+          curl --retry 2 -fsSL https://github.com/sigstore/cosign/releases/download/v3.1.7/cosign-linux-amd64 -o "$RUNNER_TEMP/cosign"
+          echo "51c91de4d1a42872db0067b48518175e8cb08f6c1d53c21bdc8cb1c552f53afe  $RUNNER_TEMP/cosign" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/cosign"
+          runtime=$(awk '$1=="FROM" && $4=="runtime" {print $2}' Dockerfile)
+          [[ "$runtime" =~ ^cgr\.dev/chainguard/python@sha256:[0-9a-f]{64}$ ]]
+          "$RUNNER_TEMP/cosign" verify \
+            --certificate-oidc-issuer=https://token.actions.githubusercontent.com \
+            --certificate-identity=https://github.com/chainguard-images/images/.github/workflows/release.yaml@refs/heads/main \
+            "$runtime"
       - name: Full backend suite on the production Python interpreter
         run: docker build --target backend-tests .
       - name: Build the production image
@@ -107,6 +118,10 @@ jobs:
           .venv/bin/python scripts/review_resources.py --container aquacompute-ci-qa
           --base-url http://127.0.0.1:10001 --require-limits
           --output '${{ runner.temp }}/qa-evidence/red-team-resources.json'
+      - name: Verify default port, graceful shutdown and recovery under the Free proxy limits
+        run: >-
+          .venv/bin/python scripts/probe_deployment.py --image aquacompute:ci --require-limits
+          --output '${{ runner.temp }}/qa-evidence/deployment.json'
       - name: Retain actual observations, including failures
         if: always()
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5

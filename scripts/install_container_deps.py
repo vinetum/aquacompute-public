@@ -25,6 +25,7 @@ if __name__ == "__main__":
             "--only-binary",
             ":all:",
             "--no-deps",
+            "--require-hashes",
             "-r",
             requirements,
         ],

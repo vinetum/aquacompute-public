@@ -51,6 +51,7 @@ COPY --from=frontend-build --chmod=755 /build/frontend/dist/ ./app/static/
 # Numeric non-root identity needs no account-management tools or writable home.
 USER 10001:10001
 EXPOSE 10000
+# Keep lifecycle/error logs without logging user-supplied URLs and query strings.
 # Shell-free exec retains PID 1 signal delivery and the documented env controls.
 ENTRYPOINT ["/usr/bin/python"]
-CMD ["-c", "import os,sys; os.execv(sys.executable,[sys.executable,'-m','uvicorn','app.main:app','--host','0.0.0.0','--port',os.getenv('PORT','10000'),'--workers','1','--log-level',os.getenv('LOG_LEVEL','info')])"]
+CMD ["-c", "import os,sys; os.execv(sys.executable,[sys.executable,'-m','uvicorn','app.main:app','--host','0.0.0.0','--port',os.getenv('PORT','10000'),'--workers','1','--no-access-log','--log-level',os.getenv('LOG_LEVEL','info')])"]
