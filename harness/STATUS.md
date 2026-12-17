@@ -1,8 +1,8 @@
 # AquaCompute implementation status
 
-**Overall state:** REVIEW_VERIFIED — Stage 08 PASS for bounded review scope; public release remains NO-GO
-**Current phase:** 08 complete on `stage08-adversarial-review` / draft PR #9; Stage 09 not started
-**Last actual verification:** 2026-12-16 (America/Chicago): 340 backend tests on development and exact production interpreters, 61 frontend, 24 browser, lint/types/build/contracts, clean Docker/current scan (all severities zero), 48 scientific checks plus 20 maximum replays/eight slow readers/recovery pass in hosted run 49908401801. Kernel-enforced .5 CPU/512 MiB/no swap; charged cgroup peak 106.875 MiB for the new probe after last restart, no OOM/limit events. Local limits, actual Render and public-source/license decisions remain unverified/open.
+**Overall state — DEPLOYABLE_LOCALLY / RENDER_NOT_VERIFIED.** Stage 09 local gate PASS. No release approval.
+**Current phase — Stage 09** on `stage09-render-readiness`, [PR #10](https://github.com/vinetum/aquacompute/pull/10) targeting main.
+**Last recorded verification — 2026-12-17 UTC.** [Readiness report](RENDER_READINESS.md) contains the full commands, measurements and evidence. Hosted [run 50157656695](https://github.com/vinetum/aquacompute/actions/runs/50157656695) passed for implementation `9f93b29`. Check PR #10 for the final documentation commit's run.
 **Stage 00 gate:** PASS for orientation/planning only; no application readiness implied.
 **Stage 01 gate:** PASS for the web foundation; full simulator/release gates remain open.
 **Stage 02 gate:** PASS for immutable inputs, capacity/feasibility primitives and scientific accounting only.
@@ -12,6 +12,7 @@
 **Stage 06 gate:** PASS for local checkpoints A–D, full-stack journeys, exports, replay and production Docker evidence; independent QA/deployment gates remain open.
 **Stage 07 gate:** PASS for documented QA scope; all 13 original HIGH IDs patched/removed, full local/hosted checks pass. See SECURITY_REMEDIATION.md.
 **Stage 08 gate:** PASS for documented falsification/review scope, no confirmed CRITICAL/HIGH issue. Extreme weight-ratio rounding and supply-chain verification limits disclosed; public-source/reuse claims blocked pending owner decisions. See RED_TEAM_REPORT.md.
+**Stage 09 gate — PASS** for local Docker, API, assets, current public Blueprint schema and owner handoff. Live Render NOT_VERIFIED.
 **Live deployment URL:** Not yet deployed.
 
 **Stage 00 source (historical):** `vinetum/aquacompute`, `main` at `43ee1ac0f5e82ab3b4c6e44b809d383414d59890`.
@@ -20,6 +21,15 @@ and materialized locally; their Git blob hashes are checked against the recursiv
 Local branch `orientation-plan`, snapshot baseline `699ce6b3f91fc810f2d4903f81ebd8af2c46baec`
 is a local snapshot commit, NOT an upstream commit. Upstream uncommitted changes are
 not observable. No remote writes or pushes were performed during Stage 00.
+
+## Phase 09 — 2026-12-17 UTC
+
+- PR #9 merged. Verified head 426f6d0 ancestry and matching tree at origin/main 7e849ec, then fast-forwarded clean main before branching. Historical Phase 08 branch and draft descriptions below refer to earlier observations.
+- Hardened both Python locks, Makefile, Docker install and inventory parser/tests. CI verifies the pinned base publisher and exercises scripts/probe_deployment.py. Dockerfile disables URL access logs. render.yaml selects manual service updates from main. Updated owner guide, README, architecture and plan.
+- Local `make setup-backend lint-backend test` passed, 344 tests with one deprecation warning. `make api-contract` produced no drift. `make lint-frontend test-frontend typecheck build test-browser test-integration` passed, 61 frontend and 6 + 18 Chromium checks. See [exact commands](RENDER_READINESS.md#local-verification) for environment, clean build, scan, schema and smoke invocations.
+- Local Docker driver could not enforce limits. Hosted verification covered both the prior 0.5 CPU regression profile and a separate 0.1 CPU / 512 MB / zero swap test. Launch to healthy 5.632 s, matrix peak 101,875,712 bytes, busy 429, health 111 ms, graceful drain and restart replay passed. Both image inventories passed, all severities zero.
+- RT-01 MEDIUM numerical limit preserved. RT-05 LOW mitigated for wheel hashes and Python base identity, remaining publisher trust disclosed. RT-06 LOW private source and absent license require owner decisions before open-source claims. Live health, registry access, billing, wake behavior and actual Render performance NOT_VERIFIED. No external deployment or public release.
+- Next only on request, `prompts/10_RELEASE_AUDIT.md`.
 
 ## Phase 08 — 2026-12-16: adversarial scientific/software review
 
