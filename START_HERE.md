@@ -1,4 +1,10 @@
-# START HERE: paste into GitHub, then invoke Codex
+# Original setup kit (historical)
+
+**To run the implemented app, start with the [README](README.md).** The original onboarding text below predates the application. Skip the upload and repository creation steps. For current verification and release decisions see the [release report](harness/RELEASE_REPORT.md).
+
+---
+
+## Original instructions for the starter repository
 
 This is a **Codex instruction kit**, not yet the AquaCompute code. It contains 14 staged prompts, specs, tests to require, and deployment templates. Do **not** deploy the Dockerfile before Codex has written the backend and frontend.
 

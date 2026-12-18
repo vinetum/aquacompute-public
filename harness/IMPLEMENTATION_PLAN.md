@@ -115,6 +115,16 @@ The owner guide controls any future Blueprint setup, billing review and live
 checks. Render remains NOT_VERIFIED. Publication and licensing stay with the
 owner. Next stage on instruction only is prompts/10_RELEASE_AUDIT.md.
 
+Stage 10 release audit, 2026-12-17–18 UTC. PR #10 merged at 98bfdda.
+The [release report](RELEASE_REPORT.md) reconciles all 31 acceptance IDs with
+the code, tests, prior evidence and GitHub Actions. New Firefox and WebKit
+checks join the existing Chromium suite. Playwright 1.66.0 resolves observed
+Firefox 159 crashes on the same assertions. No model, API or UI changes.
+Local gate passed. REL-01 needs the actual authorized URL. The owner must
+decide how to handle existing commit metadata, licensing, visibility, GitHub
+integration, billing and public exposure. Re-run prompt 10 with the live URL
+before considering prompt 11. No automatic continuation.
+
 The original planning tables below are not themselves passing test evidence. Resolve
 conflicts in order MODEL_SPEC -> TEST_PLAN -> GOALS -> product/architecture/UX
 -> prompts. Status, decisions, numerical example and risks are in STATUS.md.

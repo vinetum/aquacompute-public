@@ -2,7 +2,11 @@
 
 ## v1: Ship a credible demo first
 
-Two schedulers, 8 fictional region facilities, deterministic workloads, capacity/deadlines/latency, direct + indirect operational water accounting, React dashboard, FastAPI backend, exports, tested local and on Render. No database.
+The local app includes two required policies and an optional multi-objective
+heuristic, eight fictional facilities, deterministic workloads, constrained
+admission and operational water accounting. A single service hosts the React
+dashboard and FastAPI backend. Downloads require no database. A live Render
+comparison is still required to verify a public demo. See the [release audit](../harness/RELEASE_REPORT.md).
 
 ## v1.1: Technical credibility
 
