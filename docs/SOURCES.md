@@ -10,7 +10,7 @@ The references below explain the *real-world concept*. **They do not validate th
 2. U.S. Department of Energy, *Best Practices Guide for Energy-Efficient Data Center Design*:
    https://www.energy.gov/sites/default/files/2024-07/best-practice-guide-data-center-design_0.pdf
    - Provides engineering discussion of efficiency metrics and cooling practices.
-3. The Green Grid, WUE metric resource (verify link/access before citing specific claims):
+3. The Green Grid, *Water Usage Effectiveness (WUE): A Green Grid Data Center Sustainability Metric*, white paper 35:
    https://www.thegreengrid.org/system/files/store/WUE_v1.pdf
    - Describes water usage effectiveness and system boundary.
 
@@ -22,8 +22,8 @@ The references below explain the *real-world concept*. **They do not validate th
 5. Google Cluster Data GitHub:
    https://github.com/google/cluster-data
    - Potential future real workload traces; not automatically representative of AI training workloads.
-6. Lawrence Berkeley National Laboratory, publications hub:
-   https://eta.lbl.gov/publications
+6. Lawrence Berkeley National Laboratory, *2024 United States Data Center Energy Usage Report*:
+   https://doi.org/10.71468/P1WC7Q
    - Useful research context, not a source for arbitrary regional site intensities.
 
 ## Source-handling rules

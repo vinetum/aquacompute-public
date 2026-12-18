@@ -376,7 +376,20 @@ logs private. The production container omits Uvicorn URL access logs.
 - [Release report](harness/RELEASE_REPORT.md), [adversarial review](harness/RED_TEAM_REPORT.md) and [Docker measurements](harness/RENDER_READINESS.md) separate observed behavior from unverified deployment assumptions.
 - [Development prompts](PROMPTS.md) and [original setup kit](START_HERE.md) document the project history. They are unnecessary for running the app.
 
-This repository has no project license. Source access and reuse terms require an owner decision.
+## License and source access
+
+AquaCompute's original code and documentation are available under the
+[MIT License](LICENSE), copyright © 2026 vinetum. Retain the copyright and
+permission notice when redistributing the software. Dependencies, vendor
+artifacts and third-party materials retain their own terms. See the
+[dependency review](docs/PUBLICATION.md#third-party-terms).
+
+The compiled UI serves `/LICENSE.txt` and `/THIRD_PARTY_NOTICES.txt`.
+GitHub links in the dashboard currently require access to this repository.
+Historical links to private reviews and CI may remain restricted. The
+[model](docs/MODEL_SPEC.md) and [sources](docs/SOURCES.md) are included in
+the checkout. See the [publication checklist](docs/PUBLICATION.md) before
+making a public copy.
 
 ## Render deployment and smoke checklist
 
@@ -387,7 +400,7 @@ Only after release review and explicit owner approval, use the
    Monthly Included Usage**, payment settings and build spend limit. Free compute
    can still incur bandwidth and build overages. Stop on unexpected costs.
 2. In Render **Account Settings → Account Security → Git Deployment Credentials
-   → Add credential**, grant GitHub access to `vinetum/aquacompute` only.
+   → Add credential**, grant GitHub access only to the approved deployment repository.
 3. Choose **New → Blueprint → Connect**, name the Blueprint, select `main`
    and root `render.yaml`. Review one **Free** Docker Web Service,
    `aquacompute-demo`, context `.`, file `./Dockerfile`, health `/api/health`.

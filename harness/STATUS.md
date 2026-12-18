@@ -1,8 +1,9 @@
 # AquaCompute implementation status
 
-**Overall state — LOCAL_READY_NOT_DEPLOYED.** Stage 10 local acceptance PASS. Public demo and public source remain on hold.
-**Current phase — Stage 10** on `stage10-release-audit`, [PR #11](https://github.com/vinetum/aquacompute/pull/11) into main. No live deployment, merge or owner action performed.
-**Evidence — 2026-12-17–18 UTC.** [Release report](RELEASE_REPORT.md) and [successful implementation CI](https://github.com/vinetum/aquacompute/actions/runs/50162738613) on `f427aa5`. The PR records final-head CI separately.
+**Overall state — LOCAL_READY_NOT_DEPLOYED.** Stage 10 passed locally. Source publication remains blocked on privacy checks and a separate sanitized destination.
+**Current work — publication preparation** on `publication-readiness`. [PR #11](https://github.com/vinetum/aquacompute/pull/11) merged into main at `ad32ec4` with [all four checks passing](https://github.com/vinetum/aquacompute/actions/runs/50237830215).
+**Evidence — 2026-12-18 UTC.** See the [publication review](../docs/PUBLICATION.md) and historical [release report](RELEASE_REPORT.md).
+
 **Stage 00 gate:** PASS for orientation/planning only; no application readiness implied.
 **Stage 01 gate:** PASS for the web foundation; full simulator/release gates remain open.
 **Stage 02 gate:** PASS for immutable inputs, capacity/feasibility primitives and scientific accounting only.
@@ -22,6 +23,16 @@ and materialized locally; their Git blob hashes are checked against the recursiv
 Local branch `orientation-plan`, snapshot baseline `699ce6b3f91fc810f2d4903f81ebd8af2c46baec`
 is a local snapshot commit, NOT an upstream commit. Upstream uncommitted changes are
 not observable. No remote writes or pushes were performed during Stage 00.
+
+## Publication preparation after Stage 10
+
+Owner approved MIT for original work and a private archive. Added licensing, built UI notices, a notice smoke check and publication instructions. Reviewed source references, scientific claims, portfolio wording and dependency terms. No model, scheduler, API or deployment change. GitHub source links still require access. Local Git author and committer configured with the GitHub-linked no-reply identity.
+
+- **Private baseline** — restored a mirror from a verified bundle, compared refs and ran `git fsck --full --strict`. The [procedure and inventory](../docs/PUBLICATION.md) cover all branches, tags, available PR heads, Git objects, decoded archives and accessible hosted evidence. Found personal metadata in 30 of 33 commits. Offline rehearsal retained all commits and merge structure. No GitHub history rewrite.
+- **Privacy and security** — `gitleaks dir --redact=100 --no-banner <private-directory>` on decoded history flagged eight public signing fingerprint matches. Zero findings in the minimized rehearsal and downloaded hosted evidence. No credential confirmed. `npm --prefix frontend audit --json` and `UV_SYSTEM_CERTS=true REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt uvx pip-audit --strict --disable-pip --no-deps -r backend/requirements-dev.txt -f json` found zero known vulnerabilities in the locks.
+- **Regression** — `make lint-backend test` passed with 344 backend tests and one Starlette deprecation warning. `make setup-frontend lint-frontend test-frontend typecheck build` passed with 61 frontend tests. `.venv/bin/python scripts/export_openapi.py --check` passed.
+- **Packaged assets** — locally served the production build with one Uvicorn worker. `.venv/bin/python scripts/smoke_foundation.py --base-url http://127.0.0.1:10005` passed, including both notices. `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium AQUACOMPUTE_TEST_URL=http://127.0.0.1:10005 make test-browser test-integration` passed 6 browser and 18 integration checks. Consult the publication PR for hosted checks on its exact head.
+- **Public source gate — FAIL for the original repository.** Before merging, verify GitHub web email privacy settings. Secure an encrypted durable backup, repeat export on merged main, correct destination links and validate a fresh independent private repository before a visibility decision. Public URL and REL-01 remain NOT_VERIFIED. No stage transition. `prompts/11_POST_LAUNCH.md` applies only after an authorized launch.
 
 ## Phase 10
 
