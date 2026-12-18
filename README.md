@@ -1,34 +1,39 @@
 # AquaCompute
 
-## Stage 09 Render readiness
+**Would routing AI workloads to a different data center reduce water use while serving the same jobs?** AquaCompute lets you test that question with eight fictional US facilities and a reproducible workload. Compare three greedy scheduling policies, inspect why each assignment was possible and export the evidence.
 
-AquaCompute is a working local React/TypeScript dashboard over the Stage 04
-FastAPI API. Configure a synthetic scenario, seed and workload; compare the
-required local-first and water-aware policies, optionally adding a weighted
-multi-objective heuristic. Inspect actual water/resource/service metrics,
-fictional facilities and per-job feasibility traces, then download the displayed
-run as JSON or CSV. No simulation runs automatically and no pre-run numbers are
-invented. The model, scheduling behavior and API contract are unchanged.
+**Local demo · No verified public deployment.** All environmental impacts are synthetic operational estimates. The app makes no claims about real facility savings or global optimality.
 
-All results are illustrative synthetic operational estimates. Exact completed-job
-ID parity gates overall water changes; conditional matched-job comparisons are
-qualified, and negative/zero results remain honest. This is not evidence of real
-facility savings or a global optimum. Stage 07 is **PASS** after security
-remediation: current image scans report zero known findings, full local/hosted
-regressions and enforced resource/reliability checks pass. See
-[harness/QA_REPORT.md](harness/QA_REPORT.md) for findings, fixes, exact
-commands and observations, and [Stage 06 evidence](harness/INTEGRATION_REPORT.md)
-for the predecessor. Stage 08 passes its bounded adversarial review: independently calculated
-counterexamples and sustained resource observations preserve the scientific
-invariants. Hosted tests/build/current scan and enforced .5 CPU/512 MiB/no-swap
-checks pass; numerical weight and publication limits remain explicit. See
-[harness/RED_TEAM_REPORT.md](harness/RED_TEAM_REPORT.md) for findings, numerical
-weight limits and publication prerequisites.
+[Release audit](harness/RELEASE_REPORT.md) · [Model and assumptions](docs/MODEL_SPEC.md) · [API contract](docs/API_SPEC.md) · [Render owner guide](docs/RENDER_GUIDE.md)
 
-**DEPLOYABLE_LOCALLY / RENDER_NOT_VERIFIED**. The packaged dashboard passes
-local smoke checks. See [Stage 09 evidence](harness/RENDER_READINESS.md)
-and the [owner deployment guide](docs/RENDER_GUIDE.md). Public release
-remains pending. No Render service or verified live URL exists for this stage.
+## Try it locally
+
+With Docker and BuildKit, run from the repository root.
+
+```bash
+docker build -t aquacompute:local .
+docker run --rm -p 127.0.0.1:10000:10000 aquacompute:local
+```
+
+Open [localhost:10000](http://127.0.0.1:10000). No credentials or database are required. The first build downloads public dependencies. The simulation runs without live data services.
+
+1. Keep **Typical**, **300 jobs** and **seed 42**. Select **Run comparison**.
+2. Read the completion counts and the comparison qualification before interpreting liters. In our audited run the baseline completed 284 jobs and water-aware completed 285. Only 276 IDs overlapped. A difference in raw totals cannot establish a saving for equal work.
+3. Inspect a job, switch policies and look for a capacity, latency or deadline constraint. Open **Methodology** for the equations. Download JSON for the full response or CSV for one row per job and policy.
+4. Replay the same seed, then try Heatwave. The fixed-seed workload stays the same while facility assumptions change. The optional multi-objective policy lets you explore water, carbon, cost and latency preferences.
+
+## How it works
+
+A React and TypeScript dashboard calls a same-origin FastAPI service. Python
+generates one immutable scenario and runs each policy with independent capacity
+state. The container serves the compiled interface and API with one Uvicorn
+worker. See the [architecture](docs/ARCHITECTURE.md), [accounting equations](#architecture-accounting-and-comparison-basis)
+and [test matrix](docs/TEST_PLAN.md).
+
+Use comparable weight scales. Extremely small relative preferences can round
+to zero in binary64. Review the [adversarial findings](harness/RED_TEAM_REPORT.md)
+and [image remediation](harness/SECURITY_REMEDIATION.md) for the limits of testing.
+The [implementation log](harness/STATUS.md) preserves earlier evidence.
 
 See [docs/MODEL_SPEC.md](docs/MODEL_SPEC.md#9-stage-02-implemented-synthetic-assumptions-synthetic-v1)
 for exact distributions, four preset transformations, units and limitations.
@@ -86,12 +91,7 @@ command needs npm registry access; running the app does not. Check drift with
 same OpenAPI snapshot using Ajv. No parallel wire schemas or frontend scientific
 calculations are used.
 
-The project now lives directly at repository root. Specifications, prompts and
-Stage 00 planning were retained; the original one-line root README is preserved
-verbatim at [docs/ROOT_README.original.md](docs/ROOT_README.original.md).
-See [harness/STATUS.md](harness/STATUS.md) for actual verification results.
-
-### Local development
+## Local development
 
 Requirements: Python 3.12+, Node 22.12+ (Node 22 used by Docker), npm and Make.
 From the repository root:
@@ -171,8 +171,7 @@ The runner starts the actual production-mode FastAPI/static application on
 `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium`. Checks cover actual API-driven
 results, KPI/accounting trace, decisions, JSON/CSV, responsive layouts, keyboard
 operation, reduced motion, error recovery and axe checks of initial/result
-states. The original Stage 05 checks remain intact. Run the additional Stage 06
-journeys after building:
+states. Run the integration journeys after building:
 
 ```bash
 npm --prefix frontend run test:integration
@@ -185,7 +184,18 @@ a production scenario. Both suites accept `AQUACOMPUTE_TEST_URL=http://127.0.0.1
 to target a running production Docker container for ordinary scenarios. They
 check exports downloaded by the browser, repeated/draft/changed runs and
 responsive use. Browser traces/screenshots are ignored local artifacts.
-Automated Chromium/axe evidence does not replace a full accessibility audit.
+CI also runs the six dashboard checks and three end-to-end journeys with
+Playwright Firefox and WebKit. Install the corresponding Playwright browser
+and dependencies, then run these from `frontend/` with
+`PLAYWRIGHT_CHROMIUM_EXECUTABLE` unset, substituting `webkit` for `firefox` as needed.
+
+```bash
+npx playwright install --with-deps firefox
+npm run test:browser -- --browser=firefox
+npm run test:integration -- --browser=firefox --grep 'complete reproducible user journey'
+```
+
+Automated browser and axe checks cover a subset of accessibility.
 Test-only adversarial responses can be recaptured with
 `.venv/bin/python scripts/generate_ui_fixtures.py`; they use the real Python
 engine and are never bundled as dashboard results.
@@ -224,8 +234,10 @@ lowest feasible direct + indirect liters. Multi-objective uses per-arrival
 min–max normalization of feasible water/carbon/cost/latency with subjective
 weights. All are online greedy heuristics; deterministic ties use latency/site
 ID. Jobs start on arrival or are rejected, with slots reserved through modeled
-completion. There is no queue, migration or preemption. Idle/network/embodied
-impacts, withdrawals, rebound and real infrastructure are outside the boundary.
+completion. There is no queue, migration or preemption. The model excludes idle and network energy, embodied and supply-chain impacts,
+dynamic cooling, water withdrawals and rebound effects. Published site WUE may
+describe water usage on a different boundary. Here WUE is an invented
+consumption proxy. See [definitions and source context](docs/SOURCES.md).
 
 Compare completed **IDs**, not just counts. Different completed sets suppress
 overall water change. Shared-job totals describe a selected subset under each
@@ -255,7 +267,8 @@ CSV is the documented flat alternative: **one row per job per policy**, includin
 rejections. Resource columns end in `_kwh`, `_l`, `_kg_co2e` or `_usd`; timeline
 columns are minutes and network latency is milliseconds. Rows include input and
 experiment hashes, version/provenance, `run_parameters_json`, chosen facility
-assumptions, service parity, shared-job membership, headline change and warnings.
+assumptions, service parity, shared-job membership, comparison basis and any
+applicable headline change. The warning identifiers are in JSON.
 Sum resource columns by policy to reconstruct its summary; filter shared IDs to
 reconstruct conditional matched totals. Blank means undefined, never zero by
 default. CSV omits full unchosen-site records, boundary prose and candidate
@@ -276,7 +289,7 @@ Render Free performance or an enforced CPU/RAM limit. Add `--verify-restart`
 only when explicitly ready to restart the named local container after samples;
 this also checks scientific replay and overlapping 200/429 admission.
 
-### Stage 07 verification commands
+### Verification commands
 
 `make lint-backend` uses the pinned dev Ruff. The new deterministic property sweep
 uses independent Decimal equations and arrival ledgers; no property-testing
@@ -356,65 +369,14 @@ There is no database, login, runtime external API or durable server data.
 Use synthetic inputs only. No personal information is required. Keep error
 logs private. The production container omits Uvicorn URL access logs.
 
-## Original launch-kit plan and stage sequence
+## Repository guide
 
-**Goal:** Ship a real, public, technically defensible AquaCompute v1, then expand it. This repository initially contains **instructions, specifications, prompts and deployment scaffolding**, not a finished application. Codex will write the application into `backend/` and `frontend/` in subsequent stages.
+- [Dashboard](frontend/src/) and [simulation](backend/app/simulation/) contain the product code.
+- [Scientific tests](backend/tests/), [browser tests](frontend/tests/) and [verification scripts](scripts/) exercise the implementation.
+- [Release report](harness/RELEASE_REPORT.md), [adversarial review](harness/RED_TEAM_REPORT.md) and [Docker measurements](harness/RENDER_READINESS.md) separate observed behavior from unverified deployment assumptions.
+- [Development prompts](PROMPTS.md) and [original setup kit](START_HERE.md) document the project history. They are unnecessary for running the app.
 
-AquaCompute models how routing hypothetical AI compute jobs across geographically distributed fictional data centers changes **estimated operational water consumption** subject to capacity, deadlines and network-latency constraints. It is an educational simulation, not actual data-center control or evidence of real-world water savings.
-
-## Original kit onboarding (historical; skip upload steps for this repository)
-
-1. Create an empty GitHub repository, for example `aquacompute`.
-2. Unzip this kit and upload **the contents of this folder to the root of that repository**, retaining directory structure. Upload the files, not the outer ZIP file. Alternatively clone the repository and copy these files in, then commit/push.
-3. Open the connected repository in Codex (or locally with Codex in the repo root). `AGENTS.md` is the automatic repository guidance; the other Markdown prompts are **not** executed automatically.
-4. Send the exact first Codex instruction:
-
-   > Read `AGENTS.md`, `GOALS.md`, `PLANS.md`, `docs/PRODUCT_SPEC.md`, and `prompts/00_ORIENT_AND_PLAN.md`. Execute the instructions in `prompts/00_ORIENT_AND_PLAN.md`. Do not merely summarize the file.
-
-5. Then send the following message **one stage at a time**, using the actual filename from the stage table below (for example `prompts/01_FOUNDATION.md`):
-
-   > Read and execute `prompts/01_FOUNDATION.md` for the current phase. Inspect the current code and `harness/STATUS.md` first. Implement, test, self-review, fix critical issues, and update status with actual evidence. Do not stop after a plan.
-
-   Exact filenames are in the stage table below. Do **not** paste every prompt into one Codex session at once. Each phase checks earlier work.
-6. For any failed gate, run `prompts/12_FIX_AND_REVERIFY.md` with the failing phase and test evidence, then repeat the gate. For a new Codex session, run `prompts/13_CONTEXT_RESTORE.md`.
-7. Once v1 passes its final audit, use Render Blueprint deployment as in `docs/RENDER_GUIDE.md`. **Only you** connect GitHub to your Render account and create the service. Codex can prepare code/configuration, but cannot assume your Render account actions succeeded.
-
-## Phase sequence
-
-| Order | Prompt | Output and cross-check |
-| --- | --- | --- |
-| 00 | `prompts/00_ORIENT_AND_PLAN.md` | Inspect, clarify implementation plan and acceptance tests |
-| 01 | `prompts/01_FOUNDATION.md` | Generate scaffolding; verify Docker/build assumptions |
-| 02 | `prompts/02_SIMULATION_ENGINE.md` | Deterministic jobs/facilities/accounting + invariant tests |
-| 03 | `prompts/03_SCHEDULERS.md` | Baseline and water-aware policies + fairness tests |
-| 04 | `prompts/04_API.md` | FastAPI contracts, validation, errors and tests |
-| 05 | `prompts/05_FRONTEND.md` | Responsive React dashboard with real API data |
-| 06 | `prompts/06_INTEGRATION.md` | End-to-end demo, downloads, method explanations |
-| 07 | `prompts/07_VERIFICATION.md` | Regression, unit, accessibility, build, security and performance review |
-| 08 | `prompts/08_ADVERSARIAL_REVIEW.md` | Independent skeptical review of science, code and claims |
-| 09 | `prompts/09_RENDER_READINESS.md` | Production Docker image and Render verification |
-| 10 | `prompts/10_RELEASE_AUDIT.md` | Final go/no-go and resume-ready proof |
-| later | `prompts/11_POST_LAUNCH.md` | Carefully selected upgrades after launch |
-| on failure | `prompts/12_FIX_AND_REVERIFY.md` | Root-cause remediation and retest |
-| new session | `prompts/13_CONTEXT_RESTORE.md` | Rebuild state without relying on chat history |
-
-## Directory map
-
-- `AGENTS.md`: short, persistent Codex engineering rules.
-- `GOALS.md`, `PLANS.md`: outcome and phase contract.
-- `docs/`: product definition, quantitative model, architecture, APIs, UX, tests, Render and sources.
-- `prompts/`: modular instructions to run manually in order.
-- `harness/STATUS.md`: state tracked by Codex, initially `NOT_STARTED`.
-- `Dockerfile`, `render.yaml`: production deployment scaffold, to be validated and adjusted during implementation.
-- `.env.example`: safe sample configuration; not real secrets.
-
-## v1 user journey
-
-Open the live dashboard -> choose a scenario and job count -> run the same deterministic workload under baseline and water-aware schedulers -> compare **direct**, **indirect** and **total** modeled water, jobs served, deadline performance and latency -> inspect facilities and sample decisions -> export JSON/CSV results -> read methodology and assumptions.
-
-## Explicit limits
-
-No real customer workloads, physical water meters, paid APIs, user accounts, authentication system, durable experiment database, ML training, real-time weather, or production data center integration in v1. **No made-up improvements or guaranteed savings.** The initial eight sites and environmental values are synthetic and clearly labeled as such.
+This repository has no project license. Source access and reuse terms require an owner decision.
 
 ## Render deployment and smoke checklist
 

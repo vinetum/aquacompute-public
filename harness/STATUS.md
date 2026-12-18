@@ -1,8 +1,8 @@
 # AquaCompute implementation status
 
-**Overall state — DEPLOYABLE_LOCALLY / RENDER_NOT_VERIFIED.** Stage 09 local gate PASS. No release approval.
-**Current phase — Stage 09** on `stage09-render-readiness`, [PR #10](https://github.com/vinetum/aquacompute/pull/10) targeting main.
-**Last recorded verification — 2026-12-17 UTC.** [Readiness report](RENDER_READINESS.md) contains the full commands, measurements and evidence. Hosted [run 50157656695](https://github.com/vinetum/aquacompute/actions/runs/50157656695) passed for implementation `9f93b29`. Check PR #10 for the final documentation commit's run.
+**Overall state — LOCAL_READY_NOT_DEPLOYED.** Stage 10 local acceptance PASS. Public demo and public source remain on hold.
+**Current phase — Stage 10** on `stage10-release-audit`, [PR #11](https://github.com/vinetum/aquacompute/pull/11) into main. No live deployment, merge or owner action performed.
+**Evidence — 2026-12-17–18 UTC.** [Release report](RELEASE_REPORT.md) and [successful implementation CI](https://github.com/vinetum/aquacompute/actions/runs/50162738613) on `f427aa5`. The PR records final-head CI separately.
 **Stage 00 gate:** PASS for orientation/planning only; no application readiness implied.
 **Stage 01 gate:** PASS for the web foundation; full simulator/release gates remain open.
 **Stage 02 gate:** PASS for immutable inputs, capacity/feasibility primitives and scientific accounting only.
@@ -13,6 +13,7 @@
 **Stage 07 gate:** PASS for documented QA scope; all 13 original HIGH IDs patched/removed, full local/hosted checks pass. See SECURITY_REMEDIATION.md.
 **Stage 08 gate:** PASS for documented falsification/review scope, no confirmed CRITICAL/HIGH issue. Extreme weight-ratio rounding and supply-chain verification limits disclosed; public-source/reuse claims blocked pending owner decisions. See RED_TEAM_REPORT.md.
 **Stage 09 gate — PASS** for local Docker, API, assets, current public Blueprint schema and owner handoff. Live Render NOT_VERIFIED.
+**Stage 10 gate — PASS locally** for 30 of 31 criteria. REL-01 NOT_VERIFIED pending authorized live URL.
 **Live deployment URL:** Not yet deployed.
 
 **Stage 00 source (historical):** `vinetum/aquacompute`, `main` at `43ee1ac0f5e82ab3b4c6e44b809d383414d59890`.
@@ -21,6 +22,41 @@ and materialized locally; their Git blob hashes are checked against the recursiv
 Local branch `orientation-plan`, snapshot baseline `699ce6b3f91fc810f2d4903f81ebd8af2c46baec`
 is a local snapshot commit, NOT an upstream commit. Upstream uncommitted changes are
 not observable. No remote writes or pushes were performed during Stage 00.
+
+## Phase 10
+
+Verified GitHub PR #10 merged on 2026-12-17 at `98bfddad0a5c442753ab19f294bc7935ca3dc31c`. Verified ancestry and identical tree for Stage 09 head `c43fb7e`. Fetched and fast-forwarded clean main, then branched. The prior reports and phase entries below are historical.
+
+- Read the release contract, project documents and evidence. Confirmed checksums of 30 Stage 07, 34 Stage 08 and 13 Stage 09 evidence files. The [release report](RELEASE_REPORT.md) maps every acceptance ID, includes demo, interview and résumé material and separates merge, publication, deployment and demo decisions.
+- Corrected README onboarding, CSV scope, accounting boundaries, roadmap deployment language and starter-kit context. No changes to scientific, dashboard or API source. Local seed-42 replay and browser checks confirmed 284 and 285 completed jobs, 276 in common and no overall percentage for unequal work.
+- Added two CI browser jobs in `b226996`. Run 50161875800 failed on Firefox 159 (five crashes during axe evaluation). Local Firefox also crashed reading table cells. Reproduced with the pinned browser. Updated only Playwright dev packages to 1.66.0 in `f427aa5`. Same assertions passed on Firefox 162 and WebKit 27.2, six dashboard and three journey checks each. No skips added to existing tests. GitHub Actions on the corrected implementation passed all four jobs, including 344 tests per Python interpreter, 61 frontend tests, 24 Chromium checks, clean production build, direct image scan and both resource profiles.
+- Local storage pressure interrupted simultaneous browser provisioning and Docker builds on rootless VFS. Retried separately after freeing temporary space. A clean build completed with image ID `sha256:5c0c481bfa4a94f67ba08b0182c5a1e6fcb86a3ad25cb9b12715a62bd8c4edd1`, 82,639,229 bytes. Docker smoke passed. Local cgroup enforcement remains NOT_VERIFIED. Use the report's hosted measurements. Image IDs differ by build.
+- Earlier local checks used the unchanged Stage 09 image. Matched compiled HTML, CSS and JS bytes to the rebuilt frontend after the tooling update. The independent 36-response matrix across 12 cases passed, including restart, 200/429 and health. Cross-browser checks used this local app and isolated test server. The rebuilt production image also served the real Chromium journeys. The test-only failure cases run in their separate API.
+
+### Commands and observed results
+
+From the repository root, local commands are grouped by purpose. The [workflow](../.github/workflows/ci.yml) records exact hosted invocations with the two enforced Docker profiles. Local test-only WebKit libraries were extracted from signed Debian package indexes into a workspace directory. No machine-wide installation was required.
+
+```bash
+make setup-backend lint-backend test
+.venv/bin/python -m pip check
+make setup-frontend lint-frontend test-frontend typecheck build
+.venv/bin/python scripts/export_openapi.py --check
+make api-contract
+git diff --exit-code --stat -- docs/openapi.json frontend/src/api/schema.d.ts
+/workspace/tools/actionlint -shellcheck='' .github/workflows/ci.yml
+python -c "import json,yaml,jsonschema;jsonschema.validate(yaml.safe_load(open('render.yaml')),json.load(open('/workspace/stage10/render-schema.json')))"
+.venv/bin/python scripts/verify_integration.py --base-url http://127.0.0.1:10001 --container aquacompute-stage10 --samples 3 --verify-restart --output /workspace/stage10/integration.json
+docker build --platform linux/amd64 --no-cache --pull --secret id=proxy_ca,src=/etc/ssl/certs/ca-certificates.crt -t aquacompute:stage10 .
+.venv/bin/python scripts/smoke_container.py --image aquacompute:stage10 --name aquacompute-stage10-final --port 10001 --keep-running --output /workspace/stage10/final-container.json
+PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium AQUACOMPUTE_TEST_URL=http://127.0.0.1:10001 make test-browser test-integration
+```
+
+Local recheck passed 344 backend tests (23.56 s, one Starlette/httpx deprecation warning), 61 frontend tests (15.34 s), lint, type checks, build, schema and contract checks. Equivalent cross-browser commands in `frontend/` with the Playwright executable for each engine, first Firefox and then WebKit, were `node_modules/.bin/playwright test --config playwright.config.ts --browser="$name"` and `node_modules/.bin/playwright test --config playwright.integration.config.ts --browser="$name" --grep 'complete reproducible user journey'` with separate output directories. Firefox passed 6 + 3 (40.4 s and 37.9 s). WebKit passed 6 + 3 (31.2 s and 31.7 s).
+
+Security commands included `npm --prefix frontend audit --json`, `uvx pip-audit --strict --disable-pip --no-deps -r backend/requirements-dev.txt -f json` and `uvx bandit -r backend/app -f json`. No known npm or Python advisories. One LOW B311 for synthetic random generation. Gitleaks 8.30.1 `git --log-opts='--all --full-history' --redact=100` and `dir --max-archive-depth=3 --redact=100 .` supplemented manual metadata and decoded blob checks. The baseline history patch scan covered 19 non-merge commits. The separate scan covered every unique blob reachable through `git rev-list --objects --all` including gzipped reports. All eight archive alerts were public key fingerprints. No finding was suppressed.
+
+RT-01 MEDIUM and residual RT-05 LOW stay documented. RT-06 LOW and personal commit attribution require owner review before public publication. No public release, billing or license authorization. Revisit `prompts/10_RELEASE_AUDIT.md` with the owner-approved live service to verify REL-01. Only after successful launch consider `prompts/11_POST_LAUNCH.md`. Stop here.
 
 ## Phase 09 — 2026-12-17 UTC
 

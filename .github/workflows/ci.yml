@@ -55,6 +55,35 @@ jobs:
           npm --prefix frontend run test:browser
           npm --prefix frontend run test:integration
 
+  # Repeat the dashboard, accessibility and complete user journeys on the
+  # other two Playwright engines. Keep the full Chromium suite above.
+  compatibility:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: make setup build
+      - name: Check keyboard, accessibility, recovery, replay and exports
+        working-directory: frontend
+        run: |
+          npx playwright install --with-deps ${{ matrix.browser }}
+          npm run test:browser -- --browser=${{ matrix.browser }}
+          npm run test:integration -- --browser=${{ matrix.browser }} --grep 'complete reproducible user journey'
+
   container:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
