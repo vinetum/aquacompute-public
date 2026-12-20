@@ -2,6 +2,8 @@
 
 **LOCAL_READY_NOT_DEPLOYED** · 2026-12-17–18 UTC · [PR #11](https://github.com/vinetum/aquacompute/pull/11)
 
+> Historical snapshot. The [publication review](../docs/PUBLICATION.md) supersedes the licensing decision and details the privacy work still required before public access.
+
 **What matters for a demo.** In an actual Typical run with seed 42 and 300 jobs, local-first completed 284 jobs and water-aware completed 285. Only 276 IDs were common. The dashboard correctly withheld an overall savings percentage. The useful result is the trade-off between placement and service. Neither total establishes an environmental improvement for equal work.
 
 ## Decisions

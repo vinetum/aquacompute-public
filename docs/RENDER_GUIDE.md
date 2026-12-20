@@ -4,7 +4,7 @@ Reviewed against Render documentation on 2026-12-17 UTC. **DEPLOYABLE_LOCALLY / 
 
 ## Before you click Deploy
 
-1. Wait for release review and owner approval. Confirm the intended audited commit is on `main`, its CI is green and its [Blueprint](../render.yaml) is present. Keep a record of the commit and last known good deploy. The current repository is private and lacks a project license. Decide who can read and reuse the source before making public-source claims. The demo needs no accounts or personal data from visitors.
+1. Wait for release review and owner approval. Confirm the intended audited commit is on `main`, its CI is green and its [Blueprint](../render.yaml) is present. Keep a record of the commit and last known good deploy. AquaCompute uses the [MIT License](../LICENSE). Keep the original history private and follow the [publication checklist](PUBLICATION.md) before sharing source links. The demo needs no accounts or personal data from visitors.
 2. Open [Billing → Monthly Included Usage](https://dashboard.render.com/billing#included-usage). Check your workspace plan, remaining usage, payment method and build pipeline spend limit. Do not accept upgrades, paid compute, a Performance pipeline, extra resources or new payment terms without separate approval. Stop if the preview or pricing is unclear.
 3. Read the [Free limits](https://render.com/docs/free), [compute table](https://render.com/docs/compute-plans), [pricing](https://render.com/pricing) and [build pipeline rules](https://render.com/docs/build-pipeline). Terms can change and your workspace may have different allowances.
 
@@ -18,7 +18,7 @@ Reviewed against Render documentation on 2026-12-17 UTC. **DEPLOYABLE_LOCALLY / 
 
 ## Connect GitHub and review the configuration
 
-1. Sign in to the [Render dashboard](https://dashboard.render.com/) in the intended workspace. Under account settings → **Account Security → Git Deployment Credentials → Add credential**, choose GitHub. Authorize the [integration](https://render.com/docs/git-provider) only for the intended account and repository, `vinetum/aquacompute`. If already connected, check that this repo is allowed. There is no need to make the repository public or add a token to the app.
+1. Sign in to the [Render dashboard](https://dashboard.render.com/) in the intended workspace. Under account settings → **Account Security → Git Deployment Credentials → Add credential**, choose GitHub. Authorize the [integration](https://render.com/docs/git-provider) only for the approved deployment repository. If already connected, confirm access to the approved repository and verify its commit after any history rewrite. There is no need to make the repository public or add a token to the app.
 2. Select **New → Blueprint**. Click **Connect** next to that repository. Give the Blueprint a name, select branch **main** and keep the root **Blueprint Path** at `render.yaml`. Compare the proposed changes with the following table. Stop on errors, a name collision, adoption of an existing service or any extra resources. Resolve a name conflict through a reviewed change to the Blueprint.
 3. Verify [Blueprint settings](https://render.com/docs/blueprint-spec) and a zero-cost Free instance before approval.
 

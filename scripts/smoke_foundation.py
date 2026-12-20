@@ -3,6 +3,7 @@
 import argparse
 import json
 import re
+from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import urlopen
 
@@ -31,6 +32,15 @@ for path in assets:
     asset_headers, content = get(path)
     assert content
     assert "text/html" not in asset_headers["Content-Type"]
+# Check notices in the packaged service, including Vite's actual bundle inventory.
+_, license_text = get("/LICENSE.txt")
+assert (Path(__file__).resolve().parents[1] / "LICENSE").read_text() in license_text
+assert "Vite contributors" in license_text
+_, notices = get("/THIRD_PARTY_NOTICES.txt")
+for package in ("react", "react-dom", "scheduler", "ajv", "fast-uri"):
+    assert f"## {package} - " in notices, package
+assert "Permission is hereby granted" in notices
+assert "Redistribution and use in source and binary forms" in notices
 for path in ["/api/missing", "/assets/missing.js"]:
     try:
         get(path)
