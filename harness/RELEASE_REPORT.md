@@ -1,6 +1,6 @@
 # AquaCompute · Stage 10 release audit
 
-**LOCAL_READY_NOT_DEPLOYED** · 2026-12-17–18 UTC · [PR #11](https://github.com/vinetum/aquacompute/pull/11)
+**LOCAL_READY_NOT_DEPLOYED** · 2026-12-17–18 UTC · PR #11 (private archive)
 
 > Historical snapshot. The [publication review](../docs/PUBLICATION.md) supersedes the licensing decision and details the privacy work still required before public access.
 
@@ -10,7 +10,7 @@
 
 | Decision | Disposition | Requirement before proceeding |
 | --- | --- | --- |
-| Merge | Recommend review and merge once all final-head checks are green | Review the diff and [PR checks](https://github.com/vinetum/aquacompute/pull/11/checks). No unresolved high-severity defect found. This PR remains unmerged. |
+| Merge | Recommend review and merge once all final-head checks are green | Review the diff and PR checks (private archive). No unresolved high-severity defect found. This PR remains unmerged. |
 | Public source | Hold | Owner must review historical identity exposure and decide visibility and licensing. No open-source or reuse claim. |
 | Render deployment | Technically ready for an owner-controlled trial | Owner approves public exposure, GitHub access, workspace allowances and billing first. Free compute can still incur usage charges. |
 | Public demo | Hold | No supplied or configured live URL. Require owner approval, live REL-01, wake/recovery and export checks, plus a decision on private source links before promotion. |
@@ -41,7 +41,7 @@
 
 ## Review findings and release risks
 
-- **Browser regression, resolved.** [First CI run](https://github.com/vinetum/aquacompute/actions/runs/50161875800) and local Firefox 159 reproduced page crashes during axe evaluation. Local role-based table checks crashed too. A basic comparison and both downloads worked, so the crash was specific to the automated paths tested. Updating only Playwright and its two companion packages from 1.65.1 to 1.66.0 selected Firefox 162. The same tests passed. The exact upstream crash mechanism remains unconfirmed. HTML, CSS and JavaScript were byte-identical after rebuilding.
+- **Browser regression, resolved.** First CI run (private archive) and local Firefox 159 reproduced page crashes during axe evaluation. Local role-based table checks crashed too. A basic comparison and both downloads worked, so the crash was specific to the automated paths tested. Updating only Playwright and its two companion packages from 1.65.1 to 1.66.0 selected Firefox 162. The same tests passed. The exact upstream crash mechanism remains unconfirmed. HTML, CSS and JavaScript were byte-identical after rebuilding.
 - **RT-01, medium, accepted limitation.** Very disparate binary64 weights can lose a tiny preference. Keep scales comparable. No precision guarantee or scheduler change. Reproducibility is within versioned synthetic assumptions. The model excludes time-varying cooling, withdrawals, idle/network and embodied impacts. No claims of measured liters, facility control or population benefit.
 - **RT-05, low, residual trust.** Verified all 14 runtime and 23 development pins have hashes and all 179 npm lock entries have integrity metadata. CI authenticates the pinned Chainguard Python base with Cosign. Digest/hash integrity does not authenticate all tool or package publishers or sign the final image. Scans are time-limited. Logs may contain internal exceptions. Do not expose them publicly. Admission limits bound simulations. Protection from distributed traffic remains unverified.
 - **RT-06, low, release decision.** GitHub reports private. No project LICENSE. Anonymous visitors cannot follow the dashboard's GitHub model, source and definitions links. The on-page equations are included in the compiled frontend. Owner decides whether to publish audited source, supply public methodology separately or clearly label restricted links. Licensing and visibility are distinct decisions. A private repository can support a Render build.
@@ -50,7 +50,7 @@
 
 ## Verification record
 
-[Implementation run 50162738613](https://github.com/vinetum/aquacompute/actions/runs/50162738613) on PR head `f427aa5` passed all four jobs. GitHub tested merge checkout `e706d3a`. The [workflow](../.github/workflows/ci.yml) contains exact commands. See [STATUS](STATUS.md#phase-10) for local commands and [PR #11](https://github.com/vinetum/aquacompute/pull/11) for checks on the final documentation commit.
+Implementation run 50162738613 (private archive) on PR head `f427aa5` passed all four jobs. GitHub tested merge checkout `e706d3a`. The [workflow](../.github/workflows/ci.yml) contains exact commands. See [STATUS](STATUS.md#phase-10) for local commands and PR #11 (private archive) for checks on the final documentation commit.
 
 | Command or check | Observed result |
 | --- | --- |

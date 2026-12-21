@@ -1,8 +1,17 @@
 # AquaCompute implementation status
 
-**Overall state — LOCAL_READY_NOT_DEPLOYED.** Stage 10 passed locally. Source publication remains blocked on privacy checks and a separate sanitized destination.
-**Current work — publication preparation** on `publication-readiness`. [PR #11](https://github.com/vinetum/aquacompute/pull/11) merged into main at `ad32ec4` with [all four checks passing](https://github.com/vinetum/aquacompute/actions/runs/50237830215).
-**Evidence — 2026-12-18 UTC.** See the [publication review](../docs/PUBLICATION.md) and historical [release report](RELEASE_REPORT.md).
+**Overall state — LOCAL_READY_NOT_DEPLOYED.** This is the sanitized source export. Keep the original development repository private permanently. The owner controls public visibility and any future deployment separately.
+
+## Source export verification · 2026-12-21 UTC
+
+- **History.** The owner verified the encrypted backup. The private main ref and 24 other refs matched the snapshot. See the [export procedure and licensing review](../docs/PUBLICATION.md). All 35 original commit IDs changed. Checked all messages, dates, ordered parents and retained Git tree entries against the original. The 90 private archive objects and original commit IDs are absent from the filtered object database. Filtering preserved the replay fixture, dependency locks, simulation, schedulers, API and tests.
+- **Links.** Two dashboard source links and both methodology links now use the independent repository. Updated onboarding and labeled private references. Earlier revisions, IDs, reviews and CI results in historical reports describe the original development repository. Check [Actions](https://github.com/vinetum/aquacompute-public/actions) for the exact source revision under review.
+- **Local checks.** `make setup`, `.venv/bin/python -m pip check`, `make lint-backend test` (344 passed, one Starlette warning), `make lint-frontend test-frontend typecheck build` (61 passed), `.venv/bin/python scripts/export_openapi.py --check`, `make api-contract` with no generated diff and `actionlint .github/workflows/ci.yml` passed. Checked all seven bundled license texts, the MIT and Vite notices and four compiled GitHub URLs.
+- **Scientific checks.** One local Uvicorn worker served the production build. `.venv/bin/python scripts/smoke_foundation.py --base-url http://127.0.0.1:10025` and `.venv/bin/python scripts/verify_integration.py --base-url http://127.0.0.1:10025 --samples 2 --output ../matrix.json` passed. All four presets, three policies and 50, 300 and 2,000 jobs passed replay, accounting, feasibility and comparison checks.
+- **Security.** `npm --prefix frontend audit --json` and `uvx pip-audit --strict --disable-pip --no-deps -r backend/requirements-dev.txt -f json` found no known vulnerabilities in the locks. Gitleaks 8.30.1 reported zero findings on the filtered history's decoded objects and export files. Review the destination independently after transfer.
+- **Local limits.** A Docker build on the Cloud VFS storage driver exhausted the local disk and interrupted browser checks. Released temporary build cache and reinstalled locked frontend packages. `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium make test-browser test-integration` then passed all 6 browser and 18 integration tests. The production image and cross-browser checks require confirmation on the destination's hosted workflow. No live deployment or public visibility change was authorized.
+
+## Historical stage gates
 
 **Stage 00 gate:** PASS for orientation/planning only; no application readiness implied.
 **Stage 01 gate:** PASS for the web foundation; full simulator/release gates remain open.
@@ -17,14 +26,14 @@
 **Stage 10 gate — PASS locally** for 30 of 31 criteria. REL-01 NOT_VERIFIED pending authorized live URL.
 **Live deployment URL:** Not yet deployed.
 
-**Stage 00 source (historical):** `vinetum/aquacompute`, `main` at `43ee1ac0f5e82ab3b4c6e44b809d383414d59890`.
+**Stage 00 source (historical):** private development repository, `main` at `43ee1ac0f5e82ab3b4c6e44b809d383414d59890`.
 No checkout was attached. All 35 tracked blobs were read through the GitHub connection
 and materialized locally; their Git blob hashes are checked against the recursive tree.
 Local branch `orientation-plan`, snapshot baseline `699ce6b3f91fc810f2d4903f81ebd8af2c46baec`
 is a local snapshot commit, NOT an upstream commit. Upstream uncommitted changes are
 not observable. No remote writes or pushes were performed during Stage 00.
 
-## Publication preparation after Stage 10
+## Publication preparation after Stage 10 (historical)
 
 Owner approved MIT for original work and a private archive. Added licensing, built UI notices, a notice smoke check and publication instructions. Reviewed source references, scientific claims, portfolio wording and dependency terms. No model, scheduler, API or deployment change. GitHub source links still require access. Local Git author and committer configured with the GitHub-linked no-reply identity.
 
@@ -139,7 +148,7 @@ RT-01 MEDIUM and residual RT-05 LOW stay documented. RT-06 LOW and personal comm
 - Local checks: backend 333 /16.82 s, production 333 /13.28 s, frontend 61 /27.24 s,
   browser 6 /41.0 s +18 /1.5 min; lint/types/build/contract/audits/actionlint pass.
   Bandit retains only intentional LOW B311 simulation RNG, no suppression.
-- Hosted [run 49897173930](https://github.com/vinetum/aquacompute/actions/runs/49897173930)
+- Hosted run 49897173930 (private archive)
   passed both jobs on ecac515. Backend 333 /5.40 s; production 333 /4.36 s;
   frontend 61 /5.66 s; browser 6 /18.8 s +18 /40.8 s. Actual clean Docker build,
   own latest scan, UID 10001/read-only/one-worker/static/API/PORT/replay all pass.
@@ -159,7 +168,7 @@ RT-01 MEDIUM and residual RT-05 LOW stay documented. RT-06 LOW and personal comm
   200+429/healthy API pass. Default PORT=10000 and injected 10001 both work.
 - [SECURITY_REMEDIATION.md](SECURITY_REMEDIATION.md) contains complete commands,
   severity counts, all original HIGH versions/fixes, performance table and limits.
-  [security/2026-12-16/MANIFEST.json](security/2026-12-16/MANIFEST.json) preserves
+  security/2026-12-16/MANIFEST.json (private archive) preserves
   checksum-verified raw scans/artifacts; historical QA_* files remain unchanged.
 - **Gate PASS for Stage 07**, not a release or deployment approval. Known limits:
   digest/rolling-vendor maintenance, increased RSS, un-hashed Python wheel pins,
@@ -230,7 +239,7 @@ RT-01 MEDIUM and residual RT-05 LOW stay documented. RT-06 LOW and personal comm
 - Added read-only-token/full-SHA-pinned GitHub Actions for tests/lint/types/API
   drift/build/browser and a separate container job requiring actual kernel
   .5 CPU/512 MiB enforcement before measurements. Hosted run
-  [46237770752](https://github.com/vinetum/aquacompute/actions/runs/46237770752)
+  46237770752 (private archive)
   passed both jobs, including 322 backend /61 frontend /24 browser checks and
   48 actual container comparisons. Kernel .5 CPU/512 MiB/zero-swap enforcement
   is VERIFIED on that runner; local enforcement remains NOT_VERIFIED.
@@ -239,18 +248,18 @@ RT-01 MEDIUM and residual RT-05 LOW stay documented. RT-06 LOW and personal comm
   permit/recovery, restart/replay, maximum 200+429 and responsive health passed
   under those constraints. Controlled CI observations, not Render/load claims.
 - Implementation commit `03714816bb6a6aa053f3a4922da746c872de7eb6`,
-  [draft PR #8](https://github.com/vinetum/aquacompute/pull/8) targets main. CI tested
+  draft PR #8 (private archive) targets main. CI tested
   PR merge `31428a6aef1711004c134899ae2ec826cdf8211c`, whose fetched tree equals
   the implementation tree exactly. This evidence follow-up preserves downloaded
   JSON beyond hosted artifact retention; draft status reflects the open gate.
 - Reproducible findings, exact commands, failures, numerical checks, risk severity
   and limits: [QA_REPORT.md](QA_REPORT.md). Raw evidence:
-  [QA_BENCHMARK.json](QA_BENCHMARK.json), [QA_PERFORMANCE_COMPARISON.json](QA_PERFORMANCE_COMPARISON.json),
-  [QA_CONTAINER.json](QA_CONTAINER.json), [QA_RELIABILITY.json](QA_RELIABILITY.json),
-  [QA_DEPENDENCIES.json](QA_DEPENDENCIES.json), [QA_IMAGE_AUDIT.json](QA_IMAGE_AUDIT.json).
+  QA_BENCHMARK.json (private archive), QA_PERFORMANCE_COMPARISON.json (private archive),
+  QA_CONTAINER.json (private archive), QA_RELIABILITY.json (private archive),
+  QA_DEPENDENCIES.json (private archive), QA_IMAGE_AUDIT.json (private archive).
   Hosted job outcomes and checksum-verified artifacts:
-  [QA_HOSTED_CI.json](QA_HOSTED_CI.json), [QA_HOSTED_CONTAINER.json](QA_HOSTED_CONTAINER.json),
-  [QA_HOSTED_BENCHMARK.json](QA_HOSTED_BENCHMARK.json), [QA_HOSTED_RELIABILITY.json](QA_HOSTED_RELIABILITY.json).
+  QA_HOSTED_CI.json (private archive), QA_HOSTED_CONTAINER.json (private archive),
+  QA_HOSTED_BENCHMARK.json (private archive), QA_HOSTED_RELIABILITY.json (private archive).
 - Remaining: high image advisory resolution; actual Render/public deployment and
   current plan/schema; constrained production/load and full assistive-technology /
   cross-browser checks. No runtime external service or account setting changed.

@@ -1,6 +1,6 @@
 # Original setup kit (historical)
 
-**To run the implemented app, start with the [README](README.md).** The original onboarding text below predates the application. Skip the upload and repository creation steps. For current verification and release decisions see the [release report](harness/RELEASE_REPORT.md).
+**To run [AquaCompute](https://github.com/vinetum/aquacompute-public), start with the [README](README.md).** The original onboarding text below predates the application. Skip the upload and repository creation steps. For current verification and release decisions see the [release report](harness/RELEASE_REPORT.md).
 
 ---
 

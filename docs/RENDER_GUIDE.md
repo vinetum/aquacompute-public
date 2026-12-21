@@ -4,7 +4,7 @@ Reviewed against Render documentation on 2026-12-17 UTC. **DEPLOYABLE_LOCALLY / 
 
 ## Before you click Deploy
 
-1. Wait for release review and owner approval. Confirm the intended audited commit is on `main`, its CI is green and its [Blueprint](../render.yaml) is present. Keep a record of the commit and last known good deploy. AquaCompute uses the [MIT License](../LICENSE). Keep the original history private and follow the [publication checklist](PUBLICATION.md) before sharing source links. The demo needs no accounts or personal data from visitors.
+1. Wait for release review and owner approval. Confirm the intended audited commit is on `main` in [vinetum/aquacompute-public](https://github.com/vinetum/aquacompute-public), its CI is green and its [Blueprint](../render.yaml) is present. Keep a record of the commit and last known good deploy. AquaCompute uses the [MIT License](../LICENSE). Keep the original history private and follow the [publication checklist](PUBLICATION.md) before sharing source links. The demo needs no accounts or personal data from visitors.
 2. Open [Billing → Monthly Included Usage](https://dashboard.render.com/billing#included-usage). Check your workspace plan, remaining usage, payment method and build pipeline spend limit. Do not accept upgrades, paid compute, a Performance pipeline, extra resources or new payment terms without separate approval. Stop if the preview or pricing is unclear.
 3. Read the [Free limits](https://render.com/docs/free), [compute table](https://render.com/docs/compute-plans), [pricing](https://render.com/pricing) and [build pipeline rules](https://render.com/docs/build-pipeline). Terms can change and your workspace may have different allowances.
 

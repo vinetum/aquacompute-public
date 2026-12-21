@@ -132,11 +132,11 @@ export default function Methodology({
           performance have not been verified.
         </p>
       </details>
-      <a href="https://github.com/vinetum/aquacompute/blob/main/docs/MODEL_SPEC.md">
+      <a href="https://github.com/vinetum/aquacompute-public/blob/main/docs/MODEL_SPEC.md">
         Read the scientific model →
       </a>
       <span className="link-divider">/</span>
-      <a href="https://github.com/vinetum/aquacompute/blob/main/docs/SOURCES.md">
+      <a href="https://github.com/vinetum/aquacompute-public/blob/main/docs/SOURCES.md">
         Definitions and sources →
       </a>
     </section>

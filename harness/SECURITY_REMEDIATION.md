@@ -1,7 +1,7 @@
 # Focused Stage 07 image-security remediation
 
 Observed 2026-12-16 (America/Chicago). Continue `stage07-verification`, draft
-[PR #8](https://github.com/vinetum/aquacompute/pull/8), base `main`.
+PR #8 (private archive), base `main`.
 Starting commit: `a7938c1e06e4a1457fb415a385767fa689bb5d14`. Fresh selected
 workspace had no checkout or edits; cloned the existing branch and independently
 verified PR head/base/draft state. No new feature branch, merge or deployment.
@@ -46,8 +46,8 @@ At the original scan, every affected component below was present in the final
 runtime and every recorded `FixedVersion` was null. Current fix information is
 separate from that dated snapshot. Full per-package original versions, final
 inventory, dispositions and relevant vendor records are preserved in
-[original-high-dispositions.json](security/2026-12-16/original-high-dispositions.json)
-and [vendor-evidence.json](security/2026-12-16/vendor-evidence.json).
+original-high-dispositions.json (private archive)
+and vendor-evidence.json (private archive).
 
 | Advisory | Original affected packages / versions | Current fix information | Final runtime / status |
 | --- | --- | --- | --- |
@@ -166,10 +166,10 @@ runtime distributions**. Gate verifies actual image identity and package coverag
 before checking every finding; no new HIGH/CRITICAL findings are present.
 
 Complete raw scans, including all candidate results, are compressed losslessly in
-[security/2026-12-16](security/2026-12-16/MANIFEST.json). MANIFEST records their
-compressed/uncompressed hashes. [scanner-final.json](security/2026-12-16/scanner-final.json),
-[scan-gate.json](security/2026-12-16/scan-gate.json) and
-[runtime-inventory.json](security/2026-12-16/runtime-inventory.json) retain tool/DB,
+security/2026-12-16 (private archive). MANIFEST records their
+compressed/uncompressed hashes. scanner-final.json (private archive),
+scan-gate.json (private archive) and
+runtime-inventory.json (private archive) retain tool/DB,
 coverage and installed-component evidence. Historical QA_* files are unchanged.
 
 ## Commands and actual results
@@ -208,7 +208,7 @@ The clean retry succeeded. No failed test was skipped, removed or weakened.
 
 ## Resource/reliability and hosted CI
 
-[Hosted run 49897173930](https://github.com/vinetum/aquacompute/actions/runs/49897173930)
+Hosted run 49897173930 (private archive)
 completed **SUCCESS** for both jobs on source head
 `ecac515abbcb44c3646e7e2e0ffd15517836cff9`. Audited application changes are in
 `22a2ed6963535227cd8ee1b71a3792ae2c56720b`; ecac515 changes only CI isolation and
@@ -244,8 +244,8 @@ was bypassed. Local client configuration is unchanged.
 Checksum-verified hosted artifact ZIP SHA-256:
 `5bbfc9ab3253f4d39974b76b4be13ae3f183dafccceaf9eceecf588085cff61b`.
 Its five raw JSON members are preserved unchanged as `hosted-*.json` in
-[security/2026-12-16](security/2026-12-16/MANIFEST.json), beyond seven-day artifact
-retention. [hosted-ci.json](security/2026-12-16/hosted-ci.json) retains job/step/
+security/2026-12-16 (private archive), beyond seven-day artifact
+retention. hosted-ci.json (private archive) retains job/step/
 source identities; `hosted-scan-gate.json` independently rechecks the downloaded
 image report against its actual image ID and locked dependency versions.
 
@@ -285,8 +285,8 @@ bytes** (cap 4,194,304). Local warm medians across presets were **47.72–50.24 
 **158.16–179.25 ms**, **912.30–1,079.23 ms**, with **109.45 MiB** highest process
 VmHWM and **3,593,022 bytes** largest response. Local cgroup driver remains none;
 its inherited 2-CPU /8-GiB parent settings are **NOT_VERIFIED** per-container caps.
-Raw [benchmark-local.json](security/2026-12-16/benchmark-local.json) and
-[hosted-benchmark.json](security/2026-12-16/hosted-benchmark.json) retain every sample.
+Raw benchmark-local.json (private archive) and
+hosted-benchmark.json (private archive) retain every sample.
 
 **Memory regression/trade-off:** hosted maximum observed process HWM increased
 from 98.11 to 109.76 MiB: **+11.65 MiB /+11.88%**. Each 2,000-job preset rises

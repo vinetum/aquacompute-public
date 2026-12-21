@@ -8,7 +8,7 @@ zero findings at every severity; hosted Trivy 0.77.0 used the newer Dec 16 19:08
 Full backend suites pass on Python 3.12 and exact production Python 3.15 (333 each),
 61 frontend and 24 browser checks pass, as do lint/types/build/contracts/Docker /
 reliability and 48 exact scientific replays under enforced .5 CPU/512 MiB/no swap.
-[Hosted run 49897173930](https://github.com/vinetum/aquacompute/actions/runs/49897173930)
+Hosted run 49897173930 (private archive)
 passed both jobs. Observed process HWM rises 11.88% to 109.76 MiB; this measured
 trade-off and the earlier CI registry failures are retained, not concealed.
 
@@ -141,7 +141,7 @@ assertions and scientific presentation remain intact.
 
 ## Dependency and image evidence
 
-[QA_DEPENDENCIES.json](QA_DEPENDENCIES.json) records pip-audit 2.10.1,
+QA_DEPENDENCIES.json (private archive) records pip-audit 2.10.1,
 npm 11.19.1 and Bandit 1.9.4 output. All 23 pinned application/dev Python packages
 and npm's lockfile audit report no known advisories in those feeds. Ruff 0.17.6
 is the only added dev dependency; all previous package pins and runtime Python /
@@ -151,7 +151,7 @@ Trivy 0.76.2 scanned the actual runtime image using its downloaded vulnerability
 database, then rescanned the patched image against the same database. Binary
 archives for Trivy and actionlint were checksum-verified. Full scan captures are
 local artifacts; all reported package/advisory pairs and image identities are
-retained in [QA_IMAGE_AUDIT.json](QA_IMAGE_AUDIT.json).
+retained in QA_IMAGE_AUDIT.json (private archive).
 
 | Scanner entries | Before | After |
 | --- | ---: | ---: |
@@ -188,14 +188,14 @@ Image: `sha256:d59b54f1979bb41e574e8f0c4f095e9a1dd8c08df6d1cdb4710c56f81fa0b59e`
 Python 3.12.14; Node 24.22.3 locally / Node 22 in Docker/CI. Local Docker 29.9.2,
 rootless VFS, no cgroup driver. No Render service was contacted or created.
 
-[QA_CONTAINER.json](QA_CONTAINER.json) records requested .5 CPU / 512 MiB / zero
+QA_CONTAINER.json (private archive) records requested .5 CPU / 512 MiB / zero
 swap and actual kernel/config values. Kernel showed the inherited 2-CPU / 8-GiB
 parent limits, not the requested per-container values. Enforcement is therefore
 **NOT_VERIFIED locally**, regardless of accepted Docker flags. `memory.peak` in
 that unverified parent scope is not AquaCompute memory use. Actual application
 memory below is `/proc/1/status` RSS/high-water, not total-container memory.
 
-[QA_BENCHMARK.json](QA_BENCHMARK.json): twelve cases × one cold + three warm
+QA_BENCHMARK.json (private archive): twelve cases × one cold + three warm
 requests = 48 actual HTTP comparisons, all 200. Cold means first comparison after
 process restart, not cleared OS caches or a Render cold start. Elapsed includes
 HTTP/complete response read, excluding client scientific auditing. No own build,
@@ -224,7 +224,7 @@ Historical comparison flagged +25.93% at 300/heatwave and +55.17% at
 2,000/capacity. Stage 06 warmed cases differently and used a different host/date /
 image. A serial alternating AB/BA control used the **same interpreter/dependencies
 and host** for base `f9f8082` and candidate, excluding one warm-up per server/case,
-with six measured pairs. [QA_PERFORMANCE_COMPARISON.json](QA_PERFORMANCE_COMPARISON.json)
+with six measured pairs. QA_PERFORMANCE_COMPARISON.json (private archive)
 retains HTTP/body bytes and process CPU tick deltas. Median candidate/base HTTP
 ratios were 1.099 (300/heatwave), .890 (2,000/capacity), 1.023 (2,000/typical).
 The largest historical difference was not reproduced; these short observations
@@ -309,8 +309,8 @@ then records cold/warm and reliability observations as downloadable artifacts.
 
 Published implementation commit
 `03714816bb6a6aa053f3a4922da746c872de7eb6` on `stage07-verification` in
-[draft PR #8](https://github.com/vinetum/aquacompute/pull/8), targeting main.
-[Hosted run 46237770752](https://github.com/vinetum/aquacompute/actions/runs/46237770752)
+draft PR #8 (private archive), targeting main.
+Hosted run 46237770752 (private archive)
 completed with both `verify` and `container` jobs **SUCCESS**. It checked out
 synthetic PR merge `31428a6aef1711004c134899ae2ec826cdf8211c`; fetched and verified
 its tree exactly equals the implementation tree
@@ -325,13 +325,13 @@ logs its expected server exception in the isolated test API. The pinned artifact
 action emits a Node 20 deprecation warning while the runner executes it on Node
 24; artifact upload succeeded. No failure was hidden or test bypassed.
 
-[QA_HOSTED_CI.json](QA_HOSTED_CI.json) retains job/step outcomes and artifact
+QA_HOSTED_CI.json (private archive) retains job/step outcomes and artifact
 identity. Downloaded `container-observations` ZIP, verified SHA-256
 `9305ba70c0828a23221ed2124b7fa49167f6c328bf876b8803500a3e25b20031`, and preserved
 its three JSON members unchanged in
-[QA_HOSTED_CONTAINER.json](QA_HOSTED_CONTAINER.json),
-[QA_HOSTED_BENCHMARK.json](QA_HOSTED_BENCHMARK.json) and
-[QA_HOSTED_RELIABILITY.json](QA_HOSTED_RELIABILITY.json). This preserves evidence
+QA_HOSTED_CONTAINER.json (private archive),
+QA_HOSTED_BENCHMARK.json (private archive) and
+QA_HOSTED_RELIABILITY.json (private archive). This preserves evidence
 after the hosted artifact's seven-day retention window.
 
 The Ubuntu 24.04 hosted runner verified cgroup driver `systemd`, `cpu.max=50000

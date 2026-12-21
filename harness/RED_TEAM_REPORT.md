@@ -8,7 +8,7 @@ until the later readiness/release gates; no Render deployment was attempted.
 ## Source, scope and independence
 
 The clean checkout was synchronized without discarding work. GitHub confirms PR
-[#8](https://github.com/vinetum/aquacompute/pull/8) merged at 20:55:18 UTC as
+#8 (private archive) merged at 20:55:18 UTC as
 `d720fc4278d3ccfad78e1fa6b32412297e98d2a6`; `git ls-remote origin refs/heads/main`
 agrees. Its tree equals the preserved Stage 07 head `47989df0`. Created
 `stage08-adversarial-review` from that main, targeting main in a new PR.
@@ -266,7 +266,7 @@ this final measurement. See raw resources/reliability and local-summary JSON.
 
 ## Hosted artifact, measurements and final gate
 
-[Run 49908401801](https://github.com/vinetum/aquacompute/actions/runs/49908401801)
+Run 49908401801 (private archive)
 completed both jobs **SUCCESS** on implementation `3b093046c406b29616c0d12d61b549e4df8bcb90`.
 Fetched its synthetic merge `5d97b3b109380ef10d0db82c9326f2753e8d51f8` and verified
 its entire tree equals that head: `986716e21ef775cb87fce5d3f2b4f98b358c5f2a`.
@@ -355,7 +355,7 @@ attempts/counterexamples executed, no confirmed CRITICAL/HIGH issue, scientific
 invariants maintained and available local/hosted checks pass. RT-01's explicitly
 documented extreme numerical limit and RT-05 supply-chain verification limits
 remain open; no claim requiring them to be solved is made. RT-06 still blocks
-public-source/reuse claims, so [PR #9](https://github.com/vinetum/aquacompute/pull/9)
+public-source/reuse claims, so PR #9 (private archive)
 stays **draft**. Public release remains **NO-GO** until owner publication/license
 choices and Stage 09/10 readiness/release evidence. This is not Render approval.
 

@@ -8,9 +8,14 @@
 
 ## Try it locally
 
-With Docker and BuildKit, run from the repository root.
+From a terminal with Git, Docker and BuildKit, clone the
+[AquaCompute source repository](https://github.com/vinetum/aquacompute-public). While it is private,
+GitHub access is required to clone it. Skip the first two commands if you
+already have a checkout.
 
 ```bash
+git clone https://github.com/vinetum/aquacompute-public.git
+cd aquacompute-public
 docker build -t aquacompute:local .
 docker run --rm -p 127.0.0.1:10000:10000 aquacompute:local
 ```
@@ -385,11 +390,11 @@ artifacts and third-party materials retain their own terms. See the
 [dependency review](docs/PUBLICATION.md#third-party-terms).
 
 The compiled UI serves `/LICENSE.txt` and `/THIRD_PARTY_NOTICES.txt`.
-GitHub links in the dashboard currently require access to this repository.
-Historical links to private reviews and CI may remain restricted. The
+The dashboard links to this repository. Historical PRs, raw security
+archives and original CI logs remain private. The
 [model](docs/MODEL_SPEC.md) and [sources](docs/SOURCES.md) are included in
-the checkout. See the [publication checklist](docs/PUBLICATION.md) before
-making a public copy.
+the checkout. The [publication notes](docs/PUBLICATION.md) explain how
+the history and release evidence were prepared.
 
 ## Render deployment and smoke checklist
 

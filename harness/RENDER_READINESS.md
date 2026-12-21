@@ -1,6 +1,6 @@
 # Stage 09 Render readiness
 
-2026-12-17 UTC · [PR #10](https://github.com/vinetum/aquacompute/pull/10) into main · **DEPLOYABLE_LOCALLY / RENDER_NOT_VERIFIED**
+2026-12-17 UTC · PR #10 (private archive) into main · **DEPLOYABLE_LOCALLY / RENDER_NOT_VERIFIED**
 
 ## Scope and gate
 
@@ -35,7 +35,7 @@ Verified the [Chainguard public signer](https://www.chainguard.dev/docs/chaingua
 
 ## Local verification
 
-Working directory was the repository root. The local Docker daemon inherited parent limits and had no cgroup driver. Local results are functional only. See [local evidence](render/2026-12-17/local/). Startup on injected port took 4.831 s. Default port took 3.844 s, SIGTERM drain 1.077 s, restart 1.458 s. Health during active work took 24 ms. Exact image ID and scan are retained. Trivy 0.77.0 DB 2026-12-17T19:10:02Z reported zero findings at every severity, including HIGH and CRITICAL, across 35 OS packages and all 14 locked runtime Python packages. This is a point-in-time check of known advisories.
+Working directory was the repository root. The local Docker daemon inherited parent limits and had no cgroup driver. Local results are functional only. See local evidence (private archive). Startup on injected port took 4.831 s. Default port took 3.844 s, SIGTERM drain 1.077 s, restart 1.458 s. Health during active work took 24 ms. Exact image ID and scan are retained. Trivy 0.77.0 DB 2026-12-17T19:10:02Z reported zero findings at every severity, including HIGH and CRITICAL, across 35 OS packages and all 14 locked runtime Python packages. This is a point-in-time check of known advisories.
 
 ```bash
 make setup-backend
@@ -62,7 +62,7 @@ All passed within stated scope. Backend 344 passed in 18.99 s, one Starlette Tes
 
 ## Hosted verification of implementation commit
 
-[Run 50157656695](https://github.com/vinetum/aquacompute/actions/runs/50157656695) for PR head `9f93b2965662b0e168cb2abe77f99a5d63818760` passed both jobs on GitHub's generated merge checkout `0effa1ce160b894d7446251fcf09854f4f522a83`. The following measurements belong to this run. See the PR checks for the subsequent documentation/evidence commit. [Hosted evidence](render/2026-12-17/hosted/) from artifact 17162999880 was checked against GitHub's ZIP SHA-256 `d69753dbb1d040af42d35c95231d3de62b939048f85a21eeb086e33beb1fa184`. Both raw scan JSON files use lossless gzip. Run `sha256sum -c SHA256SUMS` from [the archive directory](render/2026-12-17/) to verify retained files.
+Run 50157656695 (private archive) for PR head `9f93b2965662b0e168cb2abe77f99a5d63818760` passed both jobs on GitHub's generated merge checkout `0effa1ce160b894d7446251fcf09854f4f522a83`. The following measurements belong to this run. See the PR checks for the subsequent documentation/evidence commit. Hosted evidence (private archive) from artifact 17162999880 was checked against GitHub's ZIP SHA-256 `d69753dbb1d040af42d35c95231d3de62b939048f85a21eeb086e33beb1fa184`. Both raw scan JSON files use lossless gzip. Run `sha256sum -c SHA256SUMS` from the archive directory (private archive) to verify retained files.
 
 - `verify` passed 344 backend, 61 frontend, 6 + 18 Chromium, lint, type, contract and build checks. `container` passed publisher verification, anonymous image pulls, `docker build --target backend-tests .` (344 passed, one warning), production build, scan and all probes in [the workflow](../.github/workflows/ci.yml).
 - Hosted image `sha256:d6c54b0ccf53859ef629cec4765e377357059ace89c44c287c17c020bfafa6e9` was 82,639,229 bytes. Trivy 0.77.0, DB 2026-12-17T19:10:02Z, 35 Wolfi + 14 Python packages, zero findings across all severities. Distinct Docker build IDs are recorded independently.

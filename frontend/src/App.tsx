@@ -175,7 +175,7 @@ export default function App() {
         </a>
         <nav aria-label="Main navigation">
           <a href="#methodology">Methodology</a>
-          <a href="https://github.com/vinetum/aquacompute">Source →</a>
+          <a href="https://github.com/vinetum/aquacompute-public">Source →</a>
         </nav>
       </header>
       <main id="main">
@@ -412,7 +412,7 @@ export default function App() {
             A reproducible educational simulation. Every result begins with an
             assumption.
           </p>
-          <a href="https://github.com/vinetum/aquacompute">View repository →</a>
+          <a href="https://github.com/vinetum/aquacompute-public">View repository →</a>
         </footer>
       </main>
     </>
