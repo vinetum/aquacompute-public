@@ -1,6 +1,17 @@
 # AquaCompute implementation status
 
-**PUBLIC_DEMO_VERIFIED · Stage 10 complete.** [Live demo](https://aquacompute-demo.onrender.com) · [Release report](RELEASE_REPORT.md) · [Public source](https://github.com/vinetum/aquacompute-public)
+**PUBLIC_DEMO_VERIFIED · Stage 10 complete at `6f34377`.** [Live demo](https://aquacompute-demo.onrender.com) · [Release report](RELEASE_REPORT.md) · [Public source](https://github.com/vinetum/aquacompute-public)
+
+## Graphite interface review · December 22, 2026 UTC
+
+**Local PASS · revised public deployment NOT_VERIFIED.** Based on merged PR #1 (`3d5fe95`). All 31 [release criteria](RELEASE_REPORT.md#evidence-by-acceptance-criterion) remain recorded for the verified demo at `6f34377`. Methodology now identifies that revision and retains the scientific caveats. No model, data, API, export, dependency or hosting changes.
+
+- Consolidated the dashboard's 151 distinct color literals into the 21 specified roles, using all requested values unchanged. The primary action uses a light stroke for contrast with the panel. Policy shapes repeat in the legend and allocation rows. Hatching, warning text and an icon, plus inset selection marks, provide non-color cues.
+- `make lint-frontend test-frontend typecheck build` passed, including 61 Vitest tests. Served the compiled build with `APP_ENV=production STATIC_DIR="$PWD/frontend/dist" .venv/bin/python -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 10025 --workers 1 --no-access-log`. `.venv/bin/python scripts/smoke_foundation.py --base-url http://127.0.0.1:10025` passed health, HTML, assets and 404 checks.
+- `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium make test-browser test-integration` passed 6 browser and 18 integration tests. Coverage includes axe, keyboard and responsive workflows, marker consistency, exports, failure recovery and scientific comparison counterexamples.
+- Additional Playwright review at 1440 × 1000 and 390 × 844 compared live and local screenshots. Typical, 300 jobs, seed 42 and three policies yielded identical parsed responses excluding only `timing`. The unequal-ID warning remained visible and overall savings stayed suppressed.
+- Sampled computed colors against rendered backgrounds in the initial, hover, keyboard focus, validation, loading, two- and three-policy, selection, expanded details and request-error states. Minimum ratios were 5.55:1 for text, 3.28:1 for control borders and 6.57:1 for chart fills and policy markers. The tested focus outline measured 8.15:1. These are Chromium observations at emulated widths, with no physical-device or assistive-technology certification.
+- Next action is PR review. Keep the previously reported MEDIUM image advisory in separate maintenance. If the owner deploys this revision, repeat the live checks in [the Render guide](../docs/RENDER_GUIDE.md#verify-the-live-service) before extending the verification claim. No automatic deployment or Stage 11.
 
 ## Live release checks
 
