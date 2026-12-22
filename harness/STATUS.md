@@ -1,6 +1,30 @@
 # AquaCompute implementation status
 
-**Overall state — LOCAL_READY_NOT_DEPLOYED.** This is the sanitized source export. Keep the original development repository private permanently. The owner controls public visibility and any future deployment separately.
+**PUBLIC_DEMO_VERIFIED · Stage 10 complete.** [Live demo](https://aquacompute-demo.onrender.com) · [Release report](RELEASE_REPORT.md) · [Public source](https://github.com/vinetum/aquacompute-public)
+
+## Live release checks
+
+**REL-01 PASS, December 22, 2026 UTC.** The public URL served the compiled application and ran comparisons. The owner identified [6f34377](https://github.com/vinetum/aquacompute-public/commit/6f34377420a0249f50d820dae8183d6792f9c9fe) as the Docker deployment on Render Free. This documentation review on `docs/verify-render-release` updates the README, Render guide, release report and this log. No application change or redeployment.
+
+- Rechecked the [workflow on the deployed source](https://github.com/vinetum/aquacompute-public/actions/runs/50903665992). All four jobs passed. Logs show 344 backend tests on each interpreter, 61 frontend tests, Chromium 6 + 18, Firefox 6 + 3 and WebKit 6 + 3. The production build, image security gate, resource limits and restart checks passed in CI. These checks resolve the earlier local build limitation.
+- Ran `npm --prefix frontend ci --offline`, `make setup-backend` and `make build`. The first browser test invocation stopped before running tests because the auxiliary test server needed the compiled UI. Building the UI resolved it. All selected journeys targeted the external origin.
+- Ran the commands below with a fresh headless Chromium session. Smoke checks passed for health, HTML, both assets, license notices and both JSON 404 paths. Five Playwright tests passed with zero retries or skips. Desktop, tablet and mobile flows included JSON/CSV checks, inspection, methodology, replay and an offline retry. Browser checks also verified direct SPA reload and signed-out access to the repository, model, sources and license.
+- Used the [guide's request](../docs/RENDER_GUIDE.md#verify-the-live-service) twice and repeated it at 2,000 jobs with 50 decision previews per policy. Compared parsed responses excluding only `timing` and ran `audit(data)` from [verify_integration.py](../scripts/verify_integration.py) on each. Both workloads matched local `execute_comparison` output. Live metadata and OpenAPI matched the checked source. Requesting 2,001 jobs returned 422. [Observed timings and accounting](RELEASE_REPORT.md#live-render-verification) are individual observations.
+- **Cold start.** After a 16-minute audit pause, a fresh Chromium session saw the Render wake page (503), three aborted requests during refresh and automatic recovery. The dashboard was ready in 19.11 s. A fresh health check and 300-job comparison returned 200. The scientific response matched the pre-idle result exactly after removing timing.
+- **Owner checks.** Review Render Events, Logs, usage, billing and automatic update settings privately. The pre-launch caveat in the deployed Methodology panel is outdated for this tested URL. RT-01 and RT-05 remain documented limitations. No high-severity issue was observed. Stage 11 (`prompts/11_POST_LAUNCH.md`) requires a separate request.
+
+```bash
+BASE=https://aquacompute-demo.onrender.com
+.venv/bin/python scripts/smoke_foundation.py --base-url "$BASE"
+PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium AQUACOMPUTE_TEST_URL="$BASE" \
+  npm --prefix frontend run test:integration -- \
+  --grep 'complete reproducible user journey|maximum workload retains|backend network unavailability' \
+  --reporter=list,json --timeout=120000
+```
+
+## Historical verification
+
+The entries below preserve decisions at the time of each review. The live release checks above supersede earlier deployment and visibility holds. Keep the original development repository private permanently.
 
 ## Source export verification · 2026-12-21 UTC
 
@@ -23,8 +47,7 @@
 **Stage 07 gate:** PASS for documented QA scope; all 13 original HIGH IDs patched/removed, full local/hosted checks pass. See SECURITY_REMEDIATION.md.
 **Stage 08 gate:** PASS for documented falsification/review scope, no confirmed CRITICAL/HIGH issue. Extreme weight-ratio rounding and supply-chain verification limits disclosed; public-source/reuse claims blocked pending owner decisions. See RED_TEAM_REPORT.md.
 **Stage 09 gate — PASS** for local Docker, API, assets, current public Blueprint schema and owner handoff. Live Render NOT_VERIFIED.
-**Stage 10 gate — PASS locally** for 30 of 31 criteria. REL-01 NOT_VERIFIED pending authorized live URL.
-**Live deployment URL:** Not yet deployed.
+**Stage 10 gate — PASS.** The 30 pre-deployment criteria and [live REL-01](#live-release-checks) passed.
 
 **Stage 00 source (historical):** private development repository, `main` at `43ee1ac0f5e82ab3b4c6e44b809d383414d59890`.
 No checkout was attached. All 35 tracked blobs were read through the GitHub connection

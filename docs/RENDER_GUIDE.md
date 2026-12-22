@@ -1,6 +1,8 @@
 # Run AquaCompute as one Render Free web service
 
-Reviewed against Render documentation on 2026-12-17 UTC. **DEPLOYABLE_LOCALLY / RENDER_NOT_VERIFIED**. See the [readiness report](../harness/RENDER_READINESS.md) for Docker and CI results. Only the owner can authorize the public demo. Creating the Blueprint starts deployment and can expose the app even when the GitHub repository is private.
+**[Live demo](https://aquacompute-demo.onrender.com) · Verified December 22, 2026.** See the [live checks](../harness/RELEASE_REPORT.md#live-render-verification) for observed behavior and the [readiness report](../harness/RENDER_READINESS.md) for earlier Docker tests. The owner reports a Free Docker service at [`6f34377`](https://github.com/vinetum/aquacompute-public/commit/6f34377420a0249f50d820dae8183d6792f9c9fe). Only the owner can check the Render account, billing and service settings.
+
+The setup instructions below were reviewed against Render documentation on December 17, 2026. Check current terms before creating or changing a service. The existing demo requires no new Blueprint. Creating a Blueprint starts deployment and can expose the app even when the GitHub repository is private.
 
 ## Before you click Deploy
 
@@ -35,6 +37,8 @@ Reviewed against Render documentation on 2026-12-17 UTC. **DEPLOYABLE_LOCALLY / 
 5. For future approved changes review the diff first. Use **Manual sync** for Blueprint changes, which can redeploy affected services. For code alone use service → **Manual Deploy → Deploy latest commit** only after confirming the latest commit is the approved one.
 
 ## Verify the live service
+
+Repeat these checks after any approved deployment. For the current demo use `https://aquacompute-demo.onrender.com`. Keep operational logs and account details private.
 
 Copy the actual HTTPS origin into the prompt below without a trailing slash. Let the service wake in a browser first. These commands require curl and exercise real synthetic work.
 
