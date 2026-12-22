@@ -2,16 +2,25 @@
 
 **Would routing AI workloads to a different data center reduce water use while serving the same jobs?** AquaCompute lets you test that question with eight fictional US facilities and a reproducible workload. Compare three greedy scheduling policies, inspect why each assignment was possible and export the evidence.
 
-**Local demo · No verified public deployment.** All environmental impacts are synthetic operational estimates. The app makes no claims about real facility savings or global optimality.
+**[Launch AquaCompute](https://aquacompute-demo.onrender.com)** · [API health](https://aquacompute-demo.onrender.com/api/health) · [Live verification](harness/RELEASE_REPORT.md#live-render-verification)
+
+Verified on Render on December 22, 2026. If you see Render’s wake-up page, leave the tab open. The Free service may take about a minute to start after inactivity.
+
+All environmental impacts are synthetic estimates. The demo does not measure real facility savings or guarantee a global optimum.
 
 [Release audit](harness/RELEASE_REPORT.md) · [Model and assumptions](docs/MODEL_SPEC.md) · [API contract](docs/API_SPEC.md) · [Render owner guide](docs/RENDER_GUIDE.md)
+
+## Try the live demo
+
+1. Keep **Typical**, **300 jobs** and **seed 42**. Enable **Multi-objective** to include all three policies, then select **Run comparison**.
+2. Check which jobs finished. In the live test, local-first completed 284 jobs, water-aware 285 and multi-objective 277. Only 276 jobs were common to the first two policies, so the dashboard withheld an overall water savings percentage.
+3. Inspect a job, switch policies and look for a capacity, latency or deadline constraint. Open **Methodology** for the equations. Download JSON for the full response or CSV for one row per job and policy.
+4. Replay the same seed, then try Heatwave. The fixed-seed workload stays the same while facility assumptions change. The optional multi-objective policy lets you explore water, carbon, cost and latency preferences.
 
 ## Try it locally
 
 From a terminal with Git, Docker and BuildKit, clone the
-[AquaCompute source repository](https://github.com/vinetum/aquacompute-public). While it is private,
-GitHub access is required to clone it. Skip the first two commands if you
-already have a checkout.
+[AquaCompute source repository](https://github.com/vinetum/aquacompute-public). Skip the first two commands if you already have a checkout.
 
 ```bash
 git clone https://github.com/vinetum/aquacompute-public.git
@@ -21,11 +30,6 @@ docker run --rm -p 127.0.0.1:10000:10000 aquacompute:local
 ```
 
 Open [localhost:10000](http://127.0.0.1:10000). No credentials or database are required. The first build downloads public dependencies. The simulation runs without live data services.
-
-1. Keep **Typical**, **300 jobs** and **seed 42**. Select **Run comparison**.
-2. Read the completion counts and the comparison qualification before interpreting liters. In our audited run the baseline completed 284 jobs and water-aware completed 285. Only 276 IDs overlapped. A difference in raw totals cannot establish a saving for equal work.
-3. Inspect a job, switch policies and look for a capacity, latency or deadline constraint. Open **Methodology** for the equations. Download JSON for the full response or CSV for one row per job and policy.
-4. Replay the same seed, then try Heatwave. The fixed-seed workload stays the same while facility assumptions change. The optional multi-objective policy lets you explore water, carbon, cost and latency preferences.
 
 ## How it works
 
@@ -85,9 +89,8 @@ One comparison per process, no waiting queue (429/Retry-After when busy), 16 KiB
 request cap, 2,000 jobs, 50 detailed decisions/policy, 4 MiB response cap, 5 s
 body receive and 10 s cooperative compute budgets. Oversized/timed-out results
 return safe errors rather than partial science. The worker retains its permit
-after caller cancellation until it finishes. These are local safeguards, not
-proven Render performance. Limits can be lowered in the trusted app factory;
-request clients cannot change them. No database or persistent experiment storage.
+after caller cancellation until it finishes. These safeguards do not guarantee response times.
+Only the trusted app factory can lower the limits. No database or persistent experiment storage.
 
 `make api-contract` regenerates docs/openapi.json and the checked-in
 frontend/src/api/schema.d.ts using pinned openapi-typescript 7.13.0. This developer
@@ -378,7 +381,7 @@ logs private. The production container omits Uvicorn URL access logs.
 
 - [Dashboard](frontend/src/) and [simulation](backend/app/simulation/) contain the product code.
 - [Scientific tests](backend/tests/), [browser tests](frontend/tests/) and [verification scripts](scripts/) exercise the implementation.
-- [Release report](harness/RELEASE_REPORT.md), [adversarial review](harness/RED_TEAM_REPORT.md) and [Docker measurements](harness/RENDER_READINESS.md) separate observed behavior from unverified deployment assumptions.
+- [Release report](harness/RELEASE_REPORT.md), [adversarial review](harness/RED_TEAM_REPORT.md) and [Docker measurements](harness/RENDER_READINESS.md) distinguish public HTTP checks from controlled container tests.
 - [Development prompts](PROMPTS.md) and [original setup kit](START_HERE.md) document the project history. They are unnecessary for running the app.
 
 ## License and source access
@@ -396,10 +399,11 @@ archives and original CI logs remain private. The
 the checkout. The [publication notes](docs/PUBLICATION.md) explain how
 the history and release evidence were prepared.
 
-## Render deployment and smoke checklist
+## Render deployment and repeatable smoke checklist
 
-Only after release review and explicit owner approval, use the
-[detailed guide](docs/RENDER_GUIDE.md). Creating the service publishes the app.
+The [live audit](harness/RELEASE_REPORT.md#live-render-verification) covers [`6f34377`](https://github.com/vinetum/aquacompute-public/commit/6f34377420a0249f50d820dae8183d6792f9c9fe).
+Use this checklist for a future owner-approved deployment. See the
+[detailed guide](docs/RENDER_GUIDE.md) for billing, recovery and rollback.
 
 1. Confirm the approved commit on `main` and green CI. Check Render **Billing →
    Monthly Included Usage**, payment settings and build spend limit. Free compute
@@ -412,7 +416,7 @@ Only after release review and explicit owner approval, use the
    Keep `APP_ENV=production`, `PYTHONUNBUFFERED=1`, `LOG_LEVEL=info`.
    Leave PORT to Render and keep the image command. Add no secrets or disks.
 4. With authorization, choose **Deploy Blueprint**. Disable **Blueprint →
-   Settings → Auto Sync** separately from service auto-deploy, already off.
+   Settings → Auto Sync** and confirm service auto-deploy is off.
    Match the SHA in **Events**, watch **Logs** for startup and wait for Live.
    Copy the actual HTTPS origin from the dashboard.
 
