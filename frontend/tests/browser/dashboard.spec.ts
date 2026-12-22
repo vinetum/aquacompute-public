@@ -63,6 +63,23 @@ for (const viewport of [
         number(data.multi_objective!.summary.resources.total_water_l) + "L",
       );
       await expect(page.getByText(/Settings have changed/)).toHaveCount(0);
+      // Unlabeled allocation rows must remain identifiable without hue.
+      const markers = await page.locator(".inline-legend .policy-dot").evaluateAll(
+        (dots) => {
+          const shape = (style: CSSStyleDeclaration) =>
+            [style.borderRadius, style.transform].join(" ");
+          const rows = document.querySelectorAll(".allocation-bar-row");
+          return {
+            legend: dots.map((dot) => shape(getComputedStyle(dot))),
+            bars: Array.from(rows, (row) => {
+              const marker = getComputedStyle(row, "::before");
+              return marker.content === "none" ? null : shape(marker);
+            }),
+          };
+        },
+      );
+      expect(new Set(markers.legend).size).toBe(data.algorithms.length);
+      expect(markers.bars).toEqual(data.facilities.flatMap(() => markers.legend));
       const metrics = page.getByRole("region", {
         name: "Policy metric comparison",
         exact: true,

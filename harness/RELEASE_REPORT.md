@@ -1,6 +1,6 @@
 # AquaCompute · Stage 10 release audit
 
-**PUBLIC_DEMO_VERIFIED** · December 22, 2026 UTC · [Open the demo](https://aquacompute-demo.onrender.com) · [Public source](https://github.com/vinetum/aquacompute-public)
+**PUBLIC_DEMO_VERIFIED at `6f34377`** · December 22, 2026 UTC · [Open the demo](https://aquacompute-demo.onrender.com) · [Public source](https://github.com/vinetum/aquacompute-public)
 
 The live dashboard served a reproducible comparison using three policies. For Typical, seed 42 and 300 jobs, water-aware completed one more job than local-first, but only 276 completions overlapped. Overall water savings were correctly withheld. Matched-job differences describe a selected subset and cannot establish equal-service savings.
 
@@ -118,7 +118,7 @@ Can moving AI workloads reduce water use while still serving the same jobs? I bu
 
 ## Five follow-ups in priority order
 
-1. Refresh the outdated deployment caveat in the dashboard at the next approved app release.
+1. The [interface refinement](STATUS.md#graphite-interface-review--december-22-2026-utc) corrects the Methodology caveat locally. Verify the revised panel and repeat live checks after an owner-approved deployment. The 31 checks above apply to `6f34377`.
 2. Repeat the idle recovery check with owner-side event timestamps after a future deployment.
 3. Test screen-reader navigation and downloads on physical mobile Safari and Android devices.
 4. Evaluate a versioned weight-range warning with regression cases for RT-01.

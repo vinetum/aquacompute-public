@@ -88,6 +88,18 @@ function Interpretation({ pair }: { pair: Pair }) {
           {POLICY_LABELS[pair.candidate_policy]} vs baseline
         </span>
         <span className={"tag " + (pair.service_parity ? "" : "warning")}>
+          {!pair.service_parity && (
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinejoin="round"
+            >
+              <path d="M8 1.5 15 14H1Z M8 6v4 M8 11v1.5" />
+            </svg>
+          )}
           {pair.service_parity
             ? "Same completed job IDs"
             : "Unequal completed job IDs"}
