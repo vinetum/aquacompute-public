@@ -1324,7 +1324,12 @@ footer {
 footer {
   color: var(--sub);
 }
-/* Fit all ten seed digits in the narrower tablet and laptop rail. */
+/* Leave room for the caret after ten digits, including in WebKit. */
+@media (min-width: 1321px) {
+  #seed {
+    padding-inline: 8px;
+  }
+}
 @media (min-width: 801px) and (max-width: 1320px) {
   #seed {
     font-size: 14px;
