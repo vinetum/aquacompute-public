@@ -30,6 +30,13 @@ for (const viewport of [
         .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
         .analyze();
       expect(initialAudit.violations).toEqual([]);
+      const seed = page.getByLabel("Random seed", { exact: true });
+      const initialSeed = await seed.inputValue();
+      await seed.fill("4294967295");
+      expect(
+        await seed.evaluate((el) => el.scrollWidth <= el.clientWidth),
+      ).toBe(true);
+      await seed.fill(initialSeed);
       // Keyboard can reach the first form input and the submit action.
       await page.getByLabel("Synthetic preset").focus();
       await page.keyboard.press("ArrowDown");

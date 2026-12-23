@@ -1324,6 +1324,13 @@ footer {
 footer {
   color: var(--sub);
 }
+/* Fit all ten seed digits in the narrower tablet and laptop rail. */
+@media (min-width: 801px) and (max-width: 1320px) {
+  #seed {
+    font-size: 14px;
+    padding-inline: 6px;
+  }
+}
 @media (max-width: 1320px) {
   :root {
     --rail-size: 266px;
