@@ -4,10 +4,6 @@ import { integer, number, policies, POLICY_LABELS } from "../presentation";
 
 export default function Charts({ result }: { result: CompareResponse }) {
   const runs = policies(result);
-  const maxWater = Math.max(
-    ...runs.map((run) => run.summary.resources.total_water_l),
-    0.001,
-  );
   const maxAllocation = Math.max(
     1,
     ...runs.flatMap((run) => run.by_facility.map((row) => row.jobs_accepted)),
@@ -29,45 +25,17 @@ export default function Charts({ result }: { result: CompareResponse }) {
           <p className="field-note">
             Total estimates; completed work may differ.
           </p>
-          <div className="bar-legend">
-            <span>
-              <i className="legend-square" />
-              On-site consumption
-            </span>
-            <span>
-              <i className="legend-square indirect" />
-              Electricity-related
-            </span>
-          </div>
-          <div className="water-bars" aria-hidden="true">
-            {runs.map((p) => (
-              <div className={p.algorithm + " chart-row"} key={p.algorithm}>
-                <div className="chart-row-label">
-                  <span>{POLICY_LABELS[p.algorithm]}</span>
-                  <strong>{number(p.summary.resources.total_water_l)} L</strong>
-                </div>
-                <div className="bar-track">
-                  <span
-                    className="bar direct"
-                    style={{
-                      width:
-                        (p.summary.resources.direct_water_l / maxWater) * 100 +
-                        "%",
-                    }}
-                  />
-                  <span
-                    className="bar indirect"
-                    style={{
-                      width:
-                        (p.summary.resources.indirect_water_l / maxWater) *
-                          100 +
-                        "%",
-                    }}
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
+          {runs.map((p) => (
+            <div className="component-row" key={p.algorithm}>
+              <span>{POLICY_LABELS[p.algorithm]}</span>
+              <span>
+                {number(p.summary.resources.direct_water_l)} L on-site
+              </span>
+              <span>
+                {number(p.summary.resources.indirect_water_l)} L grid-related
+              </span>
+            </div>
+          ))}
           <details className="data-alternative">
             <summary>View water chart data</summary>
             <TableScroll label="Water chart data">

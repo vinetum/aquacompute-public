@@ -2,18 +2,21 @@
 
 ## Visual identity
 
-Professional engineering product, not a generic AI landing-page template. Dark charcoal/navy backgrounds, restrained cyan/teal accents for environmental metrics, neutral white text, accessible alert contrast, compact data cards, spacious chart labels. Avoid empty decorative features or random fake activity animations.
+Dispatch Blue uses warm off-white surfaces, dark ink and blue actions
+(`#1466A3`). Keep controls in the desktop experiment rail and prioritize
+the results column after submission. Use IBM Plex Sans for labels and
+IBM Plex Mono for values, identifiers and axis ticks. Serve both locally.
 
 ## Dashboard hierarchy
 
-1. Header "AquaCompute" and clear subtitle "Explore water-aware scheduling in a synthetic data-center network".
-2. Top persistent notice "Illustrative data. Simulated, not measured water consumption."
+1. AquaCompute header with compact section links and an explanation of the experiment before the first run.
+2. Label results as synthetic estimates. Explain the illustrative inputs and modeling boundary in Methodology.
 3. Scenario/seed/job-count controls and Run button.
 4. Strong comparison panel: baseline and water-aware operational water liters split by direct/indirect, throughput parity status and warnings.
 5. Charts for water and accepted jobs, facility allocations, with labeled units.
 6. Selectable diagram of fictional centers; facility tooltip/detail includes PUE/WUE/GWI/capacity and data provenance.
 7. Job decision explorer showing where each algorithm routed a job, why, and whether it was rejected.
-8. How It Works / methodology accordion with equations, simplifying assumptions and GitHub link when available.
+8. Methodology section with equations, simplifying assumptions and GitHub link when available.
 9. Download CSV and JSON actions that use genuine run data.
 
 ## States and accessibility
@@ -32,17 +35,24 @@ Prefer "estimated operational water under this model" over "actual water used". 
 
 ## Stage 05 implemented dashboard
 
-The single dashboard uses charcoal surfaces, restrained teal, blue baseline and
-muted violet multi-objective identity. These policy colors stay consistent across
-cards, charts, tables and the inspector; they do not encode a guaranteed win.
-Positive comparable change uses restrained teal, zero/negative/undefined change
-uses neutral styling, and unequal completed ID sets use a caution panel.
+Dispatch Blue retains the Stage 05 workflows. Baseline uses a rust square,
+water-aware a blue circle and multi-objective a purple diamond. Repeat shapes
+on the allocation rows, label the policies, and hatch grid-related water.
+Use the same zero-based liters scale for all policies. Short segments can
+omit overlaid text because the corresponding values remain in the water
+accounting section and chart table.
+
+Show a completed-ID warning before totals when a pair differs, then explain
+each comparison separately. The compact resource table summarizes the detailed
+table on larger screens. The trace and decision inspector share one selected
+job. Trace choices come from the bounded previews and the current selection.
+On phones, Run stays within reach while configuring. After submission, Edit
+returns to the form. JSON and CSV are separate actions at every width.
 
 Controls load real metadata, including defaults and any lowered service cap.
 The API requires baseline + water-aware; those controls remain selected and
 locked. Multi-objective selection and four raw weight inputs implement the user's
-explicit Stage 05 extension of the earlier backend-only scope. Other optional
-sliders/toggles/scatterplots remain omitted. Run and Reset are explicit; no
+explicit Stage 05 extension of the earlier backend-only scope. The size slider and numeric job count share one value. Run and Reset are explicit; no
 simulation or retry occurs automatically. Inputs are disabled during submission.
 
 Draft settings never overwrite the last successful response's caption, hashes or

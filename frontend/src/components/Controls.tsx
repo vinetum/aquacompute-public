@@ -1,3 +1,4 @@
+import Icon from "./Icon";
 import type { FormEvent } from "react";
 import type { Metadata } from "../api/types";
 import type { Draft } from "../configuration";
@@ -37,17 +38,27 @@ export default function Controls({
     ) : null;
   return (
     <aside
-      className="configuration panel"
+      id="experiment"
+      className="configuration"
       aria-labelledby="configuration-title"
     >
-      <div className="section-top">
-        <span className="step">01</span>
-        <h2 id="configuration-title">Configure scenario</h2>
-      </div>
-      <p className="muted">
-        One workload. Identical inputs. Independent scheduling decisions.
-      </p>
       <form onSubmit={submit} noValidate>
+        <p className="mobile mission">
+          Simulate AI workload scheduling across synthetic data centers.
+        </p>
+        <div className="line">
+          <h2 id="configuration-title">Experiment</h2>
+          <button
+            type="button"
+            className="icon-button"
+            aria-label="Reset to defaults"
+            title="Reset to defaults"
+            disabled={busy}
+            onClick={onReset}
+          >
+            <Icon name="reset" />
+          </button>
+        </div>
         <fieldset disabled={busy} className="form-fields">
           <legend className="sr-only">Scenario parameters</legend>
           <label htmlFor="scenario">Synthetic preset</label>
@@ -72,10 +83,7 @@ export default function Controls({
           {issue("scenario")}
           <div className="basic-grid">
             <div>
-              <div className="label-row">
-                <label htmlFor="jobs">Workload size</label>
-                <span className="unit">jobs</span>
-              </div>
+              <label htmlFor="jobs">Workload size</label>
               <input
                 id="jobs"
                 type="number"
@@ -121,28 +129,12 @@ export default function Controls({
                 aria-invalid={!!errors.seed}
                 aria-describedby={errors.seed ? "seed-error" : "seed-note"}
               />
-              <p className="field-note" id="seed-note">
+              <p className="sr-only" id="seed-note">
                 Same seed and settings reproduce the same experiment.
               </p>
               {issue("seed")}
             </div>
           </div>
-          {Object.keys(errors).length > 0 && (
-            <p tabIndex={-1} role="alert" className="field-error">
-              Check the highlighted settings before running.
-            </p>
-          )}
-          <button className="button primary run-button" type="submit">
-            {busy ? "Running comparison…" : "Run comparison"}
-            <span aria-hidden="true">→</span>
-          </button>
-          <button
-            className="button quiet reset-button"
-            type="button"
-            onClick={onReset}
-          >
-            Reset to defaults
-          </button>
           <fieldset className="policy-options">
             <legend>Scheduling policies</legend>
             {metadata.algorithms.map((algorithm) => (
@@ -160,7 +152,7 @@ export default function Controls({
                 <span>
                   <span className="sr-only">Scheduling policy: </span>
                   <strong>{POLICY_LABELS[algorithm.id]}</strong>
-                  <small>
+                  <small className="sr-only">
                     {algorithm.required
                       ? "Required comparison"
                       : "Include weighted heuristic"}
@@ -171,9 +163,9 @@ export default function Controls({
             ))}
           </fieldset>
           {draft.multi && (
-            <fieldset className="weights">
+            <fieldset className="weights" aria-describedby="weight-note">
               <legend>Objective weights</legend>
-              <p className="field-note">
+              <p className="sr-only" id="weight-note">
                 Relative preferences, normalized by the server. These are
                 subjective, dimensionless weights.
               </p>
@@ -221,19 +213,41 @@ export default function Controls({
               errors.decisionLimit ? "decisionLimit-error" : "preview-note"
             }
           />
-          <p className="field-note" id="preview-note">
+          <p className="sr-only" id="preview-note">
             First N jobs, up to {limits.decision_limit_max} per policy. All
             outcomes are retained.
           </p>
           {issue("decisionLimit")}
+          <div className="submit-area">
+            {Object.keys(errors).length > 0 && (
+              <p tabIndex={-1} role="alert" className="field-error">
+                Check the highlighted settings before running.
+              </p>
+            )}
+            <button className="button primary run-button" type="submit">
+              {busy ? "Running comparison…" : "Run comparison"}
+              <Icon name="arrow" size={20} />
+            </button>
+          </div>
         </fieldset>
       </form>
-      <div className="config-foot">
-        <span className="tiny-square" aria-hidden="true" />
+      <p className="config-foot">
+        Each policy starts with the same jobs and its own facility capacity.
+      </p>
+      <details className="config-help">
+        <summary>Settings and assumptions</summary>
+        <p>
+          Same seed and settings reproduce the same experiment. Objective
+          weights express relative preferences and are normalized by the server.
+        </p>
+        <p>
+          Decision previews cover the first arrivals, up to{" "}
+          {limits.decision_limit_max} per policy. All outcomes are retained.
+        </p>
         Online greedy heuristics · no queue
         <br />
         No global optimality or guaranteed reduction.
-      </div>
+      </details>
     </aside>
   );
 }

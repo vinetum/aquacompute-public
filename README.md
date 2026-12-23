@@ -152,6 +152,12 @@ into the image. Normal builds and Render require no session-specific secret.
 
 ### Dashboard behavior and browser checks
 
+This checkout includes the Dispatch Blue workbench. Run a comparison to see
+completed-job parity before comparing water totals. Select a job in the decision
+trace to inspect the same job across policies. On a phone, **Edit** returns to
+the experiment. The published [release evidence](harness/RELEASE_REPORT.md)
+applies to `6f34377`. This interface still needs separate live verification.
+
 The dashboard gets presets, defaults and limits from `/api/metadata`; the baseline
 and water-aware pair stays selected as required by the API contract. Optional
 multi-objective weights are nonnegative, finite and not all zero. Changing
@@ -192,7 +198,7 @@ a production scenario. Both suites accept `AQUACOMPUTE_TEST_URL=http://127.0.0.1
 to target a running production Docker container for ordinary scenarios. They
 check exports downloaded by the browser, repeated/draft/changed runs and
 responsive use. Browser traces/screenshots are ignored local artifacts.
-CI also runs the six dashboard checks and three end-to-end journeys with
+CI also runs the seven dashboard checks and three end-to-end journeys with
 Playwright Firefox and WebKit. Install the corresponding Playwright browser
 and dependencies, then run these from `frontend/` with
 `PLAYWRIGHT_CHROMIUM_EXECUTABLE` unset, substituting `webkit` for `firefox` as needed.
@@ -393,6 +399,8 @@ artifacts and third-party materials retain their own terms. See the
 [dependency review](docs/PUBLICATION.md#third-party-terms).
 
 The compiled UI serves `/LICENSE.txt` and `/THIRD_PARTY_NOTICES.txt`.
+The locally served [IBM Plex fonts](frontend/public/fonts/) include their
+SIL Open Font License 1.1 notices alongside the font files.
 The dashboard links to this repository. Historical PRs, raw security
 archives and original CI logs remain private. The
 [model](docs/MODEL_SPEC.md) and [sources](docs/SOURCES.md) are included in

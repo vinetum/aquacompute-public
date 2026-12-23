@@ -5,6 +5,7 @@ import { number } from "../../src/presentation";
 
 for (const viewport of [
   { width: 1440, height: 1000 },
+  { width: 1366, height: 768 },
   { width: 834, height: 1112 },
   { width: 390, height: 844 },
   { width: 320, height: 740 },
@@ -63,6 +64,55 @@ for (const viewport of [
         number(data.multi_objective!.summary.resources.total_water_l) + "L",
       );
       await expect(page.getByText(/Settings have changed/)).toHaveCount(0);
+      const warning = page.locator(".validity");
+      await expect(warning).toBeInViewport();
+      expect(
+        await warning.evaluate(
+          (el) =>
+            el.getBoundingClientRect().bottom <=
+            document.querySelector(".waters")!.getBoundingClientRect().top,
+        ),
+      ).toBe(true);
+      expect(
+        await page
+          .locator(".legend .hat")
+          .evaluate((el) => getComputedStyle(el).backgroundImage),
+      ).toContain("gradient");
+      const selector = page.getByRole("combobox", { name: "Trace job" });
+      const alternate = data.baseline.decisions[1].job_id;
+      await selector.selectOption(alternate);
+      await expect(page.locator("#job-detail h4")).toHaveText(alternate);
+      await expect(page.locator(".lane")).toHaveCount(data.algorithms.length);
+      if (viewport.width <= 390) {
+        const menu = page.getByRole("button", { name: "Navigation" });
+        await menu.click();
+        await expect(menu).toHaveAttribute("aria-expanded", "true");
+        await page.keyboard.press("Escape");
+        await expect(menu).toBeFocused();
+        await menu.click();
+        await page.getByRole("link", { name: "Compare", exact: true }).click();
+        await expect(menu).toHaveAttribute("aria-expanded", "false");
+        await expect(warning).toBeInViewport();
+      }
+      // Unlabeled allocation rows must remain identifiable without hue.
+      const markers = await page
+        .locator(".inline-legend .policy-dot")
+        .evaluateAll((dots) => {
+          const shape = (style: CSSStyleDeclaration) =>
+            [style.borderRadius, style.transform].join(" ");
+          const rows = document.querySelectorAll(".allocation-bar-row");
+          return {
+            legend: dots.map((dot) => shape(getComputedStyle(dot))),
+            bars: Array.from(rows, (row) => {
+              const marker = getComputedStyle(row, "::before");
+              return marker.content === "none" ? null : shape(marker);
+            }),
+          };
+        });
+      expect(new Set(markers.legend).size).toBe(data.algorithms.length);
+      expect(markers.bars).toEqual(
+        data.facilities.flatMap(() => markers.legend),
+      );
       const metrics = page.getByRole("region", {
         name: "Policy metric comparison",
         exact: true,
@@ -136,6 +186,7 @@ for (const viewport of [
           exact: true,
         }),
       ).toBeVisible();
+      await expect(selector).toHaveValue(data.jobs[0].id);
       await page.getByText("View water chart data", { exact: true }).click();
       await expect(
         page.getByRole("region", { name: "Water chart data", exact: true }),

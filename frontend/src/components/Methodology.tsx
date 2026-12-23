@@ -127,9 +127,10 @@ export default function Methodology({
           jobs. N/A indicates an undefined or suppressed value.
         </p>
         <p>
-          Free hosting may sleep before loading the page. Comparisons are
-          bounded and processed one at a time; Render deployment and production
-          performance have not been verified.
+          The public demo was verified on Render Free on December 22, 2026 at
+          revision <code>6f34377</code>. The service may take time to wake after
+          inactivity. Comparisons are bounded and processed one at a time.
+          Response times can vary.
         </p>
       </details>
       <a href="https://github.com/vinetum/aquacompute-public/blob/main/docs/MODEL_SPEC.md">
