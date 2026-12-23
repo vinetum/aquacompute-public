@@ -18,7 +18,11 @@ export default function FacilityDiagram({
       </section>
     );
   return (
-    <section className="panel" aria-labelledby="facilities-title">
+    <section
+      id="facilities"
+      className="panel"
+      aria-labelledby="facilities-title"
+    >
       <div className="section-heading">
         <div>
           <span className="eyebrow">Synthetic regional network</span>

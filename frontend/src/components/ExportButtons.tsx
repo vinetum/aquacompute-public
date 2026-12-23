@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { CompareResponse } from "../api/types";
+import Icon from "./Icon";
 import { download } from "../export";
 
 export default function ExportButtons({
@@ -22,22 +23,23 @@ export default function ExportButtons({
     }
   }
   return (
-    <div className="exports" aria-label="Download displayed run">
+    <div className="exports" role="group" aria-label="Export displayed run">
+      <Icon name="download" />
       <button
-        className="button quiet compact"
+        className="export-action"
         disabled={!result || busy}
         onClick={() => save("json")}
         title="Full-precision response, inputs, provenance and decision previews"
       >
-        ↓ JSON
+        JSON
       </button>
       <button
-        className="button quiet compact"
+        className="export-action"
         disabled={!result || busy}
         onClick={() => save("csv")}
         title="One full-precision outcome row per job and policy"
       >
-        ↓ CSV
+        CSV
       </button>
       {error && (
         <p className="field-error" role="alert">

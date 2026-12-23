@@ -12,8 +12,12 @@ import {
 const PAGE_SIZE = 10;
 export default function DecisionInspector({
   result,
+  selectedJob,
+  onSelect,
 }: {
   result: CompareResponse;
+  selectedJob?: string;
+  onSelect?: (id: string) => void;
 }) {
   const runs = useMemo(() => policies(result), [result]);
   const indexed = useMemo(
@@ -24,7 +28,9 @@ export default function DecisionInspector({
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("all");
   const [page, setPage] = useState(0);
-  const [selected, setSelected] = useState(result.jobs[0]?.id);
+  const [localJob, setLocalJob] = useState(result.jobs[0]?.id);
+  const selected = selectedJob ?? localJob;
+  const setSelected = onSelect ?? setLocalJob;
   const [policy, setPolicy] = useState<Algorithm>("water_aware");
   const filtered = useMemo(
     () =>
@@ -46,10 +52,14 @@ export default function DecisionInspector({
   const outcome = run.outcomes.find((row) => row.job_id === selected);
   const decision = run.decisions.find((row) => row.job_id === selected);
   return (
-    <section className="panel decisions" aria-labelledby="decisions-title">
+    <section
+      id="decisions"
+      className="panel decisions"
+      aria-labelledby="decisions-title"
+    >
       <div className="section-heading">
         <div>
-          <span className="eyebrow">03 · Inspect a decision</span>
+          <span className="eyebrow">Job decisions</span>
           <h3 id="decisions-title">Follow the placement logic</h3>
         </div>
         <span className="tag">Complete job outcomes</span>
@@ -188,7 +198,11 @@ export default function DecisionInspector({
         </>
       )}
       {job && (
-        <div className="decision-detail" aria-label={"Decision for " + job.id}>
+        <div
+          id="job-detail"
+          className="decision-detail"
+          aria-label={"Decision for " + job.id}
+        >
           <div className="section-heading">
             <div>
               <span className="eyebrow">Selected job</span>

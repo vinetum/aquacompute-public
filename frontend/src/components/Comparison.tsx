@@ -4,7 +4,6 @@ import {
   integer,
   number,
   policies,
-  POLICY_DESCRIPTIONS,
   POLICY_LABELS,
   rate,
 } from "../presentation";
@@ -219,57 +218,20 @@ export default function Comparison({ result }: { result: CompareResponse }) {
   ];
   return (
     <>
-      <div
-        className="kpi-grid"
-        style={{ "--policy-count": runs.length } as React.CSSProperties}
-      >
-        {runs.map((run) => (
-          <article
-            className={"water-card " + run.algorithm}
-            key={run.algorithm}
-            aria-label={POLICY_LABELS[run.algorithm] + " water summary"}
-          >
-            <div className="card-title">
-              <span className="policy-dot" />
-              <h3>{POLICY_LABELS[run.algorithm]}</h3>
-            </div>
-            <p className="field-note">{POLICY_DESCRIPTIONS[run.algorithm]}</p>
-            <p className="kpi-value" data-testid={run.algorithm + "-water"}>
-              {number(run.summary.resources.total_water_l)}
-              <span>L</span>
-            </p>
-            <p className="kpi-label">Estimated operational water</p>
-            <dl className="water-breakdown">
-              <div>
-                <dt>Direct</dt>
-                <dd>{number(run.summary.resources.direct_water_l)} L</dd>
-              </div>
-              <div>
-                <dt>Indirect</dt>
-                <dd>{number(run.summary.resources.indirect_water_l)} L</dd>
-              </div>
-            </dl>
-            <div className="card-service">
-              <strong>
-                {integer(run.summary.jobs_completed)} /{" "}
-                {integer(result.job_count)}
-              </strong>
-              <span>jobs completed</span>
-            </div>
-          </article>
-        ))}
-      </div>
-      {runs.every((run) => run.summary.jobs_completed === 0) && (
-        <div className="empty-notice" role="status">
-          <strong>No jobs completed.</strong> Every job was rejected under these
-          constraints. Zero resource use is not evidence of improved efficiency.
-          Inspect the job outcomes below.
-        </div>
-      )}
-      <Interpretation pair={result.comparison} />
-      {result.multi_objective_comparison && (
-        <Interpretation pair={result.multi_objective_comparison} />
-      )}
+      <section id="comparisons" aria-labelledby="comparison-title">
+        <h2 id="comparison-title">Comparison details</h2>
+        {runs.every((run) => run.summary.jobs_completed === 0) && (
+          <div className="empty-notice" role="status">
+            <strong>No jobs completed.</strong> Every job was rejected under
+            these constraints. Zero resource use is not evidence of improved
+            efficiency. Inspect the job outcomes below.
+          </div>
+        )}
+        <Interpretation pair={result.comparison} />
+        {result.multi_objective_comparison && (
+          <Interpretation pair={result.multi_objective_comparison} />
+        )}
+      </section>
       <section
         className="panel metrics-panel"
         aria-labelledby="tradeoffs-title"

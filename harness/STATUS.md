@@ -1,6 +1,18 @@
 # AquaCompute implementation status
 
-**PUBLIC_DEMO_VERIFIED · Stage 10 complete.** [Live demo](https://aquacompute-demo.onrender.com) · [Release report](RELEASE_REPORT.md) · [Public source](https://github.com/vinetum/aquacompute-public)
+**PUBLIC_DEMO_VERIFIED · Stage 10 complete at `6f34377`.** [Live demo](https://aquacompute-demo.onrender.com) · [Release report](RELEASE_REPORT.md) · [Public source](https://github.com/vinetum/aquacompute-public)
+
+## Dispatch Blue
+
+**Local application checks PASS · revised public deployment NOT_VERIFIED.** Based on public main `3d5fe95` (PR #1). The [31 recorded Stage 10 checks](RELEASE_REPORT.md#evidence-by-acceptance-criterion) apply to the earlier demo. Methodology now names that revision and preserves the scientific caveats. No changes to the engine, policy selection rules, generated contract, exports or deployment configuration.
+
+- The workbench places parity above totals, uses a shared water axis, and links the trace to the full decision inspector. It retains the numeric controls, workload slider and separate JSON/CSV actions. Adapted the policy markers, non-color warning cues, focus visibility and allocation regression from open PR #2. The visual treatments overlap, so review this branch independently.
+- `make lint-backend test api-contract` passed Ruff and 344 tests with one Starlette/httpx deprecation warning. `.venv/bin/python scripts/export_openapi.py --check`, `git diff --exit-code -- docs/openapi.json frontend/src/api/schema.d.ts` and `.venv/bin/python -m pip check` passed.
+- `make lint-frontend test-frontend typecheck build` passed lint, 61 tests, TypeScript and the production build. `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium make test-browser test-integration` covered 7 dashboard and 18 integration checks, including axe, navigation, inspection, exports, failure recovery, parity and replay. Browser automation does not establish complete WCAG conformance or physical-device usability.
+- Served each build with `APP_ENV=production STATIC_DIR="$PWD/frontend/dist" .venv/bin/python -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 10025 --workers 1 --no-access-log`. `.venv/bin/python scripts/smoke_foundation.py --base-url http://127.0.0.1:10025` passed. Retrieved all three local webfonts and both license notices and compared bytes against source.
+- Additional Playwright review captured initial, two-policy, three-policy, facilities, decisions and methodology views at 320, 390, 834, 1366 and 1440 CSS pixels. At each width, compared parsed POST bodies and responses with the pre-edit build on main. All ten matched after excluding only response `timing`. Used Typical, 300 jobs, seed 42, 10 previews, default pair and then all policies with four unit weights. Adjusted hatching, the short-screen rail and navigation after inspecting the rendered views. A 2,000-job run with a ten-digit seed exposed horizontal scrolling inside the seed field on tablets. Reduced its padding and type size at intermediate widths and added a maximum-seed fit check. WebKit also reported overflow at 1366 and 1440 px on `845fd02`, so the wide rail now leaves extra room for the caret. The same assertion runs on all three engines.
+- Local `docker build --secret id=proxy_ca,src=/etc/ssl/certs/ca-certificates.crt -t aquacompute:dispatch-blue .` stopped while extracting the Node base layer due to disk exhaustion. Local container NOT_VERIFIED. Use the pull request's Actions run for the final commit's container, scan, resource, Chromium, Firefox and WebKit checks. The previous MEDIUM advisory stays separate maintenance.
+- Next action is owner review. Repeat [live verification](../docs/RENDER_GUIDE.md#verify-the-live-service) only after a separately approved deployment. No Stage 11 work.
 
 ## Live release checks
 

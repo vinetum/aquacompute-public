@@ -4,6 +4,10 @@
 
 The live dashboard served a reproducible comparison using three policies. For Typical, seed 42 and 300 jobs, water-aware completed one more job than local-first, but only 276 completions overlapped. Overall water savings were correctly withheld. Matched-job differences describe a selected subset and cannot establish equal-service savings.
 
+**Scope of this evidence.** The 31 checks below cover `6f34377`. Dispatch Blue
+corrects the Methodology wording in source. See [implementation checks](STATUS.md#dispatch-blue)
+for the redesign. Public verification of that revision remains outstanding.
+
 ## Live Render verification
 
 The owner reports Docker on Render Free at [`6f34377`](https://github.com/vinetum/aquacompute-public/commit/6f34377420a0249f50d820dae8183d6792f9c9fe). The endpoint does not expose a Git SHA. The live CSS, JavaScript and both license files matched the local build byte for byte. Metadata, OpenAPI and both tested Typical responses matched that revision, excluding response timing. All four [GitHub Actions](https://github.com/vinetum/aquacompute-public/actions/runs/50903665992) jobs passed on that SHA.
@@ -118,7 +122,7 @@ Can moving AI workloads reduce water use while still serving the same jobs? I bu
 
 ## Five follow-ups in priority order
 
-1. Refresh the outdated deployment caveat in the dashboard at the next approved app release.
+1. After an approved deployment, verify the revised Methodology text on the public site.
 2. Repeat the idle recovery check with owner-side event timestamps after a future deployment.
 3. Test screen-reader navigation and downloads on physical mobile Safari and Android devices.
 4. Evaluate a versioned weight-range warning with regression cases for RT-01.

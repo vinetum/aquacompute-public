@@ -3,7 +3,10 @@ import { compare, getHealth, getMetadata } from "./api/client";
 import type { CompareRequest, CompareResponse, Metadata } from "./api/types";
 import { defaults, sameConfiguration, validateDraft } from "./configuration";
 import type { Draft } from "./configuration";
-import { integer } from "./presentation";
+import { POLICY_LABELS, POLICY_DESCRIPTIONS, integer } from "./presentation";
+import Navigation from "./components/Navigation";
+import RunOverview from "./components/RunOverview";
+import Icon from "./components/Icon";
 import Controls from "./components/Controls";
 import Comparison from "./components/Comparison";
 import Charts from "./components/Charts";
@@ -27,6 +30,8 @@ export default function App() {
   const [draft, setDraft] = useState<Draft>();
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [result, setResult] = useState<CompareResponse>();
+  const [selectedJob, setSelectedJob] = useState<string>();
+  const results = useRef<HTMLDivElement>(null);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState("");
   const [announcement, setAnnouncement] = useState("");
@@ -89,6 +94,7 @@ export default function App() {
     try {
       const response = await compare(request, controller.signal);
       if (mounted.current) {
+        setSelectedJob(response.jobs[0]?.id);
         setResult(response);
         failedRequest.current = undefined;
         setAnnouncement(
@@ -117,6 +123,23 @@ export default function App() {
       if (mounted.current) setBusy(false);
     }
   }
+  // Keep the completed run (or failure) in view after the sidebar submits.
+  useEffect(() => {
+    if (busy || (!result && !failure)) return;
+    const active = document.activeElement;
+    if (
+      active &&
+      active !== document.body &&
+      !active.matches(".run-button, .error-box button")
+    )
+      return;
+    document
+      .getElementById("experiment")
+      ?.scrollTo?.({ top: 0, behavior: "instant" });
+    results.current?.scrollIntoView?.({ block: "start", behavior: "instant" });
+    results.current?.focus({ preventScroll: true });
+  }, [busy, result, failure]);
+
   function submit() {
     if (!draft || connection.kind !== "ready") return;
     const checked = validateDraft(draft, connection.metadata);
@@ -150,133 +173,64 @@ export default function App() {
     (!checkedDraft || !sameConfiguration(checkedDraft, result.parameters));
   return (
     <>
-      <a className="skip-link" href="#main">
+      <a className="skip-link" href="#experiment">
         Skip to experiment
       </a>
-      <header className="topbar">
-        <a className="brand" href="#main" aria-label="AquaCompute home">
-          <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
-            <path
-              d="M16 3 6 19a11 11 0 0 0 20 0L16 3Z"
-              stroke="currentColor"
-              strokeWidth="1.8"
-            />
-            <path
-              d="M8 20h16M11 15h10M12 25h8"
-              stroke="currentColor"
-              strokeWidth="1.8"
-            />
-          </svg>
-          <span>
-            Aqua<span className="brand-light">Compute</span>
-          </span>
-          <span className="brand-divider" />
-          <span className="lab-label">Scheduling lab</span>
-        </a>
-        <nav aria-label="Main navigation">
-          <a href="#methodology">Methodology</a>
-          <a href="https://github.com/vinetum/aquacompute-public">Source →</a>
-        </nav>
-      </header>
-      <main id="main">
-        <div className="hero">
-          <div>
-            <p className="eyebrow">
-              <span className="tiny-square" />
-              Environmental computing / interactive research tool
-            </p>
-            <h1>
-              Where compute runs
-              <br />
-              <span>changes its footprint.</span>
-            </h1>
-            <p className="intro">
-              Explore water-aware scheduling in a synthetic data-center network.
-              <br className="desktop-break" /> Compare placement policies,
-              examine service trade-offs, and trace each decision.
-            </p>
-          </div>
-          <div className="hero-note">
-            <span className="eyebrow">Research question</span>
+      <Navigation hasRun={!!result} />
+      <main id="main" className="workspace">
+        {metadata && draft ? (
+          <Controls
+            metadata={metadata}
+            draft={draft}
+            busy={busy}
+            errors={errors}
+            onChange={(value) => {
+              setDraft(value);
+              setErrors({});
+            }}
+            onRun={submit}
+            onReset={reset}
+          />
+        ) : (
+          <aside className="configuration" id="experiment">
+            <h2>Configure scenario</h2>
             <p>
-              Smarter computing,
-              <br />
-              less water?
-              <br />
-              <strong>Test the trade-offs.</strong>
+              {connection.kind === "loading"
+                ? "Loading supported presets and limits from the backend…"
+                : "Connect to load the supported experiment settings."}
             </p>
-            <span className="version">MODEL v1 / SYNTHETIC</span>
-          </div>
-        </div>
-        <aside className="synthetic-notice" aria-label="Model limitations">
-          <span className="notice-icon" aria-hidden="true">
-            i
-          </span>
-          <p>
-            <strong>Synthetic scenario.</strong> Illustrative facility data.
-            Simulated, not measured water consumption. Not measured water
-            savings.
-          </p>
-          <a href="#methodology">
-            Understand the model <span aria-hidden="true">→</span>
-          </a>
-        </aside>
-        <div className="experiment-header">
-          <h2>Experiment workspace</h2>
-          <p className={"connection-state " + connection.kind} role="status">
-            <span className="status-dot" />
-            {connection.kind === "ready"
-              ? "Backend connected"
-              : connection.kind === "loading"
-                ? "Connecting to backend…"
-                : "Backend unavailable"}
-          </p>
-        </div>
-        <div className="workspace">
-          {metadata && draft ? (
-            <Controls
-              metadata={metadata}
-              draft={draft}
-              busy={busy}
-              errors={errors}
-              onChange={(value) => {
-                setDraft(value);
-                setErrors({});
-              }}
-              onRun={submit}
-              onReset={reset}
-            />
-          ) : (
-            <aside className="panel configuration">
-              <span className="step">01</span>
-              <h2>Configure scenario</h2>
-              <p>
-                {connection.kind === "loading"
-                  ? "Loading supported presets and limits from the backend…"
-                  : "Connect to load the supported experiment settings."}
-              </p>
-              {connection.kind === "error" && (
-                <div className="error-box" role="alert">
-                  <p>{connection.message}</p>
-                  <button
-                    className="button primary"
-                    onClick={() => {
-                      setConnection({ kind: "loading" });
-                      setAttempt(attempt + 1);
-                    }}
-                  >
-                    Retry connection
-                  </button>
-                </div>
-              )}
-            </aside>
-          )}
-          <div className="results" id="results" aria-busy={busy}>
-            <div className="results-heading">
-              <div className="section-top">
-                <span className="step">02</span>
-                <h2>Compare policies</h2>
+            {connection.kind === "error" && (
+              <div className="error-box" role="alert">
+                <p>{connection.message}</p>
+                <button
+                  className="button primary"
+                  onClick={() => {
+                    setConnection({ kind: "loading" });
+                    setAttempt(attempt + 1);
+                  }}
+                >
+                  Retry connection
+                </button>
               </div>
+            )}
+          </aside>
+        )}
+        <div className="content">
+          <div
+            className="results"
+            id="results"
+            aria-busy={busy}
+            ref={results}
+            tabIndex={-1}
+            role="region"
+            aria-label="Simulation comparison"
+          >
+            <div className="small">
+              Synthetic estimates{" "}
+              {result && <> &nbsp; / &nbsp; Model {result.model_version}</>}
+            </div>
+            <div className="line title">
+              <h1>Policy comparison</h1>
               <ExportButtons result={result} busy={busy} />
             </div>
             <p className="sr-only" role="status" aria-live="polite">
@@ -315,17 +269,20 @@ export default function App() {
             {result ? (
               <>
                 <div className="run-caption">
-                  <span>
+                  <span className="tag">
                     {metadata?.scenarios.find((s) => s.id === result.scenario)
                       ?.label ?? result.scenario}{" "}
                     · {integer(result.job_count)} jobs · Seed{" "}
                     <span className="mono">{result.seed}</span>
                   </span>
-                  <span className="tag">
+                  <span className={failure || busy ? "previous" : "estimate"}>
                     {failure || busy
                       ? "Previous successful run"
-                      : "Computed result"}
+                      : "Modeled estimates"}
                   </span>
+                  <a href="#experiment" className="mobile edit">
+                    <Icon name="edit" /> Edit
+                  </a>
                 </div>
                 {dirty && (
                   <p className="draft-notice">
@@ -333,6 +290,11 @@ export default function App() {
                     the run shown above. Run again to apply your settings.
                   </p>
                 )}
+                <RunOverview
+                  result={result}
+                  job={selectedJob}
+                  onSelect={setSelectedJob}
+                />
                 <Comparison result={result} />
                 <Charts result={result} />
                 <FacilityDiagram
@@ -340,6 +302,8 @@ export default function App() {
                   key={"facility-" + result.experiment_hash}
                 />
                 <DecisionInspector
+                  selectedJob={selectedJob}
+                  onSelect={setSelectedJob}
                   result={result}
                   key={"decisions-" + result.experiment_hash}
                 />
@@ -368,52 +332,77 @@ export default function App() {
               </>
             ) : (
               <section
-                className="empty-workspace"
+                className="empty-workspace panel"
                 aria-labelledby="empty-title"
               >
-                <div className="empty-graphic" aria-hidden="true">
-                  <span className="empty-node">A</span>
-                  <span className="empty-line" />
-                  <span className="empty-node accent">B</span>
-                  <span className="empty-line" />
-                  <span className="empty-node">C</span>
-                </div>
-                <p className="eyebrow">Configure → Compare → Investigate</p>
-                <h3 id="empty-title">An experiment, not an assumption.</h3>
+                <h2 id="empty-title">Where should each AI workload run?</h2>
                 <p>
-                  Can a different placement policy reduce modeled water
-                  consumption while serving the same jobs? Run a comparison to
-                  find out.
+                  Run the same synthetic workload under different scheduling
+                  policies. Compare completed jobs, water, electricity, carbon,
+                  cost and latency.
                 </p>
-                <div className="empty-guidance">
-                  <span>
-                    01 <strong>Choose your inputs</strong>
-                  </span>
-                  <span>
-                    02 <strong>Examine the trade-offs</strong>
-                  </span>
-                  <span>
-                    03 <strong>Trace a decision</strong>
-                  </span>
-                </div>
+                <dl className="preview-policies">
+                  {metadata?.algorithms
+                    .filter((policy) => policy.required || draft?.multi)
+                    .map(({ id }) => (
+                      <div key={id} className={id}>
+                        <dt className="pol">
+                          <span className="policy-dot" />
+                          {POLICY_LABELS[id]}
+                        </dt>
+                        <dd>{POLICY_DESCRIPTIONS[id]}</dd>
+                      </div>
+                    ))}
+                </dl>
                 <p className="field-note">
                   No simulation has run. No water estimates or savings have been
                   calculated.
                 </p>
-                <a href="#methodology">How the model works →</a>
+                <a href="#methodology">
+                  Review model assumptions <Icon name="down" />
+                </a>
               </section>
             )}
           </div>
+          <aside className="synthetic-notice" aria-label="Model limitations">
+            <span className="notice-icon" aria-hidden="true">
+              i
+            </span>
+            <p>
+              <strong>Synthetic scenario.</strong> Illustrative facility data.
+              Simulated, not measured water consumption. Not measured water
+              savings.
+            </p>
+            <a href="#methodology">
+              Understand the model <span aria-hidden="true">→</span>
+            </a>
+          </aside>
+          <div className="experiment-header">
+            <p className={"connection-state " + connection.kind} role="status">
+              <span className="status-dot" />
+              {connection.kind === "ready"
+                ? "Backend connected"
+                : connection.kind === "loading"
+                  ? "Connecting to backend…"
+                  : "Backend unavailable"}
+            </p>
+          </div>
+
+          <Methodology metadata={metadata} result={result} />
+          <footer>
+            <a className="mobile-link" href="#methodology">
+              Methodology
+            </a>
+            <a href="#experiment">Back to experiment</a>
+            <p>
+              A reproducible educational simulation. Every result begins with an
+              assumption.
+            </p>
+            <a href="https://github.com/vinetum/aquacompute-public">
+              View repository →
+            </a>
+          </footer>
         </div>
-        <Methodology metadata={metadata} result={result} />
-        <footer>
-          <span className="brand-small">AquaCompute</span>
-          <p>
-            A reproducible educational simulation. Every result begins with an
-            assumption.
-          </p>
-          <a href="https://github.com/vinetum/aquacompute-public">View repository →</a>
-        </footer>
       </main>
     </>
   );
