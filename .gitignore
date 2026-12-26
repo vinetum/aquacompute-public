@@ -12,3 +12,18 @@ backend/app/static/
 test-results/
 playwright-report/
 .DS_Store
+
+# Local tools, scratch notes and unreviewed verification outputs at the root.
+/.codex/
+/.claude/
+/.agents/
+/.private-work/
+/qa-evidence/
+/AGENTS.md
+/GOALS.md
+/PLANS.md
+/PROMPTS.md
+/START_HERE.md
+/docs/ROOT_README.original.md
+/prompts/
+/harness/

@@ -1,4 +1,4 @@
-"""Bounded Stage 08 sustained/slow-reader observations against an owned local container.
+"""Bounded sustained/slow-reader observations against an owned local container.
 
 This is not a throughput, cold-start, production or denial-of-service proof.
 Kernel memory is attributable only when the exact container cgroup is verified.

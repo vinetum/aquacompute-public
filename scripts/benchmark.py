@@ -1,4 +1,4 @@
-"""Bounded Stage 07 cold/warm observations against an explicitly named container.
+"""Bounded cold/warm observations against an explicitly named container.
 
 RESTARTS that container once per case. First comparison after process restart is
 'cold'; this does not clear host filesystem caches or simulate a Render wake-up.
@@ -37,7 +37,7 @@ def main():
         "--stage06",
         type=Path,
         default=Path(__file__).resolve().parents[1]
-        / "harness/INTEGRATION_METRICS.json",
+        / "docs/verification/INTEGRATION_METRICS.json",
     )
     args = parser.parse_args()
     baseline = json.loads(args.stage06.read_text())

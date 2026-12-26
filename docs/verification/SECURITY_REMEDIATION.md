@@ -1,16 +1,15 @@
-# Focused Stage 07 image-security remediation
+# Production image security remediation
 
-Observed 2026-12-16 (America/Chicago). Continue `stage07-verification`, draft
+> Historical evidence. Measurements, commands, paths and decisions describe the tested revision. See the [verification index](README.md) for later results and current instructions.
+
+Observed 2026-12-16 (America/Chicago) on `stage07-verification`, draft
 PR #8 (private archive), base `main`.
-Starting commit: `a7938c1e06e4a1457fb415a385767fa689bb5d14`. Fresh selected
-workspace had no checkout or edits; cloned the existing branch and independently
-verified PR head/base/draft state. No new feature branch, merge or deployment.
+Starting commit `a7938c1e06e4a1457fb415a385767fa689bb5d14`.
 
 **Stage 07 acceptance: PASS for the documented QA scope.** Image-security, full
 local/hosted regression and enforced resource/reliability checks now pass.
 Previous Stage 07 fixes, 322 existing backend cases, 61 frontend cases, 24 browser
-cases and every historical QA evidence file are preserved. Stage 08 is not invoked.
-This executes only the security recovery in `prompts/12_FIX_AND_REVERIFY.md`.
+cases and every historical QA evidence file are preserved.
 
 ## Observed failure and root cause
 
@@ -342,7 +341,3 @@ warning remain. Full manual/cross-browser accessibility, sustained load/abuse an
 public-source/license release decisions remain unverified. Synthetic constants,
 heuristic/latency/accounting boundaries and conditional matched-subset limits are
 unchanged. Zero known scanner findings is not a vulnerability-free claim.
-
-Keep existing PR #8 draft for review. No merge, Render deployment or Stage 08 work
-was performed. Exact next prompt: `prompts/08_ADVERSARIAL_REVIEW.md` on a separate
-explicit invocation. Focused Stage 12 recovery ends here.

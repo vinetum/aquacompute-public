@@ -1,4 +1,4 @@
-# Research sources, provenance, and truthfulness
+# Scientific references and provenance
 
 The references below explain the *real-world concept*. **They do not validate the invented numerical intensities of our fictional data centers.** Every seed fixture must carry `synthetic_illustrative` provenance and UI disclosure.
 
@@ -14,7 +14,7 @@ The references below explain the *real-world concept*. **They do not validate th
    https://www.thegreengrid.org/system/files/store/WUE_v1.pdf
    - Describes water usage effectiveness and system boundary.
 
-## For future research, not for fabricated fixture attribution
+## Context for future work
 
 4. World Resources Institute, Aqueduct Water Risk Atlas:
    https://www.wri.org/data/aqueduct-water-risk-atlas
@@ -34,4 +34,4 @@ The references below explain the *real-world concept*. **They do not validate th
 - PUE/WUE often describe annualized site-level aggregates; applying constants per job is a coarse approximation. Do not call it a measured job-level impact.
 - A reported model output such as "X liters" is a **scenario estimate**, not water physically saved by running AquaCompute.
 - If future research adds real data, record dataset edition, access date, license, aggregation, gaps and uncertainty; retain a fallback fully offline synthetic mode.
-- No need to pull external APIs or scrape websites to ship MVP.
+- The simulator runs offline with synthetic data.

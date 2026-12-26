@@ -1,4 +1,4 @@
-"""Bounded live HTTP/scientific/resource verification for Stage 06.
+"""Bounded live HTTP/scientific/resource verification.
 
 Measurements are local observations, never Render or real-world savings claims.
 Uses only the documented API. Optional Docker memory reads require CLI access.

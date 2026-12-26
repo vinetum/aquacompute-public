@@ -1,6 +1,6 @@
 # Run AquaCompute as one Render Free web service
 
-**[Live demo](https://aquacompute-demo.onrender.com) · Verified December 22, 2026.** See the [live checks](../harness/RELEASE_REPORT.md#live-render-verification) for observed behavior and the [readiness report](../harness/RENDER_READINESS.md) for earlier Docker tests. The owner reports a Free Docker service at [`6f34377`](https://github.com/vinetum/aquacompute-public/commit/6f34377420a0249f50d820dae8183d6792f9c9fe). Only the owner can check the Render account, billing and service settings.
+**[Live demo](https://aquacompute-demo.onrender.com) · Verified December 22, 2026.** See the [live checks](verification/RELEASE_REPORT.md#live-render-verification) for observed behavior and the [readiness report](verification/RENDER_READINESS.md) for earlier Docker tests. The owner reports a Free Docker service at [`6f34377`](https://github.com/vinetum/aquacompute-public/commit/6f34377420a0249f50d820dae8183d6792f9c9fe). Only the owner can check the Render account, billing and service settings.
 
 The setup instructions below were reviewed against Render documentation on December 17, 2026. Check current terms before creating or changing a service. The existing demo requires no new Blueprint. Creating a Blueprint starts deployment and can expose the app even when the GitHub repository is private.
 
@@ -20,7 +20,7 @@ The setup instructions below were reviewed against Render documentation on Decem
 
 ## Connect GitHub and review the configuration
 
-1. Sign in to the [Render dashboard](https://dashboard.render.com/) in the intended workspace. Under account settings → **Account Security → Git Deployment Credentials → Add credential**, choose GitHub. Authorize the [integration](https://render.com/docs/git-provider) only for the approved deployment repository. If already connected, confirm access to the approved repository and verify its commit after any history rewrite. There is no need to make the repository public or add a token to the app.
+1. Sign in to the [Render dashboard](https://dashboard.render.com/) in the intended workspace. Under account settings → **Account Security → Git Deployment Credentials → Add credential**, choose GitHub. Authorize the [integration](https://render.com/docs/git-provider) only for the approved deployment repository. If already connected, confirm access to the approved repository and verify the intended deployment commit. There is no need to make the repository public or add a token to the app.
 2. Select **New → Blueprint**. Click **Connect** next to that repository. Give the Blueprint a name, select branch **main** and keep the root **Blueprint Path** at `render.yaml`. Compare the proposed changes with the following table. Stop on errors, a name collision, adoption of an existing service or any extra resources. Resolve a name conflict through a reviewed change to the Blueprint.
 3. Verify [Blueprint settings](https://render.com/docs/blueprint-spec) and a zero-cost Free instance before approval.
 
@@ -40,7 +40,7 @@ The setup instructions below were reviewed against Render documentation on Decem
 
 Repeat these checks after any approved deployment. For the current demo use `https://aquacompute-demo.onrender.com`. Keep operational logs and account details private.
 
-Copy the actual HTTPS origin into the prompt below without a trailing slash. Let the service wake in a browser first. These commands require curl and exercise real synthetic work.
+Enter the service’s HTTPS origin below without a trailing slash. Let the service wake in a browser first. These commands require curl and exercise real synthetic work.
 
 ```bash
 read -r -p "Render service origin: " BASE

@@ -1,6 +1,6 @@
 # Scientific and simulation model contract
 
-**This is the highest-priority implementation specification.** AquaCompute v1 is a transparent synthetic educational discrete-event scheduling model. It is NOT a calibrated physical cooling model or a claim that specific real data centers use these quantities of water.
+AquaCompute uses a synthetic discrete-event model of scheduling. It does not model a calibrated cooling system or measure the consumption of real facilities.
 
 ## 1. Units and accounting boundaries
 
@@ -53,7 +53,7 @@ Sum per-job quantities to facility and strategy totals. These are **modeled oper
 
 ## 3. Deterministic workload generation
 
-Use a local seeded Python RNG object, not shared global RNG. Job generation and scenario environment construction occur **once** per comparison and are immutable inputs to both strategies. For a fixed seed/scenario/job count, generated jobs and sites remain the same, regardless of algorithm. Ensure stable ordering by `(arrival_min, job_id)` and deterministic tie-breaking on facility IDs.
+Use a local seeded Python RNG object, not shared global RNG. Job generation and scenario environment construction occur **once** per comparison and are immutable inputs to all selected strategies. For a fixed seed/scenario/job count, generated jobs and sites remain the same, regardless of algorithm. Ensure stable ordering by `(arrival_min, job_id)` and deterministic tie-breaking on facility IDs.
 
 Presets must change real parameters while preserving deterministic generation. Record a canonical `scenario_hash` or sorted serialized input identity (or include complete input parameters) for reproducibility. `scenario_version` identifies synthetic fixture revision.
 
@@ -67,7 +67,7 @@ This is an **online arrival-time scheduler with no queue** in v1. Process each j
 - Predicted completion = `arrival_min + duration_min + (latency_ms / 60000)` <= `deadline_min`.
 - The job is not admitted before arrival. If no site passes all checks, mark it rejected with a consistent reason, and assign no energy/water/carbon.
 
-For accepted jobs, reserve slots until predicted completion (the explicit simplified duration + network transit approximation); advance them when completion is reached. Never exceed site capacity. Do not quietly queue/delay failed jobs. Record synthetic network latency; do not portray its distance formula as measured internet latency. Suggested deterministic approximation: `latency_ms = 10 + 0.02 * great_circle_distance_km` with a provenance caveat. Change formula only with documentation and tests. All jobs are identical CPU/GPU slot abstractions with no memory/network congestion dynamics.
+For accepted jobs, reserve slots until predicted completion (the explicit simplified duration + network transit approximation); advance them when completion is reached. Never exceed site capacity. Do not quietly queue/delay failed jobs. Record synthetic network latency; do not portray its distance formula as measured internet latency. The model uses `latency_ms = 10 + 0.02 * great_circle_distance_km` with a provenance caveat. Change formula only with documentation and tests. All jobs are identical CPU/GPU slot abstractions with no memory/network congestion dynamics.
 
 ## 5. Algorithm contracts
 
@@ -85,7 +85,7 @@ score_L(j,i) = E_IT,j * WUE_i + (E_IT,j * PUE_i * GWI_i)
 
 Choose lowest predicted water, tie-break by lower network latency, then facility ID. This is an **online greedy heuristic** with no global optimality claim. It may yield worse aggregate outcomes or completion than baseline because assignments change future availability. It has no advance knowledge of future jobs.
 
-Both algorithms use the same arrivals, job attributes, site capacities, latency model and constraints. Reject jobs with no feasible site, do not count water for rejected jobs, report why candidate facilities fail. Preserve deterministic explanation traces for individual jobs.
+All three algorithms use the same arrivals, job attributes, site capacities, latency model and constraints. Reject jobs with no feasible site, do not count water for rejected jobs, report why candidate facilities fail. Preserve deterministic explanation traces for individual jobs.
 
 ## 6. Honest comparison when completed work differs
 
@@ -117,14 +117,11 @@ Both algorithms use the same arrivals, job attributes, site capacities, latency 
 
 ## 8. Source and uncertainty guidance
 
-DOE describes PUE = total facility energy / IT equipment energy; WUE = site water usage / IT equipment energy, with L/kWh units. These formal annual metrics motivate our simplified constant job-level estimates, **which are model assumptions rather than measured job-level telemetry**. See `docs/SOURCES.md`. A future version can introduce uncertainty bands and genuine published dataset assumptions, clearly distinguished from facility facts.
+DOE describes PUE = total facility energy / IT equipment energy; WUE = site water usage / IT equipment energy, with L/kWh units. These formal annual metrics motivate our simplified constant job-level estimates, **which are model assumptions rather than measured job-level telemetry**. See [sources](SOURCES.md). A future version can introduce uncertainty bands and genuine published dataset assumptions, clearly distinguished from facility facts.
 
-## 9. Stage 02 implemented synthetic assumptions (`synthetic-v1`)
+## 9. Synthetic assumptions (`synthetic-v1`)
 
-`backend/app/simulation/` implements input generation, geometry, capacity and
-accounting primitives. It does not select a site or compare scheduling policies.
-Stage 03 adds separate policies/comparison modules described in section 10;
-the Stage 02 primitives and synthetic input version remain unchanged.
+The [simulation package](../backend/app/simulation/) separates workload generation, geometry, capacity and accounting from site selection and cross-policy comparison.
 These invented distributions provide heterogeneous durations, parallelism and
 energy consistent with runtime; they are not calibrated real AI workload traces.
 
@@ -172,7 +169,7 @@ returns every site's capacity, latency, predicted completion and all failed
 constraints in a stable order. `decide(facility_id)` admits a caller-specified
 feasible site; `decide(None)` is permitted only when no candidate is feasible.
 The engine performs no locality/water ranking or arbitrary discretionary drops.
-Each future policy gets its own engine on the same Scenario; actual candidate
+Each policy gets its own engine on the same Scenario; actual candidate
 sets can diverge due to different prior assignments, while feasibility rules
 remain identical. Candidates are ordered by site ID, not by an objective score.
 
@@ -192,14 +189,14 @@ too extreme to represent a positive duration in floating point are also rejected
 `aggregate_outcomes(outcomes, scenario)` requires exactly one outcome for every
 declared job with the original inputs; it rejects partial/mutated/duplicate rows,
 unknown sites and resource values inconsistent with the job/site equations.
-Stage 07 also independently validates per-site half-open capacity intervals and
+Aggregation also independently validates per-site half-open capacity intervals and
 requires outcome latency to match the modeled job/site geometry. Manually
 constructed impossible reports are rejected; valid engine-produced results and
 all scientific input constants, equations and policy tie rules are unchanged.
 It returns per-site and overall totals, throughput, water per served IT kWh,
 accepted-job mean/p95/max latency. p95 uses nearest rank (`ceil(0.95*n)`), and
 empty latency/zero-energy ratios are None, never NaN or fabricated zeros.
-It does not compute water savings or policy parity; those belong to Stage 03.
+The comparison module computes water differences and parity separately.
 
 Canonical JSON sorts keys and site/arrival/eligibility ordering, prohibits NaN,
 and includes seed, all job/site inputs, assumptions, version and provenance.
@@ -218,13 +215,9 @@ Numerical comparisons use explicit tolerances (typically 1e-12 in the relevant
 kWh/L/kg/USD unit; geometry tolerances are stated in km); engine admission uses
 actual <= bounds without a hidden capacity or deadline tolerance.
 
-## 10. Stage 03 policies and fair comparison (`online-greedy-v1`)
+## 10. Policies and fair comparison (`online-greedy-v1`)
 
-The user explicitly requested normalized multi-objective scheduling in Stage 03,
-superseding its original post-launch deferral. All three implemented policies are
-deterministic **online greedy heuristics**, with no future-job knowledge, queue,
-global-optimality proof or guaranteed environmental benefit. Stage 04/05 HTTP/UI
-functionality is not included.
+The three policies are deterministic **online greedy heuristics**. They have no future-job knowledge, queue, global optimality proof or guaranteed environmental benefit.
 
 `compare_scenario(snapshot, weights)` runs all three on the **same frozen Scenario**,
 creating a fresh CapacityEngine for each. `run_comparison(seed,count,scenario,weights)`
@@ -296,9 +289,8 @@ Decision traces contain each site's feasibility reasons, available slots,
 latency/completion prediction, feasible hypothetical resources, objective score
 and (for multi-objective) normalized components. Predicted resources of unchosen
 sites are hypothetical, never added to booked totals. The chosen-site explanation
-states the rule and deterministic ties. Internal traces are complete at this
-stage; Stage 04 must cap web previews/payloads and cannot expose this internal
-report wholesale without its resource-budget work.
+states the rule and deterministic ties. The library can retain the full trace.
+The [HTTP API](API_SPEC.md) bounds detailed previews and retains every job outcome.
 
 Each non-baseline run is compared separately against local_first. Strict parity
 requires equality of exact completed-job ID sets, not counts. For nonparity,

@@ -83,7 +83,8 @@ def probe(name, report, require_limits):
 
     previous = json.loads(
         (
-            Path(__file__).resolve().parents[1] / "harness/INTEGRATION_METRICS.json"
+            Path(__file__).resolve().parents[1]
+            / "docs/verification/INTEGRATION_METRICS.json"
         ).read_text()
     )
     expected = {
