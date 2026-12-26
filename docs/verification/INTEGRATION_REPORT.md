@@ -1,31 +1,22 @@
-# Stage 06 integration evidence
+# Full-stack integration and replay
+
+> Historical evidence. Measurements, commands, paths and decisions describe the tested revision. See the [verification index](README.md) for later results and current instructions.
 
 Observed 2026-11-17 (America/Chicago). Local integration evidence only; no public
 or Render deployment, production benchmark or real-world water savings claim.
 
 ## Source, scope and contract decisions
 
-- Started from clean Stage 05 branch at `8a220c00111420c9791100ff5ba8a92311d77bf2`.
-  GitHub confirmed PR #6 merged into latest main
-  `9990b660a1fb38fa3440d5bd67f0f1e37d9b3967`. Its tree exactly matched the local
-  UX work. Imported/verified the actual signed merge object, advanced main only
-  as a descendant, then created `stage06-integration`. Existing refs/history and
-  files were preserved. The delivery PR targets main.
-- Read AGENTS, GOALS, PLANS, PRODUCT_SPEC, MODEL_SPEC, TEST_PLAN, API_SPEC,
-  UX_SPEC, STATUS, IMPLEMENTATION_PLAN and the entire Stage 06 prompt.
 - No unresolved specification conflict. The documented API accepts four preset
   IDs, not arbitrary user-supplied jobs/facilities. Counterexamples therefore use
   a separate test-only server that injects invented inputs into the **unchanged**
   engine and endpoint. These reserved test seeds/failure hooks do not exist in
   production. Production browser cases use the actual built Docker app.
 - JSON is the full response archive with summaries, assumptions, units and
-  bounded traces. The prompt explicitly permits CSV as one row/job/policy; that
+  bounded traces. CSV uses one row per job and policy. That
   existing format is retained and documented. Exhaustive reconciliation proves
   resource summaries and both matched subsets from its rows. Unchosen facilities,
   full candidate traces and boundary prose require JSON.
-- Stage 06 adds integration evidence and closes documentation/build gaps. CI,
-  independent QA/security/scientific review, release and Render work remain
-  later stages. No dashboard redesign or scientific/scheduler/API change.
 
 ## Findings and changes
 
@@ -194,4 +185,3 @@ contacted. Docker reported `memory_limit=0`, `nano_cpus=0`, VFS, no cgroup drive
 Stage 06 gate: **PASS** for checkpoints A–D and the requested local integration
 criteria. No open high/critical integration defects. This is not a release or
 Render-readiness decision.
-Exact next stage after a passing gate: `prompts/07_VERIFICATION.md` (not executed).

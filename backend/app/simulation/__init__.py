@@ -1,1 +1,1 @@
-"""Synthetic scientific model primitives; scheduling policies are Stage 03."""
+"""Synthetic workloads, placement policies and operational resource accounting."""

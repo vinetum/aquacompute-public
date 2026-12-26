@@ -1,4 +1,4 @@
-"""Stage 07 live slow-body, disconnected-client, admission and recovery probe."""
+"""Live slow-body, disconnected-client, admission and recovery probe."""
 
 import argparse
 import json

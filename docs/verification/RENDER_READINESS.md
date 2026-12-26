@@ -1,10 +1,12 @@
-# Stage 09 Render readiness
+# Render Free readiness and container tests
+
+> Historical evidence. Measurements, commands, paths and decisions describe the tested revision. See the [verification index](README.md) for later results and current instructions.
 
 2026-12-17 UTC · PR #10 (private archive) into main · **DEPLOYABLE_LOCALLY / RENDER_NOT_VERIFIED**
 
 ## Scope and gate
 
-Merged PR #9 at `7e849ec9329c80a0077f5fc9d61f4b44c7a612de` contains the Stage 08 head `426f6d0` and matches its tree. Started from that clean, fast-forwarded main. No changes to the model, schedulers, weights, API, UI, production package versions or base digests. The [owner guide](../docs/RENDER_GUIDE.md) and README cover setup, costs, smoke checks and recovery. No account validation, deployment, charge, public URL or release approval.
+Merged PR #9 at `7e849ec9329c80a0077f5fc9d61f4b44c7a612de` contains the Stage 08 head `426f6d0` and matches its tree. Started from that clean, fast-forwarded main. No changes to the model, schedulers, weights, API, UI, production package versions or base digests. The [owner guide](../RENDER_GUIDE.md) and README cover setup, costs, smoke checks and recovery. No account validation, deployment, charge, public URL or release approval.
 
 | TEST_PLAN check | Result and scope |
 | --- | --- |
@@ -23,7 +25,7 @@ Checked official references on the date above. The [Free plan](https://render.co
 - [Web services](https://render.com/docs/web-services), [health checks](https://render.com/docs/health-checks) and [deploy lifecycle](https://render.com/docs/deploys) match the shell-free exec, dynamic port and cheap GET /api/health. HTTP must succeed within five seconds once running. The measured launch interval includes container creation and health polling. It is separate from single-request latency and from Render's 15-minute startup allowance. Stop used the default Render 30-second grace interval.
 - The final stage copies Python dependencies, backend and compiled frontend only. UID/GID 10001, source non-writable, no Node, installed pip or test tools, no local writes needed. Same-origin /api routes require no permissive CORS. Local BuildKit CA was a transient secret mount and absent at runtime. No credentials required. Avoid sending secrets as service build arguments.
 - Standard Uvicorn access logs could include arbitrary URL parameters. Disabled those logs while retaining process/error logs. Canary in health query and invalid POST absent from captured logs. Shutdown logged completion with no traceback on that path. Error handling returns bounded field details or safe 500. Server-side exceptions can include tracebacks. Protect logs, avoid sensitive inputs and check [platform logs](https://render.com/docs/logging) after deployment. The canary does not establish universal redaction.
-- [Request bounds](../docs/API_SPEC.md#resource-limits-and-safe-execution) remain 16 KiB in, 4 MiB out, 2,000 jobs, 50 decisions per policy, five seconds for the body and a cooperative ten-second compute budget. One active comparison per worker, no queue. Live 413, 422 and busy 429 checks plus timeout, disconnect, cancellation and recovery coverage. Cooperative checks are neither hard process deadlines nor public traffic rate limiting. The probe is a small finite sample.
+- [Request bounds](../API_SPEC.md#resource-limits-and-safe-execution) remain 16 KiB in, 4 MiB out, 2,000 jobs, 50 decisions per policy, five seconds for the body and a cooperative ten-second compute budget. One active comparison per worker, no queue. Live 413, 422 and busy 429 checks plus timeout, disconnect, cancellation and recovery coverage. Cooperative checks are neither hard process deadlines nor public traffic rate limiting. The probe is a small finite sample.
 
 ## Supply chain and publication
 
@@ -64,7 +66,7 @@ All passed within stated scope. Backend 344 passed in 18.99 s, one Starlette Tes
 
 Run 50157656695 (private archive) for PR head `9f93b2965662b0e168cb2abe77f99a5d63818760` passed both jobs on GitHub's generated merge checkout `0effa1ce160b894d7446251fcf09854f4f522a83`. The following measurements belong to this run. See the PR checks for the subsequent documentation/evidence commit. Hosted evidence (private archive) from artifact 17162999880 was checked against GitHub's ZIP SHA-256 `d69753dbb1d040af42d35c95231d3de62b939048f85a21eeb086e33beb1fa184`. Both raw scan JSON files use lossless gzip. Run `sha256sum -c SHA256SUMS` from the archive directory (private archive) to verify retained files.
 
-- `verify` passed 344 backend, 61 frontend, 6 + 18 Chromium, lint, type, contract and build checks. `container` passed publisher verification, anonymous image pulls, `docker build --target backend-tests .` (344 passed, one warning), production build, scan and all probes in [the workflow](../.github/workflows/ci.yml).
+- `verify` passed 344 backend, 61 frontend, 6 + 18 Chromium, lint, type, contract and build checks. `container` passed publisher verification, anonymous image pulls, `docker build --target backend-tests .` (344 passed, one warning), production build, scan and all probes in [the workflow](../../.github/workflows/ci.yml).
 - Hosted image `sha256:d6c54b0ccf53859ef629cec4765e377357059ace89c44c287c17c020bfafa6e9` was 82,639,229 bytes. Trivy 0.77.0, DB 2026-12-17T19:10:02Z, 35 Wolfi + 14 Python packages, zero findings across all severities. Distinct Docker build IDs are recorded independently.
 - At 0.5 CPU, 512 MiB, no swap, 48 samples across 12 cases matched the Stage 06 scientific fingerprints. 408 at 5,001 ms for slow input, admission held after disconnect then recovered to 200. Twenty maximum repeats and eight slow readers passed, including health/recovery. Cgroup peak through that sustained test was 111,702,016 bytes after the most recent restart.
 
@@ -88,4 +90,4 @@ Both Docker and the kernel enforced CPU quota 10000/100000, memory.max 512000000
 
 The largest requests hold the single permit for several seconds. Simultaneous users will need to retry. These runs give no sustained capacity guarantee for Free, and slower hosts could hit the 503 compute guard. The cgroup observations cover the reported phases, not an unsampled lifetime after the last snapshot.
 
-**Conclusion. Stage 09 PASS for the documented local gate.** No unresolved severity-1/2 finding in scope. Render deployment and public release remain unverified and unauthorized. The next prompt is `prompts/10_RELEASE_AUDIT.md` only on instruction.
+**Conclusion. Stage 09 PASS for the documented local gate.** No unresolved severity-1/2 finding in scope. Render deployment and public release remain unverified and unauthorized.

@@ -1,4 +1,6 @@
-# Stage 08 adversarial review
+# Adversarial review and counterexamples
+
+> Historical evidence. Measurements, commands, paths and decisions describe the tested revision. See the [verification index](README.md) for later results and current instructions.
 
 Observed 2026-12-16 (America/Chicago). **Stage 08 gate: PASS for the documented review scope.** The new hosted
 build, current scan and enforced-container observations passed. No confirmed
@@ -13,14 +15,7 @@ The clean checkout was synchronized without discarding work. GitHub confirms PR
 agrees. Its tree equals the preserved Stage 07 head `47989df0`. Created
 `stage08-adversarial-review` from that main, targeting main in a new PR.
 
-Read AGENTS/GOALS/PLANS, product/model/test/source/API specifications, generated
-contract, status/implementation/QA/integration reports and
-[SECURITY_REMEDIATION.md](SECURITY_REMEDIATION.md), then inspected engine,
-accounting, generators, policies, comparisons, API/middleware, frontend validation,
-presentation, exports, Docker/CI and their tests. Executed the entire Stage 08
-prompt. There is no specification conflict requiring a scientific change.
-
-This is a continued AI review session, not independent human certification. To
+This review used AI assistance and did not provide independent human certification. To
 reduce confirmation bias, new expectations use hand arithmetic, Decimal and
 exhaustive enumeration rather than production scoring helpers or prior PASS
 labels. Prior raw security evidence was independently checksum/inventory checked.
@@ -36,10 +31,10 @@ controls are not asserted safe merely because no exploit was demonstrated.
 
 | ID / severity | Evidence and consequence | Disposition / remediation | Release block? |
 | --- | --- | --- | --- |
-| RT-01 **MEDIUM** | `backend/app/simulation/policies.py:37` uses binary64 normalization. Raw water `1e-300`, carbon `1e300`, others zero become `(0,1,0,0)`. With equal carbon, a thirsty nearby site wins over a dry farther site despite a strictly positive exact water preference. Executed `backend/tests/test_red_team.py:151`, using Decimal to establish the lost ratio. This is numerical preference loss, not accounting corruption. | **OPEN, explicitly documented** in MODEL_SPEC section 10/API_SPEC. Defaults and comparable-scale weights are unaffected. Existing v1 tests already specify subnormal rounding; changing validation/ranking silently would change that contract. If exact tiny-preference semantics are required, use focused prompt 12 for a versioned weight-range/warning or arithmetic decision and reverify. This diagnostic intentionally preserves existing behavior; it is not a test proving exact weighted preference correctness. | No Stage 08 blocker under the documented floating-point heuristic. Blocks any claim of exact preference preservation for all finite weights. |
+| RT-01 **MEDIUM** | `backend/app/simulation/policies.py:37` uses binary64 normalization. Raw water `1e-300`, carbon `1e300`, others zero become `(0,1,0,0)`. With equal carbon, a thirsty nearby site wins over a dry farther site despite a strictly positive exact water preference. Executed `backend/tests/test_red_team.py:151`, using Decimal to establish the lost ratio. This is numerical preference loss, not accounting corruption. | **OPEN, explicitly documented** in MODEL_SPEC section 10/API_SPEC. Defaults and comparable-scale weights are unaffected. Existing v1 tests already specify subnormal rounding; changing validation/ranking silently would change that contract. If exact tiny-preference semantics are required, version any change to weight bounds or arithmetic and repeat the relevant tests. This diagnostic intentionally preserves existing behavior; it is not a test proving exact weighted preference correctness. | No Stage 08 blocker under the documented floating-point heuristic. Blocks any claim of exact preference preservation for all finite weights. |
 | RT-02 **MEDIUM** | `scripts/benchmark.py` samples process RSS/HWM; the early cgroup `memory.peak` in previous smoke evidence predates the matrix. Neither establishes total-container peak or sustained/slow-reader behavior. QA_REPORT already qualifies this correctly. A public deployment could exceed process-only estimates due to socket/page cache or sustained traffic. | **FIXED for the measured maximum/typical scope** by `scripts/review_resources.py` and the new CI step: require exact .5 CPU/512 MiB/no-swap cgroup, record before/after `memory.current/peak/stat/events`, 20 repeated maximum comparisons, eight slow readers and recovery. Local inherited cgroup readings remain unattributable. Hosted results are recorded below; earlier matrix incarnations retain process-HWM evidence only. | Blocks a total-container-memory claim until measured; no claim of production abuse resistance is made. |
 | RT-03 **LOW** | Former `docs/MODEL_SPEC.md` section 10 said changing weights changes experiment identity. Proportional raw weights produce identical normalized weights, and very small differences can round away; the experiment hash is intentionally based on effective weights. | **FIXED documentation**: distinguish raw request replay from normalized experiment identity, with the numerical caveat. No hash/scoring behavior changed. | No. |
-| RT-04 **LOW** | `harness/QA_REPORT.md:17` still described PR #8 as draft after it merged. Historical STATUS/plan entries also need a current superseding handoff. This could send a new developer back into completed recovery work. | **FIXED current handoff** in QA_REPORT, STATUS, plan and README; dated historical failure/scan evidence is preserved. | No. |
+| RT-04 **LOW** | The [historical QA report](QA_REPORT.md) still described PR #8 as draft after it merged. Historical development notes also need a current superseding handoff. This could send a new developer back into completed recovery work. | **FIXED current handoff** in QA_REPORT, STATUS, plan and README; dated historical failure/scan evidence is preserved. | No. |
 | RT-05 **LOW** | `backend/requirements.txt` pins all 14 versions but has no wheel artifact hashes; the pip audit explicitly warns about this. Docker/CI pins vendor content digests, but no cryptographic publisher-signature/attestation verification was independently executed. Digest integrity is not publisher authentication. | **OPEN maintenance/supply-chain limitation**, not a confirmed compromised dependency. Consider cross-interpreter/platform hash locking and vendor signature/provenance verification with documented identities in a focused hardening change. Do not claim those controls passed. | No current known-advisory blocker; signature verification NOT_VERIFIED. |
 | RT-06 **LOW** | Connected GitHub repository metadata reports **private**; no tracked project LICENSE exists. `frontend/src/components/Methodology.tsx` and App source links point to this repository. Anonymous visitors cannot inspect those sources; others have no explicit reuse license. This was also disclosed in Stage 07. | **OPEN owner publication/license decision**. Do not alter visibility or select a license on the owner's behalf. Resolve before advertising a public, reproducible open-source release; keep source/portfolio claims qualified. | Yes for public-source/reuse claims; not a scientific engine or Stage 08 test failure. PR remains draft. |
 
@@ -358,8 +353,3 @@ remain open; no claim requiring them to be solved is made. RT-06 still blocks
 public-source/reuse claims, so PR #9 (private archive)
 stays **draft**. Public release remains **NO-GO** until owner publication/license
 choices and Stage 09/10 readiness/release evidence. This is not Render approval.
-
-Exact next stage: **`prompts/09_RENDER_READINESS.md`**, only on explicit invocation.
-If exact tiny-weight preservation is required, first run
-`prompts/12_FIX_AND_REVERIFY.md` focused on RT-01 with an explicit versioned
-contract decision, then repeat relevant gates. Neither prompt is executed here.

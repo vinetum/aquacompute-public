@@ -5,28 +5,26 @@
 | ADR-001 | MVP uses synthetic illustrative regions | real facility water usage is not reliably public; clear experimental control | validated datasets available |
 | ADR-002 | One FastAPI web service serving built React | simple cross-origin-free Render free deployment | scale demands separate services |
 | ADR-003 | No database or account system | ephemeral free filesystem and fast MVP | genuine multi-user durable experiments |
-| ADR-004 | Two deterministic schedulers | enough for meaningful comparison and understanding | initial product and tests shipped |
+| ADR-004 | Two required deterministic schedulers | enough for meaningful comparison and understanding | initial product and tests shipped |
 | ADR-005 | Greedy online water heuristic, not global optimizer | honest interpretable model with fast runtime | advanced research phase |
 | ADR-006 | Hard max 2,000 jobs per web request | bounded server work on resource-constrained host | measured performance and plan upgrade |
 | ADR-007 | No API tokens or outside services | offline reproducibility and cost control | reliable sourced datasets needed |
 | ADR-008 | Strict service parity needed for aggregate savings headline | avoid counting dropped workloads as environmental gains | rigorous counterfactual comparison developed |
 
-Codex should append materially significant deviations with date, alternative and observed rationale; do not revise decisions silently.
+These entries describe decisions at the time they were made. Later entries supersede earlier choices. For example, ADR-016 adds a third policy to ADR-004.
 
-## Stage 01 additions — 2026-11-12
+## Service foundation — 2026-11-12
 
-- ADR-009: Move all starter contents to repository root, preserving Git history
-  and the original placeholder README verbatim as `docs/ROOT_README.original.md`.
-  This aligns automatic AGENTS discovery, prompt paths and Render build context.
+- ADR-009: Move the application to the repository root so local commands, CI and Render share one build context. The original single-line repository title remains in Git history.
 - ADR-010: Use standard-library frozen settings, exact Python transitive pins,
   npm lockfile and plain CSS. FastAPI serves guarded static files and a SPA
   fallback; unknown API/asset paths return JSON errors. Production startup
-  requires built assets; health explicitly reports the model unimplemented.
+  requires built assets; the initial health response identified the model as unavailable until simulation shipped.
 - ADR-011: Build-time Node only, non-root Python runtime, one Uvicorn worker.
   Optional build-secret CA trust supports cloud development proxies without
   disabling TLS or persisting session certificates. No services or database added.
 
-## Stage 02 additions — 2026-11-12
+## Model and workload — 2026-11-12
 
 - ADR-012: Frozen, slotted standard-library dataclasses for Location, Facility,
   Job, Scenario, candidate/outcome and resource records; immutable nested tuples
@@ -49,11 +47,9 @@ Codex should append materially significant deviations with date, alternative and
   are booked at admission, with idle/network/embodied impacts excluded. Reject
   arithmetic overflow before reserving capacity instead of outputting infinity.
 
-## Stage 03 additions — 2026-11-12
+## Scheduling and parity — 2026-11-12
 
-- ADR-016: Implement a third normalized multi-objective greedy policy now, as
-  explicitly requested by the user. This overrides earlier deferral of that
-  backend policy; it does not authorize Pareto research, API or UI functionality.
+- ADR-016: Add an optional third policy for normalized water, carbon, cost and latency preferences. It selects one feasible site for the arriving job and does not compute a Pareto frontier.
 - ADR-017: Per-arrival min/max normalization over feasible candidates only;
   water/carbon/cost/latency weights default equally and normalize to sum one.
   Constant ranges contribute zero. Subjective, set-dependent scores are
@@ -65,7 +61,7 @@ Codex should append materially significant deviations with date, alternative and
   metrics are explicitly conditional; undefined percentages stay null with
   warnings. Policy/config identity is versioned separately from fixture identity.
 
-## Stage 04 additions — 2026-11-13
+## API contract — 2026-11-13
 
 - ADR-019: Preserve the documented baseline/water_aware/comparison response
   shape and mandatory pair. A validated algorithms list may add multi_objective;
@@ -85,13 +81,11 @@ Codex should append materially significant deviations with date, alternative and
 - ADR-022: Source OpenAPI from Pydantic/FastAPI, commit its snapshot and generated
   TypeScript declarations. Update only the existing health client/message for
   the v1 health contract; no dashboard controls. Save a real local API example,
-  not illustrative numerical response placeholders. Revalidate in Stage 07/09.
+  not illustrative numerical response placeholders.
 
-## Stage 05 additions — 2026-11-13
+## Dashboard — 2026-11-13
 
-- ADR-023: Preserve the mandatory comparison pair, exposing only the existing
-  optional multi-objective policy/weights. The user's Stage 05 request extends
-  earlier backend-only UI deferral; no standalone scheduler route is invented.
+- ADR-023: Preserve the mandatory comparison pair and expose the optional multi-objective policy and its weights in the same request.
 - ADR-024: Alias generated TypeScript declarations and use the same OpenAPI
   schema for Ajv response checks. Fail closed on incomplete outcomes, false
   completed-ID parity or inconsistent policy/shared-ID identity. Backend results
@@ -106,7 +100,7 @@ Codex should append materially significant deviations with date, alternative and
   Neutral visual treatment for zero/negative/undefined changes prevents policy
   identity colors from implying a favorable outcome.
 
-## Stage 07 audit additions — 2026-11-29
+## Audit safeguards — 2026-11-29
 
 - ADR-027: Apply containment and filesystem-error handling to every static target,
   including SPA fallback. Malformed URL paths are 404, not 500; mispackaged
@@ -124,7 +118,7 @@ Codex should append materially significant deviations with date, alternative and
   gate on unresolved high-advisory triage. Application lockfile audits and green
   functional CI do not establish image security. No blanket vulnerability waiver.
 
-## Focused Stage 07 security recovery — 2026-12-16
+## Container security — 2026-12-16
 
 - ADR-032: Replace the vulnerable general-purpose Debian base with the maintained
   digest-pinned Wolfi/glibc Python runtime. Stable Debian still lacks fixes for

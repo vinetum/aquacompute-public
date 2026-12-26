@@ -1,6 +1,8 @@
-# Stage 07 verification report
+# Quality and security audit
 
-## Current Stage 07 gate: PASS — security remediation verified 2026-12-16
+> Historical evidence. Measurements, commands, paths and decisions describe the tested revision. See the [verification index](README.md) for later results and current instructions.
+
+## Security remediation verified on December 16, 2026
 
 All thirteen original HIGH IDs are patched/replaced or their package families are
 absent. The final local image and independently rebuilt hosted image both report
@@ -13,11 +15,8 @@ passed both jobs. Observed process HWM rises 11.88% to 109.76 MiB; this measured
 trade-off and the earlier CI registry failures are retained, not concealed.
 
 See [SECURITY_REMEDIATION.md](SECURITY_REMEDIATION.md) for all thirteen individual
-dispositions, versions, complete raw scans, commands/results and resource tables.
-PR #8 merged on 2026-12-16 as `d720fc4`. Stage 08 review proceeds separately
-in [RED_TEAM_REPORT.md](RED_TEAM_REPORT.md). Actual Render/deployment and later
-release checks remain NOT_VERIFIED. The initial report below is an
-unchanged historical failure snapshot, superseded by this current evidence.
+dispositions, versions, scan summaries, commands and resource tables. The raw archives are private.
+The [adversarial review](RED_TEAM_REPORT.md) followed the remediation. The initial audit below preserves the earlier failure. The [release audit](RELEASE_REPORT.md) records later public verification.
 
 ## Original Stage 07 audit — historical 2026-11-29 snapshot
 
@@ -25,19 +24,10 @@ Observed 2026-11-29 (America/Chicago).
 
 **Stage 07 gate: FAIL — unresolved high-severity base-image advisory triage.**
 Scientific, functional, local and hosted CI regression checks pass. This is not a release,
-Render-readiness or deployment approval. No Stage 08 work was invoked.
+Render-readiness or deployment approval.
 
 ## Source and audit scope
 
-- Fresh environment had no checkout or local edits. Cloned the actual repository
-  with full Git history; shell `git ls-remote` and GitHub independently resolved
-  main to `f9f8082800346a39de1c1b8e1c169145dead737b`. PR #7 is merged and its
-  `0899d46...` head is an ancestor. Created `stage07-verification` from updated
-  origin/main. Existing source/specifications/prompts/tests/history are preserved.
-- Read AGENTS, GOALS, PLANS, PRODUCT_SPEC, MODEL_SPEC, TEST_PLAN, the entire STATUS
-  and implementation plan, API contract, Stage 06 report, complete Stage 07 prompt
-  and actual engine/API/client/export/container/test code. Prior PASS statements
-  were treated as claims requiring new evidence.
 - Initial documentation conflicts: README said arrivals span 60 minutes and
   scarcity changes stress, but MODEL_SPEC, metadata and generator use [0,120]
   minutes and only a three-site WUE ×1.5 transform. Followed MODEL_SPEC and fixed
@@ -382,7 +372,7 @@ resolve the image advisories or override the Stage 07 gate.
 | OPS-02 | Real local and hosted observations recorded; .5 CPU /512 MiB /zero-swap enforcement VERIFIED on hosted runner; local enforcement NOT_VERIFIED |
 | DOC-01 | Formula/assumption/current-state discrepancies corrected; PASS |
 
-## Remaining risks and exact next action
+## Risks at the time of testing
 
 - **High / OPEN:** remaining high image advisory applicability/patching is not
   resolved. A passing gate requires patched maintained packages or documented,
@@ -399,6 +389,5 @@ resolve the image advisories or override the Stage 07 gate.
   potentially biased matched subsets. No real-world water savings were measured.
 
 **Overall Stage 07: FAIL (security gate), with local and hosted application tests passing.**
-Next exact action: `prompts/12_FIX_AND_REVERIFY.md` for the remaining runtime-image
-advisories, then repeat Stage 07. `prompts/08_ADVERSARIAL_REVIEW.md` remains blocked
-until the Stage 07 gate passes; Stage 08 was not executed.
+
+The [security follow-up](SECURITY_REMEDIATION.md) closed the original blocker.

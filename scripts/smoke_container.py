@@ -1,4 +1,4 @@
-"""Stage 07 production container checks with explicit resource-limit evidence.
+"""Production container checks with explicit resource-limit evidence.
 
 Owns only a new explicitly named test container. It stops/removes it by default;
 --keep-running leaves it for the benchmark/browser commands. No Render calls.

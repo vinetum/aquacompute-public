@@ -1,1 +1,1 @@
-"""AquaCompute web foundation. Simulation is implemented in later stages."""
+"""AquaCompute API and single-service dashboard host."""

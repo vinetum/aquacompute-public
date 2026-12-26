@@ -1,6 +1,6 @@
 # Verification matrix and acceptance evidence
 
-This is a release contract. Codex must write runnable tests and record actual command outputs. It is insufficient to claim "all tests passed" without having executed them.
+The 31 checks below define the release criteria. Record the exact revision, environment, commands and observed results for each run. See the [test commands](verification/README.md) and the [release evidence](verification/RELEASE_REPORT.md#evidence-by-acceptance-criterion).
 
 | ID | Verification | Suggested evidence |
 | --- | --- | --- |
